@@ -26,6 +26,17 @@ namespace TheSending.EditorTools
             PembuatPengganti.Buat();
             Directory.CreateDirectory(Path.GetDirectoryName(JalurScene));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            PetaRumah.Mulai();
+            try { Isi(); }
+            finally { PetaRumah.Selesai(); }
+            EditorSceneManager.SaveScene(scene, JalurScene);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Scene rumah keluarga dibuat: {JalurScene}");
+        }
+
+        // Angka di semua pembuat memakai denah lama; PetaRumah memperbesar ruang tengah sesudahnya.
+        static void Isi()
+        {
             PembuatGayaPsx.TerapkanKeScene();
             var rig = PembuatRig.Buat(new Vector3(0f, 0.05f, 1.2f));
             SetAngka(rig.Langkah, "bawaan", (int)JenisPermukaan.Kayu);
@@ -67,9 +78,9 @@ namespace TheSending.EditorTools
             PembuatMalam6.Pasang(rig, sutradara, ibu, kainKafan);
             PembuatMalam7.Pasang(rig, sutradara, sosok, ibu);
 
-            EditorSceneManager.SaveScene(scene, JalurScene);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"Scene rumah keluarga dibuat: {JalurScene}");
+            var akar = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
+            PetaRumah.Terapkan(akar);
+            PetaRumah.LaporMelintas(akar);
         }
 
         // Dinding lurus sejajar sumbu, dari (x1, z1) ke (x2, z2).

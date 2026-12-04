@@ -184,6 +184,7 @@ namespace TheSending.EditorTools
             var t = new GameObject(nama).transform;
             t.position = posisi;
             t.LookAt(menghadap);
+            PetaRumah.CatatSasaran(t, menghadap);
             return t;
         }
 

@@ -53,9 +53,10 @@ namespace TheSending.EditorTools
                 float sudutSebelum = 0f;
                 for (int i = 0; i < kunci.Length; i++)
                 {
-                    float s = kunci[i].titik.eulerAngles[sumbu];
+                    var (pos, putar) = PetaRumah.Pose(kunci[i].titik);   // denah rumah keluarga yang diperbesar
+                    float s = putar.eulerAngles[sumbu];
                     sudutSebelum = i == 0 ? s : sudutSebelum + Mathf.DeltaAngle(sudutSebelum, s);   // jangan berputar lewat 360
-                    posisi.AddKey(kunci[i].detik, kunci[i].titik.position[sumbu]);
+                    posisi.AddKey(kunci[i].detik, pos[sumbu]);
                     sudut.AddKey(kunci[i].detik, sudutSebelum);
                 }
                 char huruf = "xyz"[sumbu];
