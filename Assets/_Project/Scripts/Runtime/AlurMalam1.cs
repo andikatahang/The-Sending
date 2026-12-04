@@ -24,10 +24,10 @@ namespace TheSending.Runtime
         [SerializeField] PemberiObat pemberiObat;
         [SerializeField] KursiTunggu kursi;
         [SerializeField] PemutarTimeline timeline23;
-        [SerializeField] GameObject larasRuangTengah, larasBerdoa, paku, darah, teplok;
+        [SerializeField] GameObject larasRuangTengah, larasDuduk, larasBerdoa, paku, darah, teplok;
         // Aktivitas: benda hanya berprompt saat gilirannya (InteraktifAlur.Aktif).
         [SerializeField] InteraktifAlur tas, bak, kompor, larasMakan, ranjang, saklar;
-        [SerializeField] Transform titikSofa, bidikSofa, titikLarasSofa;
+        [SerializeField] Transform titikSofa, bidikSofa;
         [SerializeField] GameObject[] mangkuk = new GameObject[0];
         [SerializeField] DataDialog dialogMakan, dialogPanik, dialogIbuDiam, dialogListrik, dialogTeplok;
         [SerializeField] Light[] lampuListrik = new Light[0];
@@ -190,14 +190,12 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             var s = GameManager.Instance.State;
-            var laras = larasRuangTengah.transform;
-            var posisiAsal = laras.position;
-            var putarAsal = laras.rotation;
             adegan.Mulai();
             try
             {
                 yield return kartu.StartCoroutine(kartu.KeHitam());
-                laras.SetPositionAndRotation(titikLarasSofa.position, titikLarasSofa.rotation);
+                larasRuangTengah.SetActive(false);   // Laras berdiri diganti Laras duduk di sofa
+                larasDuduk.SetActive(true);
                 foreach (var m in mangkuk) m.SetActive(true);
                 pemain.Pindah(titikSofa);
                 adegan.Bidik(bidikSofa);
@@ -206,7 +204,8 @@ namespace TheSending.Runtime
                 JamGim.LompatAktivitas(s, 30f);
                 yield return kartu.StartCoroutine(kartu.Tampilkan(JamGim.Format(s.MenitGim), "Mereka makan dalam diam.", LamaKartuAktivitas, true));
                 foreach (var m in mangkuk) m.SetActive(false);
-                laras.SetPositionAndRotation(posisiAsal, putarAsal);
+                larasDuduk.SetActive(false);
+                larasRuangTengah.SetActive(true);
                 TujuanMalam.Selesaikan(s, TujuanMalam.MakanBersama);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }

@@ -584,8 +584,11 @@ namespace TheSending.EditorTools
 
             // Makan di sofa: Raka berdiri di depan sofa, Laras di dudukan, kamera dari timur; mangkuk di atas bale-bale.
             Set(malam1, "titikSofa", Titik("TitikSofaRaka", new Vector3(0.15f, 0.05f, 3.55f), new Vector3(2.8f, 0.05f, 3.55f)));
-            Set(malam1, "titikLarasSofa", Titik("TitikSofaLaras", new Vector3(-0.15f, 0f, 4.5f), new Vector3(2.8f, 0f, 4.5f)));
             Set(malam1, "bidikSofa", Titik("BidikSofa", new Vector3(1.9f, 1.35f, 3.0f), new Vector3(0.2f, 0.6f, 4.1f)));
+            // Laras duduk (pose statis, akar = lantai di bawah pinggul) menggantikan Laras berdiri selama adegan makan.
+            var larasDuduk = PembuatPengganti.Pasang("Laras_Duduk", null, new Vector3(-0.15f, 0f, 4.5f), 90f);
+            larasDuduk.SetActive(false);
+            Set(malam1, "larasDuduk", larasDuduk);
             var mi1 = PembuatPengganti.Pasang("MangkukMi", null, new Vector3(0.76f, 0.381f, 3.75f));
             var mi2 = PembuatPengganti.Pasang("MangkukMi", null, new Vector3(0.76f, 0.381f, 4.35f));
             foreach (var m in new[] { mi1, mi2 }) m.SetActive(false);
