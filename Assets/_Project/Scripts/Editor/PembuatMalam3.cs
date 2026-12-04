@@ -118,17 +118,28 @@ namespace TheSending.EditorTools
             Set(alur, "dempul", PembuatPengganti.Pasang("Dempul", null, new Vector3(x, 1.35f, benar.z)));
             var kelompok = new GameObject("TujuhPaku");
             var daftar = new Object[UkiranPaku.Length];
+            // Collider saka (prefab, 0,45 m lebar) menutupi sisi barat sampai x = benar.x - 0,225, jadi kotak paku harus
+            // menonjol lebih jauh darinya (depan di benar.x - 0,26) supaya sinar E mengenai paku lebih dulu. Tinggi 10 cm,
+            // jarak 15 cm: tidak tumpang tindih. Visual paku (x benar.x - 0,22 .. -0,14) berada di dalam kotaknya.
+            float xPaku = benar.x - 0.2f;
+            var kotakPaku = new Bounds[UkiranPaku.Length];
             for (int i = 0; i < UkiranPaku.Length; i++)
             {
                 float y = 1.8f - i * 0.15f;
-                var g = Logika("Paku " + UkiranPaku[i], new Vector3(x - 0.02f, y - 0.05f, benar.z), new Vector3(0.12f, 0.1f, 0.22f));
+                var g = Logika("Paku " + UkiranPaku[i], new Vector3(xPaku, y - 0.05f, benar.z), new Vector3(0.12f, 0.1f, 0.08f));
                 g.transform.SetParent(kelompok.transform, true);
-                var visual = PembuatPengganti.Pasang("PakuSaka", g.transform, new Vector3(0f, 0.05f, 0f));
+                var visual = PembuatPengganti.Pasang("PakuSaka", g.transform, new Vector3(0.02f, 0.05f, 0f));
                 var p = g.AddComponent<PakuDiSaka>();
                 SetAngka(p, "hari", (int)UkiranPaku[i]);
                 Set(p, "visual", visual);
                 Set(p, "hud", rig.Hud);
                 daftar[i] = p;
+                kotakPaku[i] = g.GetComponent<BoxCollider>().bounds;
+                if (kotakPaku[i].min.x > benar.x - 0.225f - 0.02f)
+                    throw new System.InvalidOperationException("Kotak paku " + UkiranPaku[i] + " tidak menonjol dari collider saka.");
+                for (int j = 0; j < i; j++)
+                    if (kotakPaku[i].Intersects(kotakPaku[j]))
+                        throw new System.InvalidOperationException("Kotak paku " + UkiranPaku[i] + " dan " + UkiranPaku[j] + " tumpang tindih.");
             }
             SetDaftar(alur, "paku", daftar);
             Set(alur, "pakuSaka", kelompok);
