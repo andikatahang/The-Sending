@@ -112,7 +112,8 @@ namespace TheSending.EditorTools
             Set(sutradara, "pintuRumah", alurPintu);
 
             // Suara. Azan tidak punya pengganti sintetis; selama filenya belum ada hanya teks ini yang tampil.
-            // Tidak ada suara telepon: suara tokoh ditunda, telepon Laras hanya kartu teks.
+            // Dering telepon Prolog: file DeringTelepon disediakan tim; sampai ada, teks pengganti.
+            Set(sutradara, "suaraDering", BuatSuara(rig, "DeringTelepon", Sfx, "SFX", "(Suara: telepon berdering.)"));
             Set(sutradara, "suaraMotor", BuatSuara(rig, "MobilPergi", Sfx, "SFX", "(Suara: mobil menjauh.)"));
             Set(sutradara, "suaraAzan", BuatSuara(rig, "AzanMagrib", Sfx, "Ambience", "(Suara: azan magrib dari kejauhan.)"));
             var suaraPintu = BuatSuara(rig, "PintuBerderit", Sfx, "SFX", "(Suara: pintu kayu berderit.)");

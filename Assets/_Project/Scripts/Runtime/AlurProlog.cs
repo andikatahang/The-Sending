@@ -1,4 +1,5 @@
 using System.Collections;
+using UnityEngine.InputSystem;
 using TheSending.Core;
 using UnityEngine;
 
@@ -25,7 +26,7 @@ namespace TheSending.Runtime
         [SerializeField] InteraktifAlur pintuRumah;
         [SerializeField] GameObject siluetBuSumi, tiraiJendela;
         [SerializeField] Light lampuJendela;
-        [SerializeField] Suara suaraMotor, suaraAzan, suaraPintu;   // tanpa suara telepon: suara tokoh ditunda, telepon hanya teks
+        [SerializeField] Suara suaraMotor, suaraAzan, suaraPintu, suaraDering;   // suara tokoh ditunda: percakapan telepon hanya teks
 
         float kabutAkhir;
         bool sudahSenter, sudahAzan, sudahBuSumi, sedangMasuk;
@@ -96,12 +97,14 @@ namespace TheSending.Runtime
 
         IEnumerator Pembuka()
         {
-            // Telepon: adegan dimulai dulu (pemain beku), judul menunggu Spasi lalu layar tetap hitam selama dialog.
+            // Telepon: layar hitam (dari Start) 1 detik, dering, percakapan teks putih, hitam 2 detik; Spasi melewati jeda.
             adegan.Mulai(bidikGapura);
             try
             {
-                yield return kartu.StartCoroutine(kartu.Tampilkan("Telepon dari Laras", "", 8f, tetapHitam: true));
-                yield return dialog.MulaiDanTunggu(dialogTelepon);
+                yield return Tahan(1f);
+                suaraDering.Putar();
+                yield return dialog.MulaiDanTunggu(dialogTelepon, telepon: true);
+                yield return Tahan(2f);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
                 yield return dialog.MulaiDanTunggu(dialogOjek);
                 yield return timelineOjek.PutarDanTunggu();   // ojek menjauh; sinyal MotorPergi memutar suara motor
@@ -112,6 +115,14 @@ namespace TheSending.Runtime
                 "Prolog: Pulang", "Selasa sore menjelang magrib\n\nTujuan: Sampai di rumah dan bertemu Ibu", 4f));
             hud.Tampilkan("W A S D untuk berjalan. Tahan Shift untuk berlari.");
             hud.Tampilkan("Dua minggu Ibu sakit, dan Laras baru bilang sekarang.");
+        }
+
+        // Jeda tanpa skala waktu; Spasi melewatinya selama adegan (Sinematik).
+        IEnumerator Tahan(float detik)
+        {
+            yield return null;
+            for (float w = 0f; w < detik && !(Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame); w += Time.unscaledDeltaTime)
+                yield return null;
         }
 
         void SaatZonaSenter()

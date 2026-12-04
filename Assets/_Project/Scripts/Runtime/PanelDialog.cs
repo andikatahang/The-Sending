@@ -70,6 +70,29 @@ namespace TheSending.Runtime
             Tampilkan(false);
         }
 
+        void AturGaya(bool telepon)
+        {
+            var s = kotak.style;
+            s.backgroundColor = telepon ? new StyleColor(Color.clear) : new Color(0.04f, 0.035f, 0.03f, 0.95f);
+            s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = s.borderBottomWidth = telepon ? 0 : 2;
+            s.borderTopWidth = telepon ? 0 : 4;
+            s.left = s.right = Length.Percent(telepon ? 15 : 8);
+            if (telepon) { s.top = Length.Percent(30); s.bottom = StyleKeyword.Auto; s.maxHeight = Length.Percent(50); }
+            else { s.top = StyleKeyword.Auto; s.bottom = Length.Percent(4); s.maxHeight = Length.Percent(40); }
+            var warna = telepon ? new StyleColor(Color.white) : new StyleColor(StyleKeyword.Null);
+            var rata = telepon ? TextAnchor.UpperCenter : TextAnchor.UpperLeft;
+            foreach (var l in new[] { ucapan, terjemahan })
+            {
+                l.style.color = warna;
+                l.style.unityTextAlign = rata;
+            }
+            pembicara.style.position = telepon ? Position.Relative : Position.Absolute;
+            pembicara.style.left = telepon ? 0 : 36;
+            pembicara.style.top = telepon ? 0 : -24;
+            pembicara.style.backgroundColor = telepon ? new StyleColor(Color.clear) : new StyleColor(StyleKeyword.Null);
+            pembicara.style.alignSelf = telepon ? Align.Center : Align.Auto;
+        }
+
         // Jangan menonaktifkan GameObject UIDocument (UI-nya hilang saat diaktifkan lagi): sembunyikan lewat display.
         void Tampilkan(bool ya) => kotak.style.display = ya ? DisplayStyle.Flex : DisplayStyle.None;
 
@@ -83,7 +106,8 @@ namespace TheSending.Runtime
             if (GameManager.Instance != null) GameManager.Instance.Jeda(false);
         }
 
-        public bool Mulai(DataDialog data, Action saatSelesai = null)
+        // telepon: teks putih di tengah layar tanpa latar panel (Prolog, di atas kartu hitam).
+        public bool Mulai(DataDialog data, Action saatSelesai = null, bool telepon = false)
         {
             if (Terbuka || data == null) return false;
             var gm = GameManager.Instance;
@@ -103,6 +127,7 @@ namespace TheSending.Runtime
                 Gagal(e);
                 return false;
             }
+            AturGaya(telepon);
             frameMulai = Time.frameCount;   // tombol E yang membuka dialog tidak ikut melanjutkannya
             gm.Jeda(true);
             Tampilkan(true);
@@ -111,9 +136,9 @@ namespace TheSending.Runtime
         }
 
         // Untuk adegan berskrip: yield return panel.MulaiDanTunggu(data);
-        public IEnumerator MulaiDanTunggu(DataDialog data)
+        public IEnumerator MulaiDanTunggu(DataDialog data, bool telepon = false)
         {
-            if (!Mulai(data)) yield break;
+            if (!Mulai(data, null, telepon)) yield break;
             while (Terbuka) yield return null;
         }
 
