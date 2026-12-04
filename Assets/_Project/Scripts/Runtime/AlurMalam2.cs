@@ -105,7 +105,8 @@ namespace TheSending.Runtime
             gudangPernahDibuka = Inventaris.Punya(s, Inventaris.Linggis);
             gudangSiap = true;
             larasMalam2.SetActive(!TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo));
-            larasKamar.SetActive(TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo) && !TujuanMalam.Sudah(s, TujuanMalam.TenangkanLaras));
+            larasKamar.SetActive(TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo));   // tetap di kamarnya sesudah ditenangkan
+            bicaraLaras.Aktif = !TujuanMalam.Sudah(s, TujuanMalam.TenangkanLaras);
             bacaBoneka.gameObject.SetActive(s.MediaDitemukan[Kode.M1] && !TujuanMalam.Sudah(s, TujuanMalam.BacaAksara));
             mbahWiryo.SetActive(false);
             sosokCelah.SetActive(false);
@@ -312,7 +313,7 @@ namespace TheSending.Runtime
                 yield break;
             }
             yield return dialog.MulaiDanTunggu(dialogLarasKamar);   // efek terakhir: tujuan TenangkanLaras
-            larasKamar.SetActive(false);
+            bicaraLaras.Aktif = false;   // Laras tetap di kamarnya, hanya tidak bisa diajak bicara lagi
             yield return MulaiSembunyi(dariCheckpoint: false);
         }
 
