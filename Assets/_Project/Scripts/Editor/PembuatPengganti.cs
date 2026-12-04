@@ -24,6 +24,7 @@ namespace TheSending.EditorTools
             ("Atap", "4A3B2C"), ("Tembok", "5A5850"), ("Beton", "6A6860"), ("TanahHutan", "33302A"), ("Jalan", "4A4038"), ("Kafan", "4A4438"), ("Batik", "6B3A26"), ("Daun", "3E5A2E"), ("BambuKuning", "B59A3A"), ("Api", "E8742A"),
             ("Sofa", "6A5A48"), ("BatuPutih", "A8A49A"), ("Terakota", "7A3420"),
             ("Hangus", "1E1712"), ("Perak", "BFBFC7"), ("KacaGelap", "101820"), ("KainObor", "E8742A"),
+            ("KulitSawo", "8D5B3E"), ("BajuGelap", "26282E"), ("LayarHP", "2E4A5C"), ("Kuningan", "A8863A"),
         };
 
         readonly struct Bagian
@@ -599,7 +600,7 @@ namespace TheSending.EditorTools
             baru.SetColor("_BaseColor", warna);
             baru.SetFloat("_Smoothness", nama == "KacaGelap" ? 0.6f : 0f);
             if (nama == "Perak") { baru.SetFloat("_Metallic", 0.8f); baru.SetFloat("_Smoothness", 0.5f); }
-            if (nama == "KainObor")
+            if (nama == "KainObor" || nama == "LayarHP")
             {
                 baru.EnableKeyword("_EMISSION");
                 baru.SetColor("_EmissionColor", warna * 2f);
