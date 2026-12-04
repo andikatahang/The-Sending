@@ -126,7 +126,7 @@ namespace TheSending.EditorTools
             for (int i = 0; i < UkiranPaku.Length; i++)
             {
                 float y = 1.8f - i * 0.15f;
-                var g = Logika("Paku " + UkiranPaku[i], new Vector3(xPaku, y - 0.05f, benar.z), new Vector3(0.12f, 0.1f, 0.08f));
+                var g = Logika("Paku " + UkiranPaku[i], new Vector3(xPaku, y - 0.05f, benar.z), new Vector3(0.12f, 0.1f, 0.18f));
                 g.transform.SetParent(kelompok.transform, true);
                 var visual = PembuatPengganti.Pasang("PakuSaka", g.transform, new Vector3(0.02f, 0.05f, 0f));
                 var p = g.AddComponent<PakuDiSaka>();
