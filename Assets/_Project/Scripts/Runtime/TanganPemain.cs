@@ -21,6 +21,8 @@ namespace TheSending.Runtime
         Vector3 posisiAwal;
         int jumlahBarang = -1;
         float fase, ayun;
+        const float AmbangGulir = 1f, JedaGulirDetik = 0.25f;
+        float akumulasiGulir, jedaGulir;
 
         void Awake() => posisiAwal = transform.localPosition;
 
@@ -54,7 +56,18 @@ namespace TheSending.Runtime
                 Genggaman.Periksa(gm.State);   // Inventaris.Hapus tidak mengumumkan (misalnya tang Malam 3)
                 if (jumlahBarang < 0 || gm.State.Barang.Count < jumlahBarang) jumlahBarang = gm.State.Barang.Count;   // awal, Hapus, atau save dimuat
                 float roda = gm.Kontrol.Gulir.ReadValue<float>();
-                if (tampil && !gm.Dijeda && roda != 0f) Genggaman.Gulir(gm.State, roda > 0f ? 1 : -1);
+                // Trackpad mengirim banyak nilai kecil + momentum; satu ayunan = satu langkah. Takik mouse (Windows 120, Mac >= 1) selalu >= 1.
+                if (Time.unscaledTime < jedaGulir || !tampil || gm.Dijeda) akumulasiGulir = 0f;
+                else if (roda != 0f)
+                {
+                    akumulasiGulir += roda;
+                    if (Mathf.Abs(akumulasiGulir) >= AmbangGulir)
+                    {
+                        Genggaman.Gulir(gm.State, akumulasiGulir > 0f ? 1 : -1);
+                        akumulasiGulir = 0f;
+                        jedaGulir = Time.unscaledTime + JedaGulirDetik;
+                    }
+                }
             }
 
             if (tanganKanan != null) tanganKanan.SetActive(tampil);

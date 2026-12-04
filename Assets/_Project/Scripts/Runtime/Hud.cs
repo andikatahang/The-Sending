@@ -131,7 +131,7 @@ namespace TheSending.Runtime
             prompt.style.alignItems = Align.Center;
 
             notifikasi = UiTk.Kotak(akar);
-            Pos(notifikasi, kiri: 58, bawah: 54);
+            Pos(notifikasi, kiri: 58, bawah: 124);   // di atas hotbar (bawah 24 + tinggi <= 84)
             notifikasi.style.maxWidth = Length.Percent(40);
             notifikasi.style.borderLeftWidth = 5;
             notifikasi.style.borderLeftColor = Darah;

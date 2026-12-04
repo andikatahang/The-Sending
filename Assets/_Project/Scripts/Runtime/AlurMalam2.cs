@@ -201,7 +201,7 @@ namespace TheSending.Runtime
 
         void SaatSinyal(string nama)
         {
-            if (nama == SinyalStinger) suaraJumpscare.Putar();
+            if (nama == SinyalStinger) suaraJumpscare.Putar();   // sinyal Stinger di timeline = jumpscare; suaraStinger dipakai saat Tertangkap
             else if (nama == SinyalRiser) suaraRiser.Putar();
             else if (nama == SinyalNapas) suaraNapas.Putar();
             else Debug.LogWarning($"AlurMalam2: sinyal tidak dikenal '{nama}'.", this);
