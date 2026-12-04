@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 7 (rumah keluarga dan rumah Mbah Wiryo di Watuireng), Halaman 8, dan Catatan Bapak tentang sesaji.
-    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF: tim menyunting di file ini lalu Bangun Ulang Semua.
+    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF: tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase7.Buat
     public static class PembuatDataFase7
     {

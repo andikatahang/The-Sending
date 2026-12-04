@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 6 (rumah keluarga dan sidang warga) dan Catatan Raka tentang main hakim sendiri.
-    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF R6: tim menyunting di file ini lalu Bangun Ulang Semua.
+    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF R6: tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase6.Buat
     public static class PembuatDataFase6
     {

@@ -158,6 +158,7 @@ namespace TheSending.EditorTools
 
         static void BuatPrefabTokoh(Tokoh t, GameObject sumber, RuntimeAnimatorController kontroler)
         {
+            if (File.Exists($"{FolderPrefab}/{t.Nama}.prefab")) return;   // jangan timpa: fileID anak berubah, override scene putus
             var akar = new GameObject(t.Nama);
             var model = Object.Instantiate(sumber, akar.transform);
             model.name = "Model";

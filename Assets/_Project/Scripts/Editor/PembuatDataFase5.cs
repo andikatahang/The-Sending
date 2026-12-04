@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 5 (rumah keluarga, makam, rumah Bu Sumi, rumah Pakde) dan isi Jurnal yang terbuka di Malam 5.
-    // Teks yang bukan kutipan Game Story adalah DRAF (R7): tim menyunting di file ini lalu Bangun Ulang Semua.
+    // Teks yang bukan kutipan Game Story adalah DRAF (R7): tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase5.Buat
     public static class PembuatDataFase5
     {

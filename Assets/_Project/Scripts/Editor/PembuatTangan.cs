@@ -27,10 +27,15 @@ namespace TheSending.EditorTools
             (Inventaris.KunciGudang, null, 0.07f), (Inventaris.KunciLaci, null, 0.05f),
         };
 
-        internal static TanganPemain Pasang(Transform kamera, PemainGerak pemain, SenterHP senter)
+        internal static void Buat()
         {
             BuatPrefab("TanganKanan", false);
             BuatPrefab("TanganKiri", true);
+        }
+
+        internal static TanganPemain Pasang(Transform kamera, PemainGerak pemain, SenterHP senter)
+        {
+            Buat();
 
             var akar = new GameObject("Tangan");
             akar.transform.SetParent(kamera, false);

@@ -19,7 +19,6 @@ namespace TheSending.EditorTools
 
         static GameObject kamera;
 
-        [MenuItem("The Sending/Buat Scene Epilog")]
         public static void Buat()
         {
             PembuatPengganti.Buat();

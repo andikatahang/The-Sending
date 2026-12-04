@@ -20,7 +20,6 @@ namespace TheSending.EditorTools
         const string WarnaLampuRumah = "FFD9A0", WarnaTeplok = "FFB46B";
         const string JalurFont = "Assets/_Project/Art/Fonts/Resources/SyneMono-Regular.ttf";
 
-        [MenuItem("The Sending/Buat Scene Rumah Keluarga")]
         public static void Buat()
         {
             PembuatPengganti.Buat();

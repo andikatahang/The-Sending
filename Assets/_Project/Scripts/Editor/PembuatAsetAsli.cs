@@ -9,8 +9,8 @@ using Object = UnityEngine.Object;
 namespace TheSending.EditorTools
 {
     // Prefab aset asli di Prefabs/Asli/<nama sama dengan pengganti>.prefab, dibangun dari paket di Art/ThirdParty.
-    // PembuatPengganti.Pasang memakai prefab Asli bila ada. Prefab Asli SELALU dibuat ulang (jangan disunting tangan);
-    // ubah angka di sini. Ukuran, depan (+Z), dan titik nol (lantai) sama dengan prefab pengganti.
+    // PembuatPengganti.Pasang memakai prefab Asli bila ada. Prefab yang sudah ada tidak ditimpa (lihat Prefab);
+    // prefab baru dibuat dari angka di sini. Ukuran, depan (+Z), dan titik nol (lantai) sama dengan prefab pengganti.
     // Juga memberi tekstur pada material pengganti dan menyediakan kubus ber-UV meter (PembuatRig.Balok).
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatAsetAsli.Buat
     public static partial class PembuatAsetAsli
@@ -138,8 +138,11 @@ namespace TheSending.EditorTools
             imp.SaveAndReimport();
         }
 
+        // Prefab yang sudah ada tidak ditimpa: menyimpan ulang mengacak fileID anak, sehingga override di scene putus.
+        // Untuk membuat ulang dari skrip, sunting prefabnya di Editor (scene merujuk GUID-nya, jangan dihapus).
         static void Prefab(string nama, Action<Transform> isi, bool colliderKotak)
         {
+            if (File.Exists($"{FolderPrefab}/{nama}.prefab")) return;
             var akar = new GameObject(nama);
             isi(akar.transform);
             if (colliderKotak)

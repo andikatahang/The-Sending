@@ -17,7 +17,6 @@ namespace TheSending.EditorTools
         const string JalurDialog = "Assets/_Project/Data/Sandbox/DialogContoh.asset";
         const string JalurJurnal = "Assets/_Project/Data/Jurnal.asset";
 
-        [MenuItem("The Sending/Buat Scene Sandbox 0B")]
         public static void Buat()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(JalurScene));

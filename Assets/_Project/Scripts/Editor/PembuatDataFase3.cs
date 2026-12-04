@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 3 (rumah keluarga dan rumah Bu Sumi) dan isi Jurnal yang terbuka di Malam 3.
-    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Bangun Ulang Semua (K24).
+    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Perbarui Aset (K24).
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase3.Buat
     public static class PembuatDataFase3
     {

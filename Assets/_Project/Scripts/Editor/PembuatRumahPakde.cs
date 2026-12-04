@@ -22,7 +22,6 @@ namespace TheSending.EditorTools
         const string WarnaBulan = "6D86A8", WarnaLampu = "FFD9A0";
         static readonly Vector3 Mulai = new Vector3(0f, 0.05f, 1.2f);
 
-        [MenuItem("The Sending/Buat Scene Rumah Pakde")]
         public static void Buat()
         {
             PembuatPengganti.Buat();

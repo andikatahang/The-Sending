@@ -7,39 +7,12 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Membuat Scene_MainMenu dan mendaftarkan scene ke Build Settings.
-    // Batchmode: Unity -batchmode -quit -projectPath <proyek> -executeMethod TheSending.EditorTools.PembuatMenuUtama.BangunSemua
     public static class PembuatMenuUtama
     {
         const string JalurScene = "Assets/_Project/Scenes/" + GameManager.SceneMenuUtama + ".unity";
         // Lebih tipis dari kabut gameplay supaya desa terlihat dari ketinggian kamera.
         const float KabutMenu = 0.035f;
 
-        [MenuItem("The Sending/Bangun Ulang Semua (gaya PSX + scene)")]
-        public static void BangunSemua()
-        {
-            PembuatGayaPsx.Pasang();
-            PembuatPengganti.Buat();
-            PembuatAsetAsli.Buat();
-            PembuatIkonBarang.Buat();   // sebelum scene dibangun: PembuatRig memasang ikonnya
-            PembuatDataFase1.Buat();
-            PembuatDataFase2.Buat();
-            PembuatDataFase3.Buat();
-            PembuatDataFase4.Buat();
-            PembuatDataFase5.Buat();
-            PembuatDataFase6.Buat();
-            PembuatDataFase7.Buat();
-            PembuatSandbox.Buat();
-            PembuatDesa.Buat();
-            PembuatRumahKeluarga.Buat();
-            PembuatRumahBuSumi.Buat();
-            PembuatMakam.Buat();
-            PembuatRumahPakde.Buat();
-            PembuatWatuireng.Buat();
-            PembuatEpilog.Buat();
-            Buat();   // terakhir: mendaftarkan scene dan meninggalkan menu utama terbuka
-        }
-
-        [MenuItem("The Sending/Buat Scene Menu Utama")]
         public static void Buat()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(JalurScene));

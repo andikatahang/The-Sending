@@ -19,7 +19,6 @@ namespace TheSending.EditorTools
         const string Sfx = PembuatPengganti.FolderSfx;
         const string WarnaBulan = "6D86A8", WarnaTeplok = "FFB46B";
 
-        [MenuItem("The Sending/Buat Scene Rumah Bu Sumi")]
         public static void Buat()
         {
             PembuatPengganti.Buat();

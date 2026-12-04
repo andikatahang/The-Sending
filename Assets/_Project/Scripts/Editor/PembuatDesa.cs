@@ -19,7 +19,6 @@ namespace TheSending.EditorTools
         const float SetengahLebar = 6.5f, UjungJalan = 100f;
         const string Sfx = PembuatPengganti.FolderSfx;
 
-        [MenuItem("The Sending/Buat Scene Desa")]
         public static void Buat()
         {
             PembuatPengganti.Buat();

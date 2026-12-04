@@ -21,7 +21,6 @@ namespace TheSending.EditorTools
         static readonly Vector3 Kamboja = new Vector3(0f, 0f, 13f);
         static readonly Vector3[] TitikSampel = { new Vector3(-6f, 0f, 6f), new Vector3(6.5f, 0f, 17f), new Vector3(-6.5f, 0f, 20f) };
 
-        [MenuItem("The Sending/Buat Scene Makam")]
         public static void Buat()
         {
             PembuatPengganti.Buat();

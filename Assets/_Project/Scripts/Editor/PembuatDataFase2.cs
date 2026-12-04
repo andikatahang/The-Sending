@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 2, isi Jurnal yang terbuka di Malam 2, dan impor gambar aksara (tools/render-aksara.sh).
-    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Bangun Ulang Semua (K15).
+    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Perbarui Aset (K15).
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase2.Buat
     public static class PembuatDataFase2
     {

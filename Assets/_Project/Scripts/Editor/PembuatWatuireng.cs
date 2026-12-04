@@ -28,7 +28,6 @@ namespace TheSending.EditorTools
         // Urutan fisik acak (bukan urutan jawaban LilinSesaji), kiri ke kanan dilihat dari pintu depan.
         static readonly Pasaran[] UrutanLilin = { Pasaran.Pon, Pasaran.Kliwon, Pasaran.Legi, Pasaran.Wage, Pasaran.Pahing };
 
-        [MenuItem("The Sending/Buat Scene Watuireng")]
         public static void Buat()
         {
             PembuatPengganti.Buat();

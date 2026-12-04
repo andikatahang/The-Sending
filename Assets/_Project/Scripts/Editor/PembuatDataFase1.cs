@@ -7,7 +7,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Fase 1 (Prolog + Malam 1) dan isi Jurnal yang terbuka di Fase 1.
-    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Bangun Ulang Semua (K5).
+    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Perbarui Aset (K5).
     // Batchmode: Unity -batchmode -quit -projectPath <proyek> -executeMethod TheSending.EditorTools.PembuatDataFase1.Buat
     public static class PembuatDataFase1
     {

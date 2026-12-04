@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Menjalankan satu metode editor lewat batchmode (bawaan: "Bangun Ulang Semua"). Editor Unity harus tertutup.
-# Pemakaian: bash tools/bangun-semua.sh [Namespace.Kelas.Metode]
+# Menjalankan satu metode editor lewat batchmode (bawaan: "Perbarui Aset", tidak menyentuh scene). Editor Unity harus tertutup.
+# Pemakaian: bash tools/perbarui-aset.sh [Namespace.Kelas.Metode]
 # Gagal (exit 1) jika Unity gagal atau log berisi "error CS"/"Exception:". ProjectSettings.asset dipulihkan
 # jika file itu bersih sebelum Unity dijalankan.
 set -euo pipefail
@@ -10,7 +10,7 @@ if [ -z "${UNITY:-}" ]; then if [ -x "$UNITY_MAC" ]; then UNITY="$UNITY_MAC"; el
 PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
 # Windows (Git Bash): Unity.exe butuh jalur Windows.
 wp() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
-METODE="${1:-TheSending.EditorTools.PembuatMenuUtama.BangunSemua}"
+METODE="${1:-TheSending.EditorTools.PerbaruiAset.Jalankan}"
 LOG="${TMPDIR:-/tmp}/the-sending-batch.log"
 PS="ProjectSettings/ProjectSettings.asset"
 
