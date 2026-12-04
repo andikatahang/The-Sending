@@ -58,12 +58,15 @@ namespace TheSending.EditorTools
             SetDaftar(a, "sasaran", sasaran);
         }
 
-        // M2-1: tiga laci diperiksa sekali (Malam 2 saja). Hanya laci lemari Bapak berisi kunci gudang.
+        // M2-1: setiap perabot berlaci diperiksa sekali (Malam 2 saja). Hanya laci lemari Bapak berisi kunci gudang.
+        // Collider laci = jejak perabot + 5 cm per sisi dan 5 cm lebih tinggi, supaya raycast E mengenainya lebih dulu
+        // daripada collider prefab perabot (dulu laci diletakkan di balik atau di dalam collider itu, jadi tidak pernah terbidik).
+        // Jejak (x, z, tinggi) = ukuran prefab Asli setelah putaran dan skala di PembuatRumahKeluarga.
         static void Laci(Rig rig, GameObject sutradara)
         {
-            void Satu(string nama, Vector3 posisi, Vector3 ukuran, string teks, string barang)
+            void Satu(string nama, float x, float z, float lebarX, float lebarZ, float tinggi, string teks, string barang = "")
             {
-                var g = Logika(nama, posisi, ukuran);
+                var g = Logika(nama, new Vector3(x, 0f, z), new Vector3(lebarX + 0.1f, tinggi + 0.05f, lebarZ + 0.1f));
                 var laci = g.AddComponent<LaciPeriksa>();
                 Set(laci, "hud", rig.Hud);
                 SetTeks(laci, "teks", teks);
@@ -71,13 +74,16 @@ namespace TheSending.EditorTools
                 SetTeks(laci, "prompt", "Periksa laci");
                 AktifPada(sutradara, 2, 2, g);
             }
-            // Bufet TV di dinding timur ruang tengah (sisi barat bufet menghadap ruangan).
-            Satu("LaciBufetTv", new Vector3(2.3f, 0f, 3.978f), new Vector3(0.3f, 0.7f, 0.8f), "Cuma ada kertas-kertas lama.", "");
-            // Nakas kamar Ibu (meja di dekat ranjang).
-            Satu("LaciNakasIbu", new Vector3(-6.3f, 0f, 4.8f), new Vector3(0.6f, 0.7f, 0.3f), "Kosong. Cuma ada karet gelang dan korek bekas.", "");
-            // Lemari Bapak (sudah terbuka sejak Malam 1): laci bawah, di depan lemari.
-            Satu("LaciLemariBapak", new Vector3(-3.811f, 0f, 7.15f), new Vector3(0.8f, 0.6f, 0.3f),
-                "Ini dia, kunci gudang. Ada label tulisan Bapak: GUDANG.", Inventaris.KunciGudang);
+            Satu("LaciBufetTv", 2.7f, 3.978f, 0.45f, 1.79f, 0.57f, "Yang ini kosong. Cuma kertas-kertas lama.");
+            Satu("LaciNakasIbu", -6.3f, 4.45f, 1f, 0.6f, 0.75f, "Kosong. Cuma ada karet gelang dan korek bekas.");
+            // Laci bawah lemari Bapak (pintu atasnya masih berprompt lemari): sisi depan lemari, setinggi 0,7 m.
+            Satu("LaciLemariBapak", -3.811f, 7.5f, 1f, 0.5f, 0.65f,
+                "Wah, akhirnya ketemu! Kunci gudang. Ada label tulisan Bapak: GUDANG.", Inventaris.KunciGudang);
+            Satu("LaciMejaRaka", -4.2f, 0.5f, 1f, 0.6f, 0.75f, "Kosong. Cuma pensil tumpul dan kertas lecek.");
+            Satu("LaciNakasRaka", -5.35f, 1.25f, 0.5f, 0.4f, 0.54f, "Yang ini juga kosong.");
+            Satu("LaciMejaRuangTengah", -2.621f, 3.41f, 0.6f, 1f, 0.75f, "Kosong. Cuma taplak dan sendok teh.");
+            Satu("LaciNakasLaras", 5.516f, 4.279f, 0.5f, 0.4f, 0.54f, "Kosong. Cuma jepit rambut Laras.");
+            Satu("LaciLemariLaras", 4.737f, 4.33f, 0.9f, 0.45f, 0.85f, "Bukan di sini. Cuma baju-baju lama.");
         }
 
         static void Aksara(Rig rig, AlurMalam2 alur)
