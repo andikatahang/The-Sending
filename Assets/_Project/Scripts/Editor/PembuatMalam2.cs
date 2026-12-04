@@ -326,6 +326,7 @@ namespace TheSending.EditorTools
             Set(alur, "suaraRiser", riser);
             Set(alur, "suaraNapas", BuatSuara(rig, "NapasTertahan", Sfx, "SFX", "(Suara: napas Raka tertahan.)"));
             Set(alur, "suaraStinger", BuatSuara(rig, "StingerKejutan", Sfx, "SFX", "(Suara: dentuman mengejutkan.)"));
+            Set(alur, "suaraJumpscare", BuatSuara(rig, "JumpscareSFX", Sfx, "SFX", "(Suara: sosok melintas di celah.)"));
             Set(alur, "suaraKetuk", BuatSuara(rig, "KetukPintu", Sfx, "SFX", "(Suara: ketukan di pintu depan.)"));
             Set(alur, "suaraDetak", BuatSuara(rig, "DetakJantung", Sfx, "SFX", "(Suara: detak jantung.)", ulang: true));
             string tegang = PembuatPengganti.AdaSuara(Musik, "MusikTegang") ? "MusikTegang" : "DroneHoror";

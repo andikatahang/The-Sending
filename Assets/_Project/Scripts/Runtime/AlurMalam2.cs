@@ -34,7 +34,7 @@ namespace TheSending.Runtime
         [SerializeField] GameObject sosokCelah, mbahWiryo, larasMalam2, larasKamar;
         [SerializeField] Transform larasVisual;
         [SerializeField] SosokSantet sosok;
-        [SerializeField] Suara suaraKopong, suaraBongkar, suaraKunci, suaraStinger, suaraRiser, suaraNapas, suaraKetuk, suaraDetak;
+        [SerializeField] Suara suaraKopong, suaraBongkar, suaraKunci, suaraStinger, suaraJumpscare, suaraRiser, suaraNapas, suaraKetuk, suaraDetak;
         [SerializeField] Suara musikTegang, gerimis;
 
         bool berjalan, sibuk, kopongSudah, celahSudah, sembunyiBerjalan, detakBerbunyi, gantiDimulai, gudangSiap, gudangPernahDibuka;
@@ -200,7 +200,7 @@ namespace TheSending.Runtime
 
         void SaatSinyal(string nama)
         {
-            if (nama == SinyalStinger) suaraStinger.Putar();
+            if (nama == SinyalStinger) suaraJumpscare.Putar();
             else if (nama == SinyalRiser) suaraRiser.Putar();
             else if (nama == SinyalNapas) suaraNapas.Putar();
             else Debug.LogWarning($"AlurMalam2: sinyal tidak dikenal '{nama}'.", this);
