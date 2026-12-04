@@ -73,7 +73,14 @@ Penguji: ____________  Tanggal: ____________  Mesin: Mac / Windows
 
 Tulis bernomor seperti di file `acceptanceCriteria_ui-design.md`: apa yang ingin diubah dan di mana.
 
-1.
+1. Saya pengen percakapan di awal (Prolog) saat Laras menelpon itu menggunakan layar hitam dengan teks putih yang beranimasi typewriting yang berisikan percakapan antara Laras dan Raka. Jadi tidak menggunakan background dialog percakapan karena ini percakapan dari telfon. Nanti saya tambahkan SFX dering telfon, jadi alurnya: Layar hitam 1 detik (tanpa teks) > suara telfon SFX > Teks dialog percakapan telfonnya dimulai dengan teks berada di tengah dan tanpa background dialog. Setelah dialog percakapan telfon selesai, berikan jeda layar hitam selama 2 detik kemudian baru dilanjut cutscene mobil di gapura
+2. Tambahkan malam ke-berapa pada teks tengah atas di bawah jam, kaya Malam Rabu Wage (malam-(angka)) gitu deh.
+3. Saat cutscene Raka dan Laras makan di ruang tengah, karakter masing masing terlihat aneh dan tidak duduk pada sofa, perbaiki itu agar terlihat duduk
+4. Perbaiki masalah teka-teki untuk membongkar papan di kamar ibu. Teka teki itu membutuhkan tang, tang disimpan di gudang dan terkunci. Masalahnya kunci yang disimpan di laci itu tidak ada, tidak ada laci yang memiliki interaksi untuk membuka lacinya. Saya pengen setiap meja diberikan interaksi "Periksa laci" tidak hanya pada laci yang memiliki kunci. Jadi jika pemain memeriksa laci dan ternyata kosong, Raka seperti berdialog sendiri "yang ini kosong". Tetapi jika ketemu, raka berdialog "wah akhirnya ketemu" gitu.
+5. Tambahkan SFX jumpscare saat cutscene Pocong melewati jendela di gudang.
+6. Setelah cutscene Raka menghampiri Laras di kamarnya pada malam ke-2, karakter laras hilang. Padahal seharusnya karakternya tetap masih ada karena laras hanya ingin beristirahat
+7. Setiap ada karakter yang baru datang seperti Pakde dan Mbah suryo, logikanya kan itu dari luar, berarti karakternya diajak ngobrol di luar dan pintu utama terbuka, tetapi perbaikan itu tidak masalah bisa diabaikan dulu
+8. Teka teki mencabut paku di malam ke-3 itu interaksinya tidak akurat, jadi paku diarahkan ke mana tapi interaksinya beda hari, sedangkan saat diarahkan ke paku nya malah kadang tidak ada interaksi.
 
 ## Suntingan teks
 
