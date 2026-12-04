@@ -89,8 +89,13 @@ namespace TheSending.Runtime
             pembicara.style.position = telepon ? Position.Relative : Position.Absolute;
             pembicara.style.left = telepon ? 0 : 36;
             pembicara.style.top = telepon ? 0 : -24;
-            pembicara.style.backgroundColor = telepon ? new StyleColor(Color.clear) : new StyleColor(StyleKeyword.Null);
             pembicara.style.alignSelf = telepon ? Align.Center : Align.Auto;
+            // Telepon: nama putih tanpa kertas, miring, atau garis; mode biasa kembali ke USS (.kertas-sobek).
+            pembicara.style.backgroundColor = telepon ? new StyleColor(Color.clear) : new StyleColor(StyleKeyword.Null);
+            pembicara.style.color = warna;
+            pembicara.style.rotate = telepon ? new StyleRotate(new Rotate(0f)) : new StyleRotate(StyleKeyword.Null);
+            pembicara.style.borderRightWidth = pembicara.style.borderBottomWidth = telepon ? new StyleFloat(0f) : new StyleFloat(StyleKeyword.Null);
+            petunjuk.style.color = warna;
         }
 
         // Jangan menonaktifkan GameObject UIDocument (UI-nya hilang saat diaktifkan lagi): sembunyikan lewat display.

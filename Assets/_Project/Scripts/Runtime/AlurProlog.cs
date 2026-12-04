@@ -102,7 +102,7 @@ namespace TheSending.Runtime
             try
             {
                 yield return Tahan(1f);
-                suaraDering.Putar();
+                if (suaraDering != null) suaraDering.Putar();   // null sampai scene dibangun ulang
                 yield return dialog.MulaiDanTunggu(dialogTelepon, telepon: true);
                 yield return Tahan(2f);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
