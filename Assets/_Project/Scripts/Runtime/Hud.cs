@@ -290,7 +290,7 @@ namespace TheSending.Runtime
             AturPrompt(pemain != null && pemain.Bersembunyi ? "[E] Keluar     [Spasi] Tahan napas"
                 : interaksi != null && interaksi.Sasaran != null ? $"[E] {interaksi.Sasaran.Prompt}" : "");
             jam.text = JamGim.Format(s.MenitGim);
-            malam.text = s.MalamKe >= 1 ? KalenderJawa.NamaMalam(s.MalamKe) : "";
+            malam.text = s.MalamKe >= 1 ? KalenderJawa.JudulMalam(s.MalamKe) : "";
             malam.style.display = malam.text.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
 
             isiBaterai.style.width = Length.Percent(Mathf.Clamp(s.BateraiPersen, 0f, 100f));

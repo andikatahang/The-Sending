@@ -26,6 +26,14 @@ namespace TheSending.Tests
             Assert.AreEqual("Malam Selasa Kliwon", KalenderJawa.NamaMalam(7));
         }
 
+        [TestCase(1, "Malam Rabu Wage (Malam ke-1)")]
+        [TestCase(3, "Malam Jumat Legi (Malam ke-3)")]
+        [TestCase(7, "Malam Selasa Kliwon (Malam ke-7)")]
+        public void JudulMalamMenambahkanNomorMalam(int malam, string judul)
+        {
+            Assert.AreEqual(judul, KalenderJawa.JudulMalam(malam));
+        }
+
         [Test]
         public void UrutanPakuMalam3DimulaiDariJumat()
         {
