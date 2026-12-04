@@ -74,7 +74,8 @@ namespace TheSending.EditorTools
                 SetTeks(laci, "prompt", "Periksa laci");
                 AktifPada(sutradara, 2, 2, g);
             }
-            Satu("LaciBufetTv", 2.7f, 3.978f, 0.45f, 1.79f, 0.57f, "Yang ini kosong. Cuma kertas-kertas lama.");
+            // Hanya separuh utara bufet: stop kontak (x 2,88; z 3,5) di separuh selatan tidak boleh tertutup.
+            Satu("LaciBufetTv", 2.7f, 4.3f, 0.45f, 1.15f, 0.57f, "Yang ini kosong. Cuma kertas-kertas lama.");
             Satu("LaciNakasIbu", -6.3f, 4.45f, 1f, 0.6f, 0.75f, "Kosong. Cuma ada karet gelang dan korek bekas.");
             // Laci bawah lemari Bapak (pintu atasnya masih berprompt lemari): sisi depan lemari, setinggi 0,7 m.
             Satu("LaciLemariBapak", -3.811f, 7.5f, 1f, 0.5f, 0.65f,
