@@ -72,7 +72,7 @@ namespace TheSending.EditorTools
             var senterHp = pemain.AddComponent<SenterHP>();
             Set(senterHp, "cahaya", senter);
             Set(pemain.AddComponent<KompasHP>(), "pemain", pemain.transform);
-            PembuatTangan.Pasang(kamera.transform, gerak, senterHp);
+            var tangan = PembuatTangan.Pasang(kamera.transform, gerak, senterHp);
             var langkah = Langkah(pemain);
 
             // Kamera adegan: mati sampai KameraAdegan.Mulai. Tanpa AudioListener (pendengar tetap di kamera pemain).
@@ -86,6 +86,8 @@ namespace TheSending.EditorTools
             var hud = ui.AddComponent<Hud>();
             Set(hud, "interaksi", interaksi);
             Set(hud, "pemain", gerak);
+            Set(hud, "tangan", tangan);
+            PembuatIkonBarang.Pasang(hud);
             var kameraHp = pemain.AddComponent<KameraHP>();
             Set(kameraHp, "kamera", kamera.transform);
             Set(kameraHp, "hud", hud);

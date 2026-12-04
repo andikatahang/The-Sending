@@ -19,6 +19,7 @@ namespace TheSending.Runtime
         public Genggaman Genggaman { get; } = new Genggaman();
 
         Vector3 posisiAwal;
+        int jumlahBarang = -1;
         float fase, ayun;
 
         void Awake() => posisiAwal = transform.localPosition;
@@ -35,17 +36,26 @@ namespace TheSending.Runtime
         }
 
         // Inventaris.Tambah menaruh barang baru di akhir daftar.
+        // Perubahan.Barang juga datang saat barang dihapus (teh di KesaksianLaras.BeriTeh): hanya penambahan yang mengganti tangan.
         void SaatBerubah(Perubahan p)
         {
+            if (p != Perubahan.Barang) return;
             var s = GameManager.Instance.State;
-            if (p == Perubahan.Barang && s.Barang.Count > 0) Genggaman.BarangBaru(s, s.Barang[s.Barang.Count - 1]);
+            if (s.Barang.Count > jumlahBarang && s.Barang.Count > 0) Genggaman.BarangBaru(s, s.Barang[s.Barang.Count - 1]);
+            jumlahBarang = s.Barang.Count;
         }
 
         void Update()
         {
             var gm = GameManager.Instance;
             bool tampil = gm != null && pemain != null && !gm.Sinematik && !pemain.Bersembunyi && gm.State.Ending == Ending.Belum;
-            if (gm != null) Genggaman.Periksa(gm.State);   // Inventaris.Hapus tidak mengumumkan (misalnya tang Malam 3)
+            if (gm != null)
+            {
+                Genggaman.Periksa(gm.State);   // Inventaris.Hapus tidak mengumumkan (misalnya tang Malam 3)
+                if (jumlahBarang < 0 || gm.State.Barang.Count < jumlahBarang) jumlahBarang = gm.State.Barang.Count;   // awal, Hapus, atau save dimuat
+                float roda = gm.Kontrol.Gulir.ReadValue<float>();
+                if (tampil && !gm.Dijeda && roda != 0f) Genggaman.Gulir(gm.State, roda > 0f ? 1 : -1);
+            }
 
             if (tanganKanan != null) tanganKanan.SetActive(tampil);
             if (tanganKiri != null) tanganKiri.SetActive(tampil && senter != null && senter.Menyala);
