@@ -193,7 +193,7 @@ namespace TheSending.Runtime
         void PerbaruiHotbar(GameManager gm, DisplayStyle tampil)
         {
             var slot = Genggaman.Slot(gm.State);
-            bool ada = tangan != null && slot.Count > 0 && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
+            bool ada = tangan != null && !gm.Dijeda && slot.Count > 0 && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
             hotbar.style.display = ada ? tampil : DisplayStyle.None;
             if (!ada) return;
             string dipegang = tangan.Genggaman.Dipegang;
