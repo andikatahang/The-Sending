@@ -122,7 +122,7 @@ namespace TheSending.EditorTools
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             j.HalamanDiary[Kode.H6].Isi =
                 "Aku sudah bicara dengan notaris soal wasiat. Tanah di tepi sungai tidak akan kujual. Soal ini harus " +
                 "diselesaikan lewat musyawarah keluarga, bukan dengan jalan lain. Wiryo sempat menawarkan 'jasanya' " +

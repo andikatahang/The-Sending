@@ -96,7 +96,7 @@ namespace TheSending.EditorTools
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             j.HalamanDiary[Kode.H5].Isi =
                 "Pagi ini kutemukan sebatang paku di bawah bantalku. Berkarat, berukir nama hari. Ratmi bilang mungkin " +
                 "jatuh dari usuk. Aku tidak percaya, tapi kubuang juga ke kali. Sejak malam itu badanku tidak enak.";

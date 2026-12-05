@@ -138,11 +138,11 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Jurnal.asset dibuat PembuatSandbox (0B). Di sini hanya empat isi yang terbuka di Fase 1 yang diisi.
+        // Di sini hanya empat isi yang terbuka di Fase 1 yang diisi.
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             string h1 = "Kang Darmo datang lagi sore ini membawa tawaran dari seorang pembeli tanah. Harganya besar, katanya. Aku tolak. Tanah ini warisan, bukan barang dagangan. Darmo pergi dengan muka masam, dan aku tahu ini belum selesai.", c1 = "Dehidrasi terjadi saat tubuh kekurangan cairan. Tandanya mulut kering, lemas, pusing, dan buang air kecil sedikit. Cairan seperti oralit perlu diberikan sedikit demi sedikit tapi rutin.", c2 = "Orang sakit perlu dirujuk ke rumah sakit bila tidak mau makan atau minum, terus lemas, atau keadaannya memburuk meski sudah dirawat di rumah. Jangan menunda. Bawa ke puskesmas atau rumah sakit.";
             TanpaPenanda("Jurnal", h1, c1, c2);
             j.HalamanDiary[Kode.H1].Isi = h1;

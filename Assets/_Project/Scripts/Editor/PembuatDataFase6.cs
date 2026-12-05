@@ -118,7 +118,7 @@ namespace TheSending.EditorTools
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             const string judul = "Main hakim sendiri (DRAF, dicek ulang Fase 8)";
             const string isi =
                 "Menghakimi orang tanpa proses hukum (membakar rumah, memukuli) adalah tindak pidana: perusakan, penganiayaan, " +

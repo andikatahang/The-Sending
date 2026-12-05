@@ -11,7 +11,7 @@ namespace TheSending.EditorTools
     // Prefab aset asli di Prefabs/Asli/<nama sama dengan pengganti>.prefab, dibangun dari paket di Art/ThirdParty.
     // PembuatPengganti.Pasang memakai prefab Asli bila ada. Prefab yang sudah ada tidak ditimpa (lihat Prefab);
     // prefab baru dibuat dari angka di sini. Ukuran, depan (+Z), dan titik nol (lantai) sama dengan prefab pengganti.
-    // Juga memberi tekstur pada material pengganti dan menyediakan kubus ber-UV meter (PembuatRig.Balok).
+    // Juga memberi tekstur pada material pengganti dan menyediakan kubus ber-UV meter (Art/Models/Kubus, PemulihUvBalok).
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatAsetAsli.Buat
     public static partial class PembuatAsetAsli
     {
@@ -123,7 +123,7 @@ namespace TheSending.EditorTools
                     ?? throw new FileNotFoundException($"Tekstur untuk material {bahan} tidak ada: {jalur}");
                 mat.SetTexture("_BaseMap", tekstur);
                 mat.SetTextureScale("_BaseMap", Vector2.one / meter);   // UV kubus dan atap dalam meter
-                mat.SetColor("_BaseColor", PembuatRig.Hex(hex));
+                mat.SetColor("_BaseColor", Hex(hex));
                 mat.SetFloat("_Smoothness", 0f);
                 EditorUtility.SetDirty(mat);
             }
@@ -499,6 +499,9 @@ namespace TheSending.EditorTools
             var k = KunciKubus(ukuran);
             return $"Kubus_{k.x:0.##}x{k.y:0.##}x{k.z:0.##}";
         }
+
+        internal static Color Hex(string hex) =>
+            ColorUtility.TryParseHtmlString("#" + hex, out var warna) ? warna : throw new FormatException($"Warna salah: {hex}");
 
         internal static bool MeshKubus(Mesh m) => m != null && AssetDatabase.GetAssetPath(m).StartsWith(FolderKubus + "/");
 

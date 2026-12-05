@@ -226,7 +226,7 @@ namespace TheSending.EditorTools
                     && KataWarna.Any(k => Path.GetFileNameWithoutExtension(j).ToLower().Contains(k)));
                 tex = cocok != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(cocok) : cadangan;
             }
-            Color warna = PembuatRig.Hex(warnaHex);
+            Color warna = Hex(warnaHex);
             if (tex == null && asal != null)
                 warna = asal.HasProperty("_BaseColor") ? asal.GetColor("_BaseColor") : asal.HasProperty("_Color") ? asal.GetColor("_Color") : Color.gray;
             string id = tex != null ? Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(tex)) : "Warna_" + Bersih(namaAsal);

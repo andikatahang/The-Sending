@@ -106,7 +106,7 @@ namespace TheSending.EditorTools
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             j.HalamanDiary[Kode.H8].Isi =   // DRAF
                 "Semalam aku lihat Wiryo berdiri di pekarangan, lama sekali, menatap rumah. Ia pergi saat kutegur. " +
                 "Paginya ada paku di bantalku. Kalau tulisan ini sampai terbaca, Wiryo orangnya, dan ia tidak bekerja sendiri.";

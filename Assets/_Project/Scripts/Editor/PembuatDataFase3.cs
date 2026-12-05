@@ -129,11 +129,11 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Jurnal.asset dibuat PembuatSandbox (0B). Halaman 4 sengaja menyebut aturan, bukan urutan paku (itu jawaban puzzle).
+        // Halaman 4 sengaja menyebut aturan, bukan urutan paku (itu jawaban puzzle).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             j.HalamanDiary[Kode.H3].Isi =
                 "Darmo datang lagi bersama orang dari tambang pasir. Kutolak di depan mereka. Darmo marah besar, " +
                 "membanting gelas, lalu bilang aku akan menyesal. Kakakku sendiri. Aku hampir tidak mengenalinya lagi.";
