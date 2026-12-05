@@ -76,8 +76,11 @@ namespace TheSending.Runtime
             s.backgroundColor = telepon ? new StyleColor(Color.clear) : new Color(0.04f, 0.035f, 0.03f, 0.95f);
             s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = s.borderBottomWidth = telepon ? 0 : 2;
             s.borderTopWidth = telepon ? 0 : 4;
-            s.left = s.right = Length.Percent(telepon ? 15 : 8);
-            if (telepon) { s.top = Length.Percent(30); s.bottom = StyleKeyword.Auto; s.maxHeight = Length.Percent(50); }
+            // Telepon: kotak selebar layar sampai dekat bawah (teks dijaga 15% dari tepi lewat padding), supaya petunjuk [E]
+            // bisa di pojok kanan bawah layar seperti dialog biasa, bukan di bawah teks di tengah.
+            s.left = s.right = Length.Percent(telepon ? 0 : 8);
+            s.paddingLeft = s.paddingRight = telepon ? new StyleLength(Length.Percent(15)) : new StyleLength(44);
+            if (telepon) { s.top = Length.Percent(30); s.bottom = Length.Percent(4); s.maxHeight = StyleKeyword.None; }
             else { s.top = StyleKeyword.Auto; s.bottom = Length.Percent(4); s.maxHeight = Length.Percent(40); }
             var warna = telepon ? new StyleColor(Color.white) : new StyleColor(StyleKeyword.Null);
             var rata = telepon ? TextAnchor.UpperCenter : TextAnchor.UpperLeft;
@@ -96,6 +99,9 @@ namespace TheSending.Runtime
             pembicara.style.rotate = telepon ? new StyleRotate(new Rotate(0f)) : new StyleRotate(StyleKeyword.Null);
             pembicara.style.borderRightWidth = pembicara.style.borderBottomWidth = telepon ? new StyleFloat(0f) : new StyleFloat(StyleKeyword.Null);
             petunjuk.style.color = warna;
+            petunjuk.style.position = telepon ? Position.Absolute : Position.Relative;
+            petunjuk.style.right = telepon ? new StyleLength(Length.Percent(8)) : new StyleLength(StyleKeyword.Auto);
+            petunjuk.style.bottom = telepon ? new StyleLength(0f) : new StyleLength(StyleKeyword.Auto);
         }
 
         // Jangan menonaktifkan GameObject UIDocument (UI-nya hilang saat diaktifkan lagi): sembunyikan lewat display.
