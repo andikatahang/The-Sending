@@ -1,6 +1,6 @@
 # Ikon barang inventaris
 
-Ikon ada di `Assets/_Project/Art/UI/Ikon/<IdBarang>.png`, dibuat oleh menu The Sending > Buat Ikon Barang (juga dipanggil Bangun Ulang Semua). Pembuat tidak menimpa PNG yang sudah ada: untuk mengganti ikon, timpa file PNG-nya (nama sama), lalu Bangun Ulang Semua.
+Ikon ada di `Assets/_Project/Art/UI/Ikon/<IdBarang>.png`, dibuat oleh menu The Sending > Buat Ikon Barang (juga dipanggil Perbarui Aset). Pembuat tidak menimpa PNG yang sudah ada: untuk mengganti ikon, timpa file PNG-nya (nama sama); scene ikut karena GUID tetap. Ikon barang baru didaftarkan di field `idIkon`/`ikon` `PanelInventaris` di setiap scene.
 
 Spesifikasi: PNG 256 x 256 px, latar transparan, benda di tengah dilihat sedikit dari atas, cahaya hangat dari kiri atas. Impor: Filter Point, tanpa mipmap, Alpha Is Transparency.
 

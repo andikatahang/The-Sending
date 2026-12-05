@@ -61,7 +61,7 @@ Sumber: **SF** Sketchfab (filter *Downloadable*, lisensi CC0 atau CC-BY) · **AS
 
 ## Nama file dan prefab yang dipakai kode Fase 3
 
-Kode Fase 3 berjalan dengan aset pengganti. Untuk memakai aset asli, taruh atau tukar dengan nama persis di bawah, lalu jalankan **The Sending > Bangun Ulang Semua**.
+Kode Fase 3 berjalan dengan aset pengganti. Untuk memakai aset asli, taruh atau tukar dengan nama persis di bawah. Sejak 5 Des: menimpa file dengan nama sama sudah cukup; model di scene ditukar lewat Prefab Mode (`docs/panduan-editor.md`).
 
 **Suara** (`.wav`, `.ogg`, atau `.mp3`; (S) = ada WAV sintetis pengganti, hapus WAV itu beserta `.meta`-nya sebelum menaruh rekaman asli):
 

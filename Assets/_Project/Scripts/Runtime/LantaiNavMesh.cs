@@ -4,8 +4,8 @@ using UnityEngine.AI;
 
 namespace TheSending.Runtime
 {
-    // NavMesh lantai scene, dibangun saat Sosok Santet pertama kali muncul (runtime), supaya pembuat scene di batchmode
-    // tidak perlu menyimpan aset NavMesh. Setelan agen sendiri (radius 0,25 m) supaya pintu rumah bisa dilewati tanpa
+    // NavMesh lantai scene, dibangun saat Sosok Santet pertama kali muncul (runtime), jadi scene tidak menyimpan aset
+    // NavMesh dan perabot yang digeser di editor langsung ikut. Setelan agen sendiri (radius 0,25 m) supaya pintu rumah bisa dilewati tanpa
     // mengubah ProjectSettings. Hanya collider padat yang dihitung: trigger (zona), daun pintu kamar (PintuKamar), dan objek yang diabaikan tidak.
     public class LantaiNavMesh : MonoBehaviour
     {

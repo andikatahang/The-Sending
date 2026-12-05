@@ -1,6 +1,6 @@
 # Tangan first person
 
-Tangan Raka tampil di depan kamera pemain (`TanganPemain`, dipasang `PembuatRig` lewat `PembuatTangan`). Tangan kanan memegang barang yang dipilih (Genggaman), tangan kiri memegang HP saat senter menyala.
+Tangan Raka tampil di depan kamera pemain (objek `Tangan` dengan `TanganPemain` di bawah kamera rig pemain setiap scene; prefab pengganti dibuat `PembuatTangan`). Tangan kanan memegang barang yang dipilih (Genggaman), tangan kiri memegang HP saat senter menyala.
 
 Pengganti sekarang: `Prefabs/Pengganti/TanganKanan.prefab` dan `TanganKiri.prefab`, kotak low-poly (kepalan, empat jari, ibu jari, pergelangan sawo matang `KulitSawo`, lengan baju gelap `BajuGelap`). Tangan kiri berisi HP (balok hitam, layar `LayarHP` berpendar redup, lampu kilat). Pembuat tidak menimpa prefab yang sudah ada.
 
@@ -20,4 +20,4 @@ Pengganti sekarang: `Prefabs/Pengganti/TanganKanan.prefab` dan `TanganKiri.prefa
 
 ## Cara memasang
 
-Simpan sebagai `Prefabs/Asli/TanganKanan.prefab` dan `Prefabs/Asli/TanganKiri.prefab` (nama sama dipakai lebih dulu daripada Pengganti), lalu The Sending > Bangun Ulang Semua. Tangan kanan butuh anak kosong bernama `Genggam` di titik genggam (barang di tangan ditaruh di sana; tanpa itu barang menempel di akar prefab). Posisi tangan di depan kamera diatur di `PembuatTangan.Pasang`. Lisensi dicatat di `docs/aset/KREDIT.md`.
+Simpan sebagai `Prefabs/Asli/TanganKanan.prefab` dan `Prefabs/Asli/TanganKiri.prefab`. Objek `TanganKanan`/`TanganKiri` di scene adalah salinan biasa (bukan instance prefab), jadi tukar isinya di setiap scene gameplay (kamera pemain > `Tangan`), atau ubah satu scene lalu salin objek `Tangan`-nya ke scene lain dan isi ulang field `TanganPemain`. Tangan kanan butuh anak kosong bernama `Genggam` di titik genggam (barang di tangan ditaruh di sana; tanpa itu barang menempel di akar prefab). Posisi tangan di depan kamera diatur di Transform `TanganKanan`/`TanganKiri` di scene. Lisensi dicatat di `docs/aset/KREDIT.md`.
