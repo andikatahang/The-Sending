@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using TheSending.Core;
 using UnityEngine;
-using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 
 namespace TheSending.Runtime
@@ -11,9 +9,11 @@ namespace TheSending.Runtime
     public class Hud : MonoBehaviour
     {
         const float LamaNotifikasi = 3f;
-        static readonly Color Terang = new Color32(0xE8, 0xDC, 0xC0, 255);
-        static readonly Color Redup = new Color32(0xCD, 0xBF, 0x9F, 255);
-        static readonly Color Darah = new Color32(0x8A, 0x1A, 0x12, 255);
+        // HUD simpel: semua teks putih satu font (Playfair dari tema), latar hitam 50% hanya di notifikasi dan hotbar.
+        static readonly Color Terang = Color.white;
+        static readonly Color Redup = new Color32(0xC8, 0xC8, 0xC8, 255);
+        static readonly Color Darah = new Color32(0xB3, 0x26, 0x1E, 255);
+        static readonly Color Latar = new Color(0f, 0f, 0f, 0.5f);
 
         [SerializeField] PemainInteraksi interaksi;
         [SerializeField] PemainGerak pemain;   // bar napas dan prompt saat bersembunyi; boleh kosong (scene tanpa pemain)
@@ -24,10 +24,9 @@ namespace TheSending.Runtime
 
         VisualElement hotbar;
         string hotbarTerakhir;
-        VisualElement blokIbu, jamBlok, kertasTujuan, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
+        VisualElement blokIbu, jamBlok, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
         VisualElement isiIbu, isiBaterai, isiNapas, isiTarik, penandaTempo;
-        Label jam, malam, hitungMundur, tujuan, teksNotifikasi;
-        string promptTerakhir;
+        Label jam, malam, hitungMundur, tujuan, teksNotifikasi, teksPrompt;
         bool barIbuDipanggil;   // instance, bukan static: bar Ibu tampil di prolog sejak sambutan Laras
         bool kerekanAktif;
         float kerekanProgres, kerekanKecepatan;
@@ -64,6 +63,8 @@ namespace TheSending.Runtime
         {
             var b = UiTk.Kotak(induk, "bar");
             b.style.height = tinggi;
+            b.style.backgroundColor = new Color(1f, 1f, 1f, 0.25f);
+            b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 0;
             isi = UiTk.Kotak(b, "bar-isi");
             isi.style.backgroundColor = warna;
             return b;
@@ -78,8 +79,6 @@ namespace TheSending.Runtime
         void Awake()
         {
             var akar = UiTk.BuatDokumen(transform, "HUD", 10);
-            var syne = Resources.Load<FontAsset>("Font_SyneMono");
-
             var t = UiTk.Teks(akar, "·");
             titik = t;
             Pos(t, kiri: 0, kanan: 0, atas: 518);
@@ -88,77 +87,70 @@ namespace TheSending.Runtime
 
             blokIbu = UiTk.Kotak(akar);
             Pos(blokIbu, kiri: 58, atas: 54);
-            blokIbu.style.width = 460;
-            var lbl = UiTk.Teks(blokIbu, "Keadaan Ibu", "tangan");
-            lbl.style.fontSize = 32; lbl.style.color = Terang; Bayang(lbl);
-            Bar(blokIbu, out isiIbu, 24, Darah);
-            hitungMundur = UiTk.Teks(akar, "", "tangan");
-            Pos(hitungMundur, kiri: 58, atas: 140);
-            hitungMundur.style.fontSize = 28; hitungMundur.style.color = Redup; Bayang(hitungMundur);
+            blokIbu.style.width = 300;
+            var lbl = UiTk.Teks(blokIbu, "Keadaan Ibu");
+            lbl.style.fontSize = 22; lbl.style.color = Terang; lbl.style.marginBottom = 8; Bayang(lbl);
+            Bar(blokIbu, out isiIbu, 8, Darah);
+            hitungMundur = UiTk.Teks(akar, "");
+            Pos(hitungMundur, kiri: 58, atas: 112);
+            hitungMundur.style.fontSize = 20; hitungMundur.style.color = Redup; Bayang(hitungMundur);
 
             jamBlok = UiTk.Kotak(akar);
             Pos(jamBlok, kiri: 0, kanan: 0, atas: 43);
             jamBlok.style.alignItems = Align.Center;
             jam = UiTk.Teks(jamBlok, "");
-            jam.style.fontSize = 34; jam.style.color = Terang; Bayang(jam);
-            if (syne != null) jam.style.unityFontDefinition = FontDefinition.FromSDFFont(syne);
-            malam = UiTk.Teks(jamBlok, "", "tangan");
-            malam.style.fontSize = 28; malam.style.color = Redup; Bayang(malam);
+            jam.style.fontSize = 36; jam.style.color = Terang; Bayang(jam);
+            malam = UiTk.Teks(jamBlok, "");
+            malam.style.fontSize = 20; malam.style.color = Redup; Bayang(malam);
 
-            kertasTujuan = UiTk.Kotak(akar, "kertas-sobek");
-            Pos(kertasTujuan, kanan: 58, atas: 54);
-            kertasTujuan.style.width = 520;
-            kertasTujuan.style.paddingTop = 8; kertasTujuan.style.paddingBottom = 12;
-            var kecil = UiTk.Teks(kertasTujuan, "TUJUAN");
-            kecil.style.fontSize = 20; kecil.style.color = (Color)new Color32(0x6B, 0x2A, 0x1A, 255);
-            kecil.style.letterSpacing = 3;
-            tujuan = UiTk.Teks(kertasTujuan, "");
+            tujuan = UiTk.Teks(akar, "");
+            Pos(tujuan, kanan: 58, atas: 54);
+            tujuan.style.width = 510;
+            tujuan.style.fontSize = 22; tujuan.style.color = Terang; Bayang(tujuan);
             tujuan.style.whiteSpace = WhiteSpace.Normal;
-            tujuan.style.maxWidth = Length.Percent(100);
+            tujuan.style.unityTextAlign = TextAnchor.UpperRight;
 
             senterBaris = UiTk.Kotak(akar);
             Pos(senterBaris, kanan: 58, bawah: 54);
             senterBaris.style.flexDirection = FlexDirection.Row;
             senterBaris.style.alignItems = Align.Center;
-            var sl = UiTk.Teks(senterBaris, "Senter", "tangan");
-            sl.style.fontSize = 30; sl.style.color = Terang; sl.style.marginRight = 12; Bayang(sl);
-            Bar(senterBaris, out isiBaterai, 18, Terang).style.width = 150;
+            var sl = UiTk.Teks(senterBaris, "Senter");
+            sl.style.fontSize = 20; sl.style.color = Terang; sl.style.marginRight = 12; Bayang(sl);
+            Bar(senterBaris, out isiBaterai, 8, Terang).style.width = 135;
 
             prompt = UiTk.Kotak(akar);
             Pos(prompt, kiri: 0, kanan: 0, atas: 605);
-            prompt.style.flexDirection = FlexDirection.Row;
-            prompt.style.justifyContent = Justify.Center;
             prompt.style.alignItems = Align.Center;
+            teksPrompt = UiTk.Teks(prompt, "");
+            teksPrompt.style.fontSize = 24; teksPrompt.style.color = Terang; Bayang(teksPrompt);
 
             notifikasi = UiTk.Kotak(akar);
             Pos(notifikasi, kiri: 58, bawah: 124);   // di atas hotbar (bawah 24 + tinggi <= 84)
             notifikasi.style.maxWidth = Length.Percent(40);
-            notifikasi.style.borderLeftWidth = 5;
-            notifikasi.style.borderLeftColor = Darah;
-            notifikasi.style.backgroundColor = new Color(0f, 0f, 0f, 0.65f);
+            notifikasi.style.backgroundColor = Latar;
             notifikasi.style.paddingLeft = 14; notifikasi.style.paddingRight = 14;
             notifikasi.style.paddingTop = 6; notifikasi.style.paddingBottom = 6;
             teksNotifikasi = UiTk.Teks(notifikasi, "");
-            teksNotifikasi.style.fontSize = 28;
+            teksNotifikasi.style.fontSize = 22; teksNotifikasi.style.color = Terang;
             notifikasi.style.display = DisplayStyle.None;
 
             blokNapas = UiTk.Kotak(akar);
             Pos(blokNapas, bawah: 194);
             LebarTengah(blokNapas);
-            var nl = UiTk.Teks(blokNapas, "Napas", "tangan");
-            nl.style.fontSize = 30; nl.style.unityTextAlign = TextAnchor.MiddleCenter; Bayang(nl);
+            var nl = UiTk.Teks(blokNapas, "Napas");
+            nl.style.fontSize = 22; nl.style.unityTextAlign = TextAnchor.MiddleCenter; Bayang(nl);
             Bar(blokNapas, out isiNapas, 12, (Color)new Color32(0x6D, 0x86, 0xA8, 255));
             blokNapas.style.display = DisplayStyle.None;
 
             blokKerekan = UiTk.Kotak(akar);
             Pos(blokKerekan, bawah: 151);
             LebarTengah(blokKerekan);
-            var tl = UiTk.Teks(blokKerekan, "Tarik", "tangan");
-            tl.style.fontSize = 30; tl.style.unityTextAlign = TextAnchor.MiddleCenter; Bayang(tl);
+            var tl = UiTk.Teks(blokKerekan, "Tarik");
+            tl.style.fontSize = 22; tl.style.unityTextAlign = TextAnchor.MiddleCenter; Bayang(tl);
             var barTarik = Bar(blokKerekan, out isiTarik, 18, Terang);
             barTarik.style.marginTop = 4; barTarik.style.marginBottom = 14;
-            var tl2 = UiTk.Teks(blokKerekan, "Tempo", "tangan");
-            tl2.style.fontSize = 24; tl2.style.opacity = 0.8f; Bayang(tl2);
+            var tl2 = UiTk.Teks(blokKerekan, "Tempo");
+            tl2.style.fontSize = 20; tl2.style.opacity = 0.8f; Bayang(tl2);
             var zona = UiTk.Kotak(blokKerekan);
             zona.style.flexDirection = FlexDirection.Row;
             zona.style.height = 16;
@@ -177,8 +169,8 @@ namespace TheSending.Runtime
             petunjuk.style.flexDirection = FlexDirection.Row;
             petunjuk.style.justifyContent = Justify.Center;
             petunjuk.style.marginTop = 14;
-            UiTk.Teks(petunjuk, "tahan E", "tombol-kunci");
-            UiTk.Teks(petunjuk, "menarik kerekan");
+            var pk = UiTk.Teks(petunjuk, "[Tahan E] menarik kerekan");
+            pk.style.fontSize = 22; pk.style.color = Terang; Bayang(pk);
             blokKerekan.style.display = DisplayStyle.None;
 
             hotbar = UiTk.Kotak(akar);
@@ -205,17 +197,17 @@ namespace TheSending.Runtime
             {
                 string id = i == 0 ? null : slot[i - 1];
                 var k = UiTk.Kotak(hotbar);
-                k.style.width = k.style.height = 76;
+                k.style.width = k.style.height = 72;
                 k.style.marginLeft = k.style.marginRight = 4;
                 k.style.alignItems = Align.Center;
                 k.style.justifyContent = Justify.Center;
                 bool pilih = id == dipegang;
-                k.style.backgroundColor = new Color(0f, 0f, 0f, pilih ? 0.75f : 0.45f);
-                k.style.borderTopWidth = k.style.borderBottomWidth = k.style.borderLeftWidth = k.style.borderRightWidth = pilih ? 4 : 2;
-                k.style.borderTopColor = k.style.borderBottomColor = k.style.borderLeftColor = k.style.borderRightColor = pilih ? Darah : Redup * 0.5f;
-                if (id == null) { var x = UiTk.Teks(k, "—"); x.style.color = Redup; x.style.fontSize = 30; continue; }
+                k.style.backgroundColor = Latar;
+                k.style.borderTopWidth = k.style.borderBottomWidth = k.style.borderLeftWidth = k.style.borderRightWidth = pilih ? 3 : 0;
+                k.style.borderTopColor = k.style.borderBottomColor = k.style.borderLeftColor = k.style.borderRightColor = Terang;
+                if (id == null) { var x = UiTk.Teks(k, "—"); x.style.color = Redup; x.style.fontSize = 26; continue; }
                 var g = new Image { image = IkonUntuk(id), scaleMode = ScaleMode.ScaleToFit };
-                g.style.width = g.style.height = 56;
+                g.style.width = g.style.height = 52;
                 k.Add(g);
             }
             Abaikan(hotbar);
@@ -271,9 +263,8 @@ namespace TheSending.Runtime
             var gm = GameManager.Instance;
             if (gm == null) return;
             obatSelesaiTerakhir = JamGim.ObatSelesai(gm.State);
-            tujuan.text = TujuanMalam.BarisHud(gm.State);
-            // Tujuan panjang mengecil (min 22 px) supaya tetap di dalam kertas; sisanya dibungkus ke baris berikutnya.
-            tujuan.style.fontSize = Mathf.Clamp(30f * 55f / Mathf.Max(1, tujuan.text.Length), 22f, 30f);
+            string baris = TujuanMalam.BarisHud(gm.State);
+            tujuan.text = string.IsNullOrEmpty(baris) ? "" : "Tujuan: " + baris;
         }
 
         // Pesan kembar berurutan (memotret ulang, perubahan ganda dari satu aksi) cukup tampil sekali.
@@ -305,20 +296,7 @@ namespace TheSending.Runtime
             notifikasi.style.display = teks.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        // "[E] Buka pintu" menjadi kotak tombol + teks; dibangun ulang hanya saat teks prompt berubah.
-        void AturPrompt(string teks)
-        {
-            if (teks == promptTerakhir) return;
-            promptTerakhir = teks;
-            prompt.Clear();
-            foreach (Match m in Regex.Matches(teks, @"\[([^\]]+)\]\s*([^\[]*)"))
-            {
-                UiTk.Teks(prompt, m.Groups[1].Value, "tombol-kunci");
-                var l = UiTk.Teks(prompt, m.Groups[2].Value.TrimEnd());
-                l.style.fontSize = 30; l.style.marginRight = 28; Bayang(l);
-            }
-            Abaikan(prompt);
-        }
+        void AturPrompt(string teks) => teksPrompt.text = teks;
 
         void Update()
         {
@@ -331,7 +309,7 @@ namespace TheSending.Runtime
             bool barIbu = s.MalamKe >= 1 || barIbuDipanggil;
             blokIbu.style.display = barIbu ? tampil : DisplayStyle.None;
             titik.style.display = jamBlok.style.display = senterBaris.style.display = prompt.style.display = tampil;
-            kertasTujuan.style.display = tujuan.text.Length == 0 ? DisplayStyle.None : tampil;
+            tujuan.style.display = tujuan.text.Length == 0 ? DisplayStyle.None : tampil;
             PerbaruiHotbar(gm, tampil);
             isiIbu.style.width = Length.Percent(Mathf.Clamp(s.KondisiIbu, 0, 100));
             string mundur = TeksHitungMundur(s);

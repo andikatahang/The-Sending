@@ -43,6 +43,11 @@ Penguji: ____________  Tanggal: ____________  Mesin: Mac / Windows
 - Menu "Bangun Ulang Semua" diganti "Perbarui Aset". Menu ini hanya memperbarui aset (teks dialog, ikon, prefab pengganti) dan tidak menyentuh scene.
 - Folder dirapikan: paket unduhan dipindah ke `Assets/_Project/Art/ThirdParty/` dan `Assets/_Project/Audio/ThirdParty/`, dan sisa template Unity dihapus. Root `Assets/` kini hanya berisi `_Project`, `Settings`, dan `InputSystem_Actions`.
 
+**HUD dan dialog simpel (6 Des)**
+- Dialog: teks putih "**Nama:** ucapan" di atas kotak hitam 50% di bawah layar, tanpa bingkai dan label kertas. Telepon Prolog juga memakai format "Nama: ucapan".
+- HUD: semua teks putih satu font, tanpa kertas dan tulisan tangan. Tujuan berupa teks "Tujuan: ..." di kanan atas, bar Keadaan Ibu dan senter berupa garis tipis, prompt "[E] ..." berupa teks biasa, notifikasi dan hotbar berlatar hitam 50%, dan barang terpilih di hotbar berbingkai putih.
+- Preview yang disetujui: https://claude.ai/artifact/Wpb6DqpBTGZSjkSNYs8eG7
+
 ## Prolog
 
 | No | Yang dicek | Hasil | Catatan |
@@ -123,6 +128,16 @@ Penguji: ____________  Tanggal: ____________  Mesin: Mac / Windows
 | 39 | Ubah satu baris teks di `PembuatDataFase1`, Perbarui Aset, Play: teks baru tampil, dialog tidak kosong | | |
 | 40 | Ubah Scale satu balok dinding: tekstur tidak melar, file mesh baru muncul di `Art/Models/Kubus` | | |
 | 41 | Folder: root `Assets/` hanya `_Project`, `Settings`, `InputSystem_Actions`; tidak ada model atau tekstur merah muda (hilang) di scene mana pun | | |
+
+## HUD dan dialog simpel
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 46 | Dialog (sopir, Laras, dan lainnya): "Nama: ucapan" putih di atas kotak hitam 50%, terbaca di latar terang dan gelap; terjemahan miring di bawahnya; pilihan 1–4 terbaca | | |
+| 47 | Telepon Prolog: "Laras: ..." putih di tengah tanpa latar, "[E] lanjut" di pojok kanan bawah | | |
+| 48 | HUD: Keadaan Ibu dan hitung mundur (kiri atas), jam dan nama malam (tengah atas), "Tujuan: ..." (kanan atas, tujuan panjang terbungkus tanpa keluar layar), senter (kanan bawah) | | |
+| 49 | Prompt "[E] ..." terbaca di tengah; saat bersembunyi "[E] Keluar [Spasi] Tahan napas"; kerekan Malam 4 "[Tahan E] menarik kerekan" | | |
+| 50 | Notifikasi dan hotbar berlatar hitam 50%; barang terpilih berbingkai putih | | |
 
 ## Regresi
 

@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using TheSending.Core;
 using UnityEngine;
-using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 
 namespace TheSending.Runtime
@@ -14,8 +13,11 @@ namespace TheSending.Runtime
     {
         const int MaksPilihan = PemeriksaDialog.MaksPilihan;
 
+        static readonly Color Redup = new Color32(0xC8, 0xC8, 0xC8, 255);
+
         VisualElement kotak, daftarPilihan;
-        Label pembicara, ucapan, terjemahan, petunjuk;
+        Label ucapan, terjemahan, petunjuk;
+        string awalan = "";   // "<b>Sopir:</b> " sebelum ucapan yang diketik
         JalannyaDialog dialog;
         DataDialog sumber;
         Action saatSelesai;
@@ -32,23 +34,10 @@ namespace TheSending.Runtime
             kotak = UiTk.Kotak(akar);
             kotak.pickingMode = PickingMode.Ignore;
             kotak.style.position = Position.Absolute;
-            kotak.style.left = kotak.style.right = Length.Percent(8);
-            kotak.style.bottom = Length.Percent(4);
-            kotak.style.maxHeight = Length.Percent(40);
-            kotak.style.backgroundColor = new Color(0.04f, 0.035f, 0.03f, 0.95f);
-            kotak.style.borderTopWidth = 4;
-            kotak.style.borderTopColor = (Color)new Color32(0x7B, 0x5B, 0x3A, 255);
-            kotak.style.borderLeftWidth = kotak.style.borderRightWidth = kotak.style.borderBottomWidth = 2;
-            kotak.style.borderLeftColor = kotak.style.borderRightColor = kotak.style.borderBottomColor = (Color)new Color32(0x3A, 0x2C, 0x1E, 255);
-            kotak.style.paddingLeft = kotak.style.paddingRight = 44;
-            kotak.style.paddingTop = 40;
-            kotak.style.paddingBottom = 28;
+            kotak.style.paddingTop = 24;
+            kotak.style.paddingBottom = 20;
 
-            pembicara = UiTk.Teks(kotak, "", "kertas-sobek");
-            pembicara.style.position = Position.Absolute;
-            pembicara.style.left = 36;
-            pembicara.style.top = -24;
-
+            // Nama pembicara ditulis tebal di depan ucapan ("Sopir: ..."), bukan label terpisah.
             var gulir = UiTk.Gulir(kotak);
             gulir.style.flexShrink = 1;
             ucapan = UiTk.Teks(gulir, "", "teks");
@@ -61,44 +50,28 @@ namespace TheSending.Runtime
             daftarPilihan = UiTk.Kotak(gulir);
             daftarPilihan.style.marginTop = 14;
 
-            petunjuk = UiTk.Teks(kotak, "[E] lanjut >", "kedip");
+            petunjuk = UiTk.Teks(kotak, "[E] lanjut", "teks");
             petunjuk.style.alignSelf = Align.FlexEnd;
-            petunjuk.style.fontSize = 22;
-            var syne = Resources.Load<FontAsset>("Font_SyneMono");
-            if (syne != null) petunjuk.style.unityFontDefinition = FontDefinition.FromSDFFont(syne);
-            foreach (var e in new VisualElement[] { pembicara, ucapan, terjemahan, daftarPilihan, petunjuk }) e.pickingMode = PickingMode.Ignore;
+            petunjuk.style.fontSize = 20;
+            foreach (var l in new[] { ucapan, terjemahan }) l.style.color = Color.white;
+            petunjuk.style.color = Redup;
+            foreach (var e in new VisualElement[] { ucapan, terjemahan, daftarPilihan, petunjuk }) e.pickingMode = PickingMode.Ignore;
             Tampilkan(false);
         }
 
+        // Biasa: teks putih di atas kotak hitam 50% di bawah layar. Telepon: tanpa latar, teks di tengah.
         void AturGaya(bool telepon)
         {
             var s = kotak.style;
-            s.backgroundColor = telepon ? new StyleColor(Color.clear) : new Color(0.04f, 0.035f, 0.03f, 0.95f);
-            s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = s.borderBottomWidth = telepon ? 0 : 2;
-            s.borderTopWidth = telepon ? 0 : 4;
+            s.backgroundColor = telepon ? Color.clear : new Color(0f, 0f, 0f, 0.5f);
             // Telepon: kotak selebar layar sampai dekat bawah (teks dijaga 15% dari tepi lewat padding), supaya petunjuk [E]
             // bisa di pojok kanan bawah layar seperti dialog biasa, bukan di bawah teks di tengah.
-            s.left = s.right = Length.Percent(telepon ? 0 : 8);
-            s.paddingLeft = s.paddingRight = telepon ? new StyleLength(Length.Percent(15)) : new StyleLength(44);
+            s.left = s.right = Length.Percent(telepon ? 0 : 12.5f);
+            s.paddingLeft = s.paddingRight = telepon ? new StyleLength(Length.Percent(15)) : new StyleLength(36);
             if (telepon) { s.top = Length.Percent(30); s.bottom = Length.Percent(4); s.maxHeight = StyleKeyword.None; }
-            else { s.top = StyleKeyword.Auto; s.bottom = Length.Percent(4); s.maxHeight = Length.Percent(40); }
-            var warna = telepon ? new StyleColor(Color.white) : new StyleColor(StyleKeyword.Null);
+            else { s.top = StyleKeyword.Auto; s.bottom = Length.Percent(5.5f); s.maxHeight = Length.Percent(40); }
             var rata = telepon ? TextAnchor.UpperCenter : TextAnchor.UpperLeft;
-            foreach (var l in new[] { ucapan, terjemahan })
-            {
-                l.style.color = warna;
-                l.style.unityTextAlign = rata;
-            }
-            pembicara.style.position = telepon ? Position.Relative : Position.Absolute;
-            pembicara.style.left = telepon ? 0 : 36;
-            pembicara.style.top = telepon ? 0 : -24;
-            pembicara.style.alignSelf = telepon ? Align.Center : Align.Auto;
-            // Telepon: nama putih tanpa kertas, miring, atau garis; mode biasa kembali ke USS (.kertas-sobek).
-            pembicara.style.backgroundColor = telepon ? new StyleColor(Color.clear) : new StyleColor(StyleKeyword.Null);
-            pembicara.style.color = warna;
-            pembicara.style.rotate = telepon ? new StyleRotate(new Rotate(0f)) : new StyleRotate(StyleKeyword.Null);
-            pembicara.style.borderRightWidth = pembicara.style.borderBottomWidth = telepon ? new StyleFloat(0f) : new StyleFloat(StyleKeyword.Null);
-            petunjuk.style.color = warna;
+            foreach (var l in new[] { ucapan, terjemahan }) l.style.unityTextAlign = rata;
             petunjuk.style.position = telepon ? Position.Absolute : Position.Relative;
             petunjuk.style.right = telepon ? new StyleLength(Length.Percent(8)) : new StyleLength(StyleKeyword.Auto);
             petunjuk.style.bottom = telepon ? new StyleLength(0f) : new StyleLength(StyleKeyword.Auto);
@@ -200,7 +173,7 @@ namespace TheSending.Runtime
         void Ketik()
         {
             waktuKetik += Time.unscaledDeltaTime;
-            ucapan.text = teksPenuh.Substring(0, EfekKetik.HurufTampil(waktuKetik, teksPenuh.Length));
+            ucapan.text = awalan + teksPenuh.Substring(0, EfekKetik.HurufTampil(waktuKetik, teksPenuh.Length));
             bool selesai = EfekKetik.Selesai(waktuKetik, teksPenuh.Length);
             if (selesai != terjemahanTampil) AturSelesai(selesai);
         }
@@ -216,8 +189,7 @@ namespace TheSending.Runtime
         void Gambar()
         {
             var b = dialog.Sekarang;
-            pembicara.text = b.Pembicara;
-            pembicara.style.display = string.IsNullOrEmpty(b.Pembicara) ? DisplayStyle.None : DisplayStyle.Flex;
+            awalan = string.IsNullOrEmpty(b.Pembicara) ? "" : $"<b>{b.Pembicara}:</b> ";
             teksPenuh = b.Teks ?? "";
             terjemahan.text = string.IsNullOrEmpty(b.Terjemahan) ? "" : $"({b.Terjemahan})";
             daftarPilihan.Clear();
@@ -227,7 +199,6 @@ namespace TheSending.Runtime
             {
                 if (b.Pilihan.Length > MaksPilihan)
                     Debug.LogWarning($"Dialog '{sumber.name}' baris {dialog.Indeks}: {b.Pilihan.Length} pilihan, hanya {MaksPilihan} yang tampil.", sumber);
-                var syne = Resources.Load<FontAsset>("Font_SyneMono");
                 for (int i = 0; i < b.Pilihan.Length && i < MaksPilihan; i++)
                 {
                     var baris = UiTk.Kotak(daftarPilihan);
@@ -235,11 +206,10 @@ namespace TheSending.Runtime
                     baris.style.marginBottom = 6;
                     baris.pickingMode = PickingMode.Ignore;
                     var no = UiTk.Teks(baris, $"{i + 1}.", "teks");
-                    no.style.color = (Color)new Color32(0xE2, 0xA0, 0x8F, 255);
                     no.style.marginRight = 12;
-                    if (syne != null) no.style.unityFontDefinition = FontDefinition.FromSDFFont(syne);
                     var isi = UiTk.Teks(baris, b.Pilihan[i].Teks, "teks");
                     isi.style.flexShrink = 1;
+                    no.style.color = isi.style.color = Color.white;
                     no.pickingMode = isi.pickingMode = PickingMode.Ignore;
                 }
                 var gl = daftarPilihan.GetFirstAncestorOfType<ScrollView>();
