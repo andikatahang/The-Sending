@@ -1,6 +1,101 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!74 &-9138036816319470196
+--- !u!114 &-9078582948722865849
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c38f6fa1940124db1ab7f6fe7268d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.SignalEmitter
+  m_Time: 1.5
+  m_Retroactive: 0
+  m_EmitOnce: 1
+  m_Asset: {fileID: 11400000, guid: 7e500b58afdb36047a4a2a655398adcd, type: 2}
+--- !u!114 &-7576328734405443349
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c38f6fa1940124db1ab7f6fe7268d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.SignalEmitter
+  m_Time: 6.400000095367432
+  m_Retroactive: 0
+  m_EmitOnce: 1
+  m_Asset: {fileID: 11400000, guid: a92ded7624d70bd4d8a2ac764515c9db, type: 2}
+--- !u!114 &-3943156160296307088
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a16748d9461eae46a725db9776d5390, type: 3}
+  m_Name: Markers
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.MarkerTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips: []
+  m_Markers:
+    m_Objects:
+    - {fileID: -9078582948722865849}
+    - {fileID: -1412942586761293071}
+    - {fileID: -7576328734405443349}
+--- !u!114 &-1412942586761293071
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c38f6fa1940124db1ab7f6fe7268d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.SignalEmitter
+  m_Time: 4.050000190734863
+  m_Retroactive: 0
+  m_EmitOnce: 1
+  m_Asset: {fileID: 11400000, guid: ef46f949739a3eb4cad772dfa2a3330b, type: 2}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfda56da833e2384a9677cd3c976a436, type: 3}
+  m_Name: Malam7_RitualTerakhir
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.TimelineAsset
+  m_Version: 0
+  m_Tracks:
+  - {fileID: 4908724025067163288}
+  m_FixedDuration: 8
+  m_EditorSettings:
+    m_Framerate: 60
+    m_ScenePreview: 1
+  m_DurationMode: 1
+  m_MarkerTrack: {fileID: -3943156160296307088}
+--- !u!74 &209932690307077700
 AnimationClip:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -20,43 +115,43 @@ AnimationClip:
       - serializedVersion: 3
         time: 0
         value: {x: 27.96829, y: 35.22208, z: -0.0000009666741}
-        inSlope: {x: 0.047219068, y: 1.8526225, z: 0.0000002422742}
-        outSlope: {x: 0.047219068, y: 1.8526225, z: 0.0000002422742}
+        inSlope: {x: 0.047218114, y: 1.8526225, z: 0.0000002422742}
+        outSlope: {x: 0.047218114, y: 1.8526225, z: 0.0000002422742}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 3.99
-        value: {x: 28.156694, y: 42.614044, z: 0}
-        inSlope: {x: 0.047219068, y: 1.8526225, z: 0.0000002422742}
-        outSlope: {x: -2815.6733, y: -7307.966, z: 0}
+        value: {x: 28.15669, y: 42.614044, z: 0}
+        inSlope: {x: 0.047218114, y: 1.8526225, z: 0.0000002422742}
+        outSlope: {x: -2815.6704, y: -7307.966, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 4
-        value: {x: -0.00001335144, y: -30.465546, z: 0}
-        inSlope: {x: -2815.6733, y: -7307.966, z: -0}
-        outSlope: {x: 0.000005340576, y: 0, z: 0}
+        value: {x: 0.00001335144, y: -30.465546, z: 0}
+        inSlope: {x: -2815.6704, y: -7307.966, z: -0}
+        outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 6.5
-        value: {x: 0, y: -30.465546, z: 0}
-        inSlope: {x: 0.000005340576, y: -0, z: -0}
-        outSlope: {x: 2815.605, y: 7307.7915, z: 0}
+        value: {x: 0.00001335144, y: -30.465546, z: 0}
+        inSlope: {x: -0, y: -0, z: -0}
+        outSlope: {x: 2815.6033, y: 7307.7915, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 6.51
-        value: {x: 28.156694, y: 42.614044, z: 0}
-        inSlope: {x: 2815.605, y: 7307.7915, z: -0}
+        value: {x: 28.15669, y: 42.614044, z: 0}
+        inSlope: {x: 2815.6033, y: 7307.7915, z: -0}
         outSlope: {x: -0.1264534, y: -4.961053, z: 0}
         tangentMode: 0
         weightedMode: 0
@@ -64,7 +159,7 @@ AnimationClip:
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 8
-        value: {x: 27.968279, y: 35.222076, z: 0}
+        value: {x: 27.968275, y: 35.222076, z: 0}
         inSlope: {x: -0.1264534, y: -4.961053, z: -0}
         outSlope: {x: -0.1264534, y: -4.961053, z: 0}
         tangentMode: 0
@@ -81,26 +176,26 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: {x: 1.2, y: 1.7, z: 9.3}
-        inSlope: {x: 0.10025062, y: -0.12531328, z: 0.22556381}
-        outSlope: {x: 0.10025062, y: -0.12531328, z: 0.22556381}
+        value: {x: 2.7, y: 1.7, z: 10.8}
+        inSlope: {x: 0.10025059, y: -0.12531328, z: 0.22556381}
+        outSlope: {x: 0.10025059, y: -0.12531328, z: 0.22556381}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 3.99
-        value: {x: 1.6, y: 1.2, z: 10.2}
-        inSlope: {x: 0.10025062, y: -0.12531328, z: 0.22556381}
-        outSlope: {x: -360.00034, y: 40.000034, z: -70.000046}
+        value: {x: 3.1, y: 1.2, z: 11.7}
+        inSlope: {x: 0.10025059, y: -0.12531328, z: 0.22556381}
+        outSlope: {x: -510.0005, y: 40.000034, z: -70.000046}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 4
-        value: {x: -2, y: 1.6, z: 9.5}
-        inSlope: {x: -360.00034, y: 40.000034, z: -70.000046}
+        value: {x: -2, y: 1.6, z: 11}
+        inSlope: {x: -510.0005, y: 40.000034, z: -70.000046}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
         weightedMode: 0
@@ -108,27 +203,27 @@ AnimationClip:
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 6.5
-        value: {x: -2, y: 1.6, z: 9.5}
+        value: {x: -2, y: 1.6, z: 11}
         inSlope: {x: -0, y: -0, z: -0}
-        outSlope: {x: 359.99176, y: -39.99908, z: 69.99838}
+        outSlope: {x: 509.9883, y: -39.99908, z: 69.99838}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 6.51
-        value: {x: 1.6, y: 1.2, z: 10.2}
-        inSlope: {x: 359.99176, y: -39.99908, z: 69.99838}
-        outSlope: {x: -0.2684564, y: 0.3355705, z: -0.6040267}
+        value: {x: 3.1, y: 1.2, z: 11.7}
+        inSlope: {x: 509.9883, y: -39.99908, z: 69.99838}
+        outSlope: {x: -0.2684563, y: 0.3355705, z: -0.6040267}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 8
-        value: {x: 1.2, y: 1.7, z: 9.3}
-        inSlope: {x: -0.2684564, y: 0.3355705, z: -0.6040267}
-        outSlope: {x: -0.2684564, y: 0.3355705, z: -0.6040267}
+        value: {x: 2.7, y: 1.7, z: 10.8}
+        inSlope: {x: -0.2684563, y: 0.3355705, z: -0.6040267}
+        outSlope: {x: -0.2684563, y: 0.3355705, z: -0.6040267}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -173,92 +268,7 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events: []
---- !u!114 &-4210710268380953239
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a16748d9461eae46a725db9776d5390, type: 3}
-  m_Name: Markers
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.MarkerTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: 11400000}
-  m_Children: []
-  m_Clips: []
-  m_Markers:
-    m_Objects:
-    - {fileID: -3322992200661173390}
-    - {fileID: 8163621426080016035}
-    - {fileID: 4492049372839974251}
---- !u!114 &-3322992200661173390
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15c38f6fa1940124db1ab7f6fe7268d1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.SignalEmitter
-  m_Time: 1.5
-  m_Retroactive: 0
-  m_EmitOnce: 1
-  m_Asset: {fileID: 11400000, guid: 7e500b58afdb36047a4a2a655398adcd, type: 2}
---- !u!114 &-1302852767323109614
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 030f85c3f73729f4f976f66ffb23b875, type: 3}
-  m_Name: Gerak KameraAdegan
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AnimationPlayableAsset
-  m_Clip: {fileID: -9138036816319470196}
-  m_Position: {x: 0, y: 0, z: 0}
-  m_EulerAngles: {x: 0, y: 0, z: 0}
-  m_UseTrackMatchFields: 1
-  m_MatchTargetFields: 63
-  m_RemoveStartOffset: 0
-  m_ApplyFootIK: 1
-  m_Loop: 0
-  m_Version: 1
-  m_Rotation: {x: 0, y: 0, z: 0, w: 1}
---- !u!114 &11400000
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bfda56da833e2384a9677cd3c976a436, type: 3}
-  m_Name: Malam7_RitualTerakhir
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.TimelineAsset
-  m_Version: 0
-  m_Tracks:
-  - {fileID: 3936348150847388324}
-  m_FixedDuration: 8
-  m_EditorSettings:
-    m_Framerate: 60
-    m_ScenePreview: 1
-  m_DurationMode: 1
-  m_MarkerTrack: {fileID: -4210710268380953239}
---- !u!114 &3936348150847388324
+--- !u!114 &4908724025067163288
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -282,10 +292,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 0
     m_ClipIn: 0
-    m_Asset: {fileID: -1302852767323109614}
+    m_Asset: {fileID: 9119848158594013915}
     m_Duration: 8
     m_TimeScale: 1
-    m_ParentTrack: {fileID: 3936348150847388324}
+    m_ParentTrack: {fileID: 4908724025067163288}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: -1
@@ -368,7 +378,7 @@ MonoBehaviour:
   m_OpenClipOffsetRotation: {x: 0, y: 0, z: 0, w: 1}
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
   m_ApplyOffsets: 0
---- !u!114 &4492049372839974251
+--- !u!114 &9119848158594013915
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -377,26 +387,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15c38f6fa1940124db1ab7f6fe7268d1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.SignalEmitter
-  m_Time: 6.400000095367432
-  m_Retroactive: 0
-  m_EmitOnce: 1
-  m_Asset: {fileID: 11400000, guid: a92ded7624d70bd4d8a2ac764515c9db, type: 2}
---- !u!114 &8163621426080016035
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15c38f6fa1940124db1ab7f6fe7268d1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.SignalEmitter
-  m_Time: 4.050000190734863
-  m_Retroactive: 0
-  m_EmitOnce: 1
-  m_Asset: {fileID: 11400000, guid: ef46f949739a3eb4cad772dfa2a3330b, type: 2}
+  m_Script: {fileID: 11500000, guid: 030f85c3f73729f4f976f66ffb23b875, type: 3}
+  m_Name: Gerak KameraAdegan
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AnimationPlayableAsset
+  m_Clip: {fileID: 209932690307077700}
+  m_Position: {x: 0, y: 0, z: 0}
+  m_EulerAngles: {x: 0, y: 0, z: 0}
+  m_UseTrackMatchFields: 1
+  m_MatchTargetFields: 63
+  m_RemoveStartOffset: 0
+  m_ApplyFootIK: 1
+  m_Loop: 0
+  m_Version: 1
+  m_Rotation: {x: 0, y: 0, z: 0, w: 1}

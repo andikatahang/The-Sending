@@ -37,7 +37,7 @@ Epilog siang/pagi: Volume lokal terpisah di scene epilog, tetap memakai kabut da
 | Ambient | Flat `#05070A` |
 | Cahaya | Realtime. Senter = spotlight dengan bayangan. Bake lightmap opsional di Fase 8 |
 
-Setiap scene baru memanggil `PembuatGayaPsx.TerapkanKeScene()` dan `SiapkanKamera()` dari skrip pembuatnya.
+Scene baru dibuat dengan menduplikat scene yang ada (`docs/panduan-editor.md`), jadi kabut, ambient, dan kamera di atas ikut. Jika dibuat dari nol, setel Lighting > Environment dan kamera sesuai tabel ini.
 
 ## Palet semantik
 
@@ -92,4 +92,4 @@ Prefab aset asli di `Assets/_Project/Prefabs/Asli/` (dibuat `PembuatAsetAsli`) m
 
 Aturan gaya untuk pengganti dan aset asli sama: warna mengikuti palet di atas, tanpa kilap (Smoothness 0), dan tekstur mengikuti prasetel PSX.
 
-Scene gameplay (`Scene_Desa`, `Scene_RumahKeluarga`) dibuat skrip dan ditimpa setiap **The Sending > Bangun Ulang Semua**. Tata letak diubah di skrip pembuatnya, bukan di scene.
+Tata letak scene gameplay diubah langsung di Unity Editor (`docs/panduan-editor.md`).

@@ -7,7 +7,7 @@ namespace TheSending.EditorTools
 {
     // Saat tim mengubah Scale balok (mesh KubusMeter di Art/Models/Kubus) di Inspector, Scene view, atau Prefab Mode,
     // mesh diganti KubusMeter(ukuran baru) supaya tekstur tetap per meter (keramik, gedek tidak melar). Diproses setelah
-    // seretan selesai. Mati di Play Mode dan batchmode: Bangun Ulang Semua tetap memakai angka skrip.
+    // seretan selesai. Mati di Play Mode dan batchmode: Perbarui Aset tidak menyentuh scene.
     [InitializeOnLoad]
     static class PemulihUvBalok
     {

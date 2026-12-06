@@ -9,9 +9,9 @@ using Object = UnityEngine.Object;
 namespace TheSending.EditorTools
 {
     // Prefab aset asli di Prefabs/Asli/<nama sama dengan pengganti>.prefab, dibangun dari paket di Art/ThirdParty.
-    // PembuatPengganti.Pasang memakai prefab Asli bila ada. Prefab Asli SELALU dibuat ulang (jangan disunting tangan);
-    // ubah angka di sini. Ukuran, depan (+Z), dan titik nol (lantai) sama dengan prefab pengganti.
-    // Juga memberi tekstur pada material pengganti dan menyediakan kubus ber-UV meter (PembuatRig.Balok).
+    // PembuatPengganti.Pasang memakai prefab Asli bila ada. Prefab yang sudah ada tidak ditimpa (lihat Prefab);
+    // prefab baru dibuat dari angka di sini. Ukuran, depan (+Z), dan titik nol (lantai) sama dengan prefab pengganti.
+    // Juga memberi tekstur pada material pengganti dan menyediakan kubus ber-UV meter (Art/Models/Kubus, PemulihUvBalok).
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatAsetAsli.Buat
     public static partial class PembuatAsetAsli
     {
@@ -24,14 +24,14 @@ namespace TheSending.EditorTools
         const string TeksturAlam = Pihak3 + "/EssentialNaturePack/Materials/Textures/";
         const string TeksturKit = Pihak3 + "/TraditionalHouseModular/Material/";
         const string TeksturBeton = Pihak3 + "/YughuesConcrete/Textures/T_YFCM_";
-        const string TeksturLinoleum = "Assets/ALP_Assets/Old Floor Linoleum FREE/Textures/OldFloor01_a.png";
+        const string TeksturLinoleum = Pihak3 + "/ALP_Assets/Old Floor Linoleum FREE/Textures/OldFloor01_a.png";
         const string Pocong = Pihak3 + "/pocong-scary/";
         internal const float TinggiSosok = 1.8f;   // M2-6: dulu 2,2 m; skala seragam dari batas renderer (Tokoh), kaki di lantai
         const string SofaTua = Pihak3 + "/old-sofas/";
-        // Paket tim di luar Art/ThirdParty. Materialnya tidak dipakai (diganti material proyek lewat Kayu), jadi tanpa konversi URP.
-        const string LampuJalanVendor = "Assets/Sat Productions/G-01/Street Lights Pack 01/Prefabs/Street_Light_A_05.prefab";   // satu kepala lampu di (-0,69; 2,94; 0)
-        const string PaketLampu = "Assets/New Solution Studio/PBR Lamps Pack/";
-        const string Kabin = "Assets/WoodInterior/models/";
+        // Paket vendor. Materialnya tidak dipakai (diganti material proyek lewat Kayu), jadi tanpa konversi URP.
+        const string LampuJalanVendor = Pihak3 + "/Sat Productions/G-01/Street Lights Pack 01/Prefabs/Street_Light_A_05.prefab";   // satu kepala lampu di (-0,69; 2,94; 0)
+        const string PaketLampu = Pihak3 + "/New Solution Studio/PBR Lamps Pack/";
+        const string Kabin = Pihak3 + "/WoodInterior/models/";
         const string Makam = Pihak3 + "/indonesia-grave/source/makam/Makam.obj";   // OBJ 3D Builder, sumbu Z ke atas
         // Makam.obj disunting tangan: baris `g Object.N` ditambahkan supaya Unity memecah grupnya (dipakai `hanya:`).
         // Grup OBJ sofa tiga dudukan (old-sofas berisi empat sofa).
@@ -118,28 +118,21 @@ namespace TheSending.EditorTools
             foreach (var (bahan, jalur, hex, meter) in DaftarTekstur)
             {
                 var mat = PembuatPengganti.Material(bahan);
-                SetelPsxLuarArt(jalur);
                 var tekstur = AssetDatabase.LoadAssetAtPath<Texture2D>(jalur)
                     ?? throw new FileNotFoundException($"Tekstur untuk material {bahan} tidak ada: {jalur}");
                 mat.SetTexture("_BaseMap", tekstur);
                 mat.SetTextureScale("_BaseMap", Vector2.one / meter);   // UV kubus dan atap dalam meter
-                mat.SetColor("_BaseColor", PembuatRig.Hex(hex));
+                mat.SetColor("_BaseColor", Hex(hex));
                 mat.SetFloat("_Smoothness", 0f);
                 EditorUtility.SetDirty(mat);
             }
         }
 
-        // Tekstur di luar Art/ThirdParty (misalnya ALP_Assets) tidak tersentuh PembuatAsetLuar: terapkan prasetel PSX di sini.
-        static void SetelPsxLuarArt(string jalur)
-        {
-            if (jalur.StartsWith(Pihak3) || AssetImporter.GetAtPath(jalur) is not TextureImporter imp) return;
-            if (imp.maxTextureSize == PrasetelTeksturPsx.UkuranMaks && imp.filterMode == FilterMode.Point && !imp.mipmapEnabled) return;
-            PrasetelTeksturPsx.Terapkan(imp, PrasetelTeksturPsx.UkuranMaks);
-            imp.SaveAndReimport();
-        }
-
+        // Prefab yang sudah ada tidak ditimpa: menyimpan ulang mengacak fileID anak, sehingga override di scene putus.
+        // Untuk membuat ulang dari skrip, sunting prefabnya di Editor (scene merujuk GUID-nya, jangan dihapus).
         static void Prefab(string nama, Action<Transform> isi, bool colliderKotak)
         {
+            if (File.Exists($"{FolderPrefab}/{nama}.prefab")) return;
             var akar = new GameObject(nama);
             isi(akar.transform);
             if (colliderKotak)
@@ -496,6 +489,9 @@ namespace TheSending.EditorTools
             var k = KunciKubus(ukuran);
             return $"Kubus_{k.x:0.##}x{k.y:0.##}x{k.z:0.##}";
         }
+
+        internal static Color Hex(string hex) =>
+            ColorUtility.TryParseHtmlString("#" + hex, out var warna) ? warna : throw new FormatException($"Warna salah: {hex}");
 
         internal static bool MeshKubus(Mesh m) => m != null && AssetDatabase.GetAssetPath(m).StartsWith(FolderKubus + "/");
 

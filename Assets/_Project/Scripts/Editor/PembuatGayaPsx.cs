@@ -23,9 +23,6 @@ namespace TheSending.EditorTools
         public const float SkalaRender = 0.8f;
         public const float BitWarna = 8f, KuatDither = 1.5f;
         public const float IntensitasGrain = 0.4f, IntensitasVignette = 0.35f, KehalusanVignette = 0.4f, Saturasi = -30f;
-        public const float KepadatanKabut = 0.06f;
-        public static readonly Color WarnaKabut = new Color32(0x1A, 0x1F, 0x24, 0xFF);
-        public static readonly Color WarnaAmbient = new Color32(0x05, 0x07, 0x0A, 0xFF);
 
         const int MsaaMati = 1;               // MsaaQuality.Disabled
         const int UpscalingPoint = 2;         // UpscalingFilterSelection.Point
@@ -42,27 +39,6 @@ namespace TheSending.EditorTools
             foreach (var jalur in JalurRenderer) AturRenderer(jalur, material);
             AssetDatabase.SaveAssets();
             Debug.Log("Gaya PSX terpasang.");
-        }
-
-        // Kabut dan ambient untuk scene yang sedang dibuka. Dipanggil pembuat scene.
-        public static void TerapkanKeScene()
-        {
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = WarnaAmbient;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = KepadatanKabut;
-            RenderSettings.fogColor = WarnaKabut;
-        }
-
-        // Latar = warna kabut (langit tidak ikut berkabut), post-processing aktif, tanpa anti-aliasing.
-        public static void SiapkanKamera(Camera kamera)
-        {
-            kamera.clearFlags = CameraClearFlags.SolidColor;
-            kamera.backgroundColor = WarnaKabut;
-            var data = kamera.GetUniversalAdditionalCameraData();
-            data.renderPostProcessing = true;
-            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         }
 
         static Material MuatMaterial()

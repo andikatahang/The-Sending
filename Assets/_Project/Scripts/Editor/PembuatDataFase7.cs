@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 7 (rumah keluarga dan rumah Mbah Wiryo di Watuireng), Halaman 8, dan Catatan Bapak tentang sesaji.
-    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF: tim menyunting di file ini lalu Bangun Ulang Semua.
+    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF: tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase7.Buat
     public static class PembuatDataFase7
     {
@@ -106,7 +106,7 @@ namespace TheSending.EditorTools
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             j.HalamanDiary[Kode.H8].Isi =   // DRAF
                 "Semalam aku lihat Wiryo berdiri di pekarangan, lama sekali, menatap rumah. Ia pergi saat kutegur. " +
                 "Paginya ada paku di bantalku. Kalau tulisan ini sampai terbaca, Wiryo orangnya, dan ia tidak bekerja sendiri.";

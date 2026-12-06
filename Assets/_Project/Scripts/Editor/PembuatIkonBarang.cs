@@ -78,30 +78,6 @@ namespace TheSending.EditorTools
             Debug.Log($"Ikon barang dibuat: {string.Join(", ", perlu)}");
         }
 
-        // PembuatRig: isi field idIkon/ikon PanelInventaris dengan ikon yang ada.
-        internal static void Pasang(Object panel)
-        {
-            var id = new List<string>();
-            var tex = new List<Texture2D>();
-            foreach (var i in SemuaId())
-            {
-                var t = AssetDatabase.LoadAssetAtPath<Texture2D>(Jalur(i));
-                if (t == null) continue;
-                id.Add(i);
-                tex.Add(t);
-            }
-            var so = new SerializedObject(panel);
-            var pId = so.FindProperty("idIkon");
-            var pTex = so.FindProperty("ikon");
-            pId.arraySize = pTex.arraySize = id.Count;
-            for (int i = 0; i < id.Count; i++)
-            {
-                pId.GetArrayElementAtIndex(i).stringValue = id[i];
-                pTex.GetArrayElementAtIndex(i).objectReferenceValue = tex[i];
-            }
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         static void SiapkanSuasana()
         {
             RenderSettings.fog = false;

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 5 (rumah keluarga, makam, rumah Bu Sumi, rumah Pakde) dan isi Jurnal yang terbuka di Malam 5.
-    // Teks yang bukan kutipan Game Story adalah DRAF (R7): tim menyunting di file ini lalu Bangun Ulang Semua.
+    // Teks yang bukan kutipan Game Story adalah DRAF (R7): tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase5.Buat
     public static class PembuatDataFase5
     {
@@ -122,7 +122,7 @@ namespace TheSending.EditorTools
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             j.HalamanDiary[Kode.H6].Isi =
                 "Aku sudah bicara dengan notaris soal wasiat. Tanah di tepi sungai tidak akan kujual. Soal ini harus " +
                 "diselesaikan lewat musyawarah keluarga, bukan dengan jalan lain. Wiryo sempat menawarkan 'jasanya' " +

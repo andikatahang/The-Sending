@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 2, isi Jurnal yang terbuka di Malam 2, dan impor gambar aksara (tools/render-aksara.sh).
-    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Bangun Ulang Semua (K15).
+    // Tim menyunting teks DI FILE INI lalu menjalankan The Sending > Perbarui Aset (K15).
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase2.Buat
     public static class PembuatDataFase2
     {
@@ -79,20 +79,6 @@ namespace TheSending.EditorTools
             AssetDatabase.LoadAssetAtPath<DataDialog>($"{Folder}/{nama}.asset")
             ?? throw new FileNotFoundException($"Dialog Fase 2 belum ada: {Folder}/{nama}.asset. Jalankan PembuatDataFase2.Buat.");
 
-        // null jika gambar belum dibuat (tools/render-aksara.sh): PanelAksara memakai teks pengganti.
-        internal static Texture2D Tabel() => AssetDatabase.LoadAssetAtPath<Texture2D>($"{FolderAksara}/Tabel.png");
-
-        internal static Texture2D[] GambarSuku()
-        {
-            var hasil = new Texture2D[BacaanAksara.JumlahSuku];
-            for (int i = 0; i < hasil.Length; i++)
-            {
-                hasil[i] = AssetDatabase.LoadAssetAtPath<Texture2D>($"{FolderAksara}/Suku_{i}.png");
-                if (hasil[i] == null) return null;
-            }
-            return hasil;
-        }
-
         static BarisDialog B(string pembicara, string teks, string terjemahan = "", string efek = "", bool akhir = false) =>
             new BarisDialog { Pembicara = pembicara, Teks = teks, Terjemahan = terjemahan, Efek = efek, Akhir = akhir };
 
@@ -123,11 +109,11 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Jurnal.asset dibuat PembuatSandbox (0B). Isi Media M1 sengaja tidak menyebut bacaan aksara (itu jawaban puzzle).
+        // Isi Media M1 sengaja tidak menyebut bacaan aksara (itu jawaban puzzle).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             j.Media[Kode.M1].Isi =
                 "Ditemukan di bawah papan lantai kamar Ibu. Kain putih kumal berlilit benang merah, jarum menusuk " +
                 "kepala dan perutnya. Ada tulisan aksara Jawa di tubuhnya.";

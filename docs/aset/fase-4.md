@@ -80,7 +80,7 @@ Kode Fase 4 memuat aset pengganti dengan nama di bawah. Untuk menukar dengan ase
 
 ## Musik dari Horror Starter Pack
 
-Lagu asli tetap di `Assets/Horror Starter Pack/`; salinan .ogg (loop) ada di `Assets/_Project/Audio/Music/` dengan nama slot, ditemukan pembuat lewat nama dasar.
+Lagu asli tetap di `Assets/_Project/Audio/ThirdParty/Horror Starter Pack/`; salinan .ogg (loop) ada di `Assets/_Project/Audio/Music/` dengan nama slot, ditemukan pembuat lewat nama dasar.
 
 | Slot | Dipakai di | Lagu |
 |---|---|---|

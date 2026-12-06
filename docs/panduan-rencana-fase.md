@@ -26,7 +26,7 @@ Jika satu fase melewati jatah harinya, **laporkan ke tim**. Jangan memotong kont
 
 ## 2. Bentuk rencana (wajib, berurutan)
 
-1. **Judul dan header:** `# Fase N: Malam N — Implementation Plan`, lalu **Goal** (apa yang bisa dimainkan dari mana sampai mana), **Architecture** (aturan baru apa di Core, komponen Runtime apa, skrip pembuat scene apa), **Tech Stack**.
+1. **Judul dan header:** `# Fase N: Malam N — Implementation Plan`, lalu **Goal** (apa yang bisa dimainkan dari mana sampai mana), **Architecture** (aturan baru apa di Core, komponen Runtime apa, objek apa yang ditambah di scene mana), **Tech Stack**.
 2. **RISIKO LINGKUP DAN JADWAL:** tabel `# | Risiko / penyederhanaan | Dampak | Usul`. Masukkan semua yang disederhanakan atau ditunda, jadwal, aset yang belum ada, dan hal yang hanya bisa dicek di Play Mode.
 3. **KEPUTUSAN TIM:** nomor melanjutkan fase sebelumnya (Fase 3 berakhir di K25, jadi Fase 4 mulai K26). Setiap keputusan: pertanyaan, pilihan A (rekomendasi) dan B, alasan, dan "Jika tim memilih B: ..." (task mana yang berubah). Tulis task untuk rekomendasi.
 4. **Urutan Eksekusi:** kapan editor ditutup, urutan task, titik berhenti untuk cek Play Mode, model AI yang disarankan per task.
@@ -35,7 +35,7 @@ Jika satu fase melewati jatah harinya, **laporkan ke tim**. Jangan memotong kont
 7. **Struktur File:** daftar file baru dan yang diubah, plus file yang dibuat skrip dan ikut di-commit.
 8. **Persiapan Tim:** A = blocking sebelum Task 1; B = suara (nama file persis, folder, isi); C = model; D = setelah task scene terakhir (cek Play Mode).
 9. **Task 1 selalu:** tulis `docs/aset/fase-(N+1).md` (nama, kata kunci Inggris dan Indonesia, sumber, spesifikasi) dan daftar nama file/prefab yang dipakai kode fase ini.
-10. **Task berikutnya**, urutan lazim: Core (TDD) → Runtime komponen → sutradara `AlurMalamN` → Editor (prefab/suara pengganti, data dialog `PembuatDataFaseN`, isi scene `PembuatMalamN`, scene baru, "Bangun Ulang Semua") → task terakhir (dokumen, build, `CLAUDE.md`).
+10. **Task berikutnya**, urutan lazim: Core (TDD) → Runtime komponen → sutradara `AlurMalamN` → Editor (prefab/suara pengganti, data dialog `PembuatDataFaseN`, "Perbarui Aset") → isi scene di Unity Editor (`docs/panduan-editor.md`; task ini dikerjakan tim atau agent dengan editor terbuka, satu scene satu orang) → task terakhir (dokumen, build, `CLAUDE.md`).
 11. **Daftar Cek Play Mode Fase N (dikerjakan tim):** butir bernomor, setiap butir menyebut apa yang dilakukan dan apa yang harus terlihat/terdengar persis. Tambahkan "Jika butir X gagal: ..." untuk hal yang berisiko (NavMesh, Timeline, raycast).
 12. **Self-Review:** tabel cakupan (setiap butir lingkup fase dari desain Bagian 5–6, Game Story, catatan `CLAUDE.md`, dan keputusan K → task yang mengerjakannya), lalu cek nama tipe dan metode konsisten antar-task.
 
@@ -70,9 +70,9 @@ Aturan menulis task:
 ## 3. Aturan kerja (berlaku di setiap fase)
 
 - **Core TDD:** test dulu, lihat gagal, baru kode. Core tanpa MonoBehaviour. Hanya kelas Core yang mengubah `GameState`.
-- **Scene dibuat skrip.** Jangan menyunting scene dengan tangan; perubahan masuk skrip pembuat lalu "Bangun Ulang Semua" (batchmode: `-executeMethod TheSending.EditorTools.PembuatMenuUtama.BangunSemua`).
+- **Scene disunting di Unity Editor** (sumber asli sejak 5 Des, `docs/panduan-editor.md`). Tidak ada skrip pembuat scene. Aset buatan skrip (data dialog, pengganti, ikon) diperbarui lewat "Perbarui Aset" (batchmode: `bash tools/perbarui-aset.sh`).
 - **Editor Unity harus tertutup** saat test atau batchmode. Setelah setiap run: `git diff --quiet ProjectSettings/ProjectSettings.asset || git restore ProjectSettings/ProjectSettings.asset`.
-- Hasil regenerasi (scene, prefab `Asli`, `.playable`) di-commit bersama task yang membangunnya, karena ID di dalamnya saling merujuk.
+- Scene yang disunting di-commit bersama file baru yang ikut dibuat (mesh `Art/Models/Kubus`, prefab, material), karena ID di dalamnya saling merujuk.
 - **Jangan `git add -A`.** Tambahkan hanya jalur yang disebut. Paket di `Art/ThirdParty` yang belum dipakai tetap untracked.
 - **Commit:** format `<type>: <deskripsi>` (bahasa Inggris), akhiri dengan baris sesi jika ada. **Tanpa baris `Co-Authored-By`** (aturan tim).
 - **Aset:** butuh aset → tulis nama dan kata kunci pencariannya untuk tim. Belum ada → buat pengganti yang menyerupai (`Art/Materials/Pengganti/`, `Prefabs/Pengganti/`, `Audio/SFX/`). Lisensi dicatat di `docs/aset/KREDIT.md`.

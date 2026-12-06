@@ -60,7 +60,7 @@ Sumber: **SF** Sketchfab (filter *Downloadable*, lisensi CC0 atau CC-BY) · **AS
 
 ## Nama file dan prefab yang dipakai kode Fase 2
 
-Kode Fase 2 berjalan dengan aset pengganti. Untuk memakai aset asli, taruh atau tukar dengan nama persis di bawah, lalu jalankan **The Sending > Bangun Ulang Semua**.
+Kode Fase 2 berjalan dengan aset pengganti. Untuk memakai aset asli, taruh atau tukar dengan nama persis di bawah. Sejak 5 Des: menimpa file dengan nama sama sudah cukup; model di scene ditukar lewat Prefab Mode (`docs/panduan-editor.md`).
 
 **Suara** (`.wav`, `.ogg`, atau `.mp3`; (S) = ada WAV sintetis pengganti, hapus WAV itu beserta `.meta`-nya sebelum menaruh rekaman asli):
 
@@ -94,7 +94,7 @@ Kode Fase 2 berjalan dengan aset pengganti. Untuk memakai aset asli, taruh atau 
 
 ## Suara dari paket pihak ketiga (dipilih dari nama dan durasi, belum didengar)
 
-Paket ada di `Assets/_Project/Audio/ThirdParty/`. File slot di `Audio/SFX/` adalah **salinan** file paket dengan nama slot (`.meta` lama dipertahankan, jadi scene tidak berubah). Untuk menukar: salin file paket lain ke nama slot yang sama, lalu **Bangun Ulang Semua**.
+Paket ada di `Assets/_Project/Audio/ThirdParty/`. File slot di `Audio/SFX/` adalah **salinan** file paket dengan nama slot (`.meta` lama dipertahankan, jadi scene tidak berubah). Untuk menukar: salin file paket lain ke nama slot yang sama (`.meta` dipertahankan).
 
 | Slot | File paket | Durasi | Alternatif untuk dicoba |
 |---|---|---|---|

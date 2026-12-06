@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1063316495058085175
+--- !u!1 &1018908605701332002
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,7 +8,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4463467083395842730}
+  - component: {fileID: 6835206053650660970}
   m_Layer: 0
   m_Name: Fridge
   m_TagString: Untagged
@@ -16,20 +16,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4463467083395842730
+--- !u!4 &6835206053650660970
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1063316495058085175}
+  m_GameObject: {fileID: 1018908605701332002}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.013833284, z: -0.038948506}
   m_LocalScale: {x: 0.80118245, y: 0.80118245, z: 0.80118245}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8990948333288563151}
+  - {fileID: 3697872415620315336}
   m_Father: {fileID: 2039292251294259674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7675781851297917166
@@ -62,7 +62,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4463467083395842730}
+  - {fileID: 6835206053650660970}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &3715258035689596472
@@ -86,7 +86,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.69683367, y: 1.5, z: 0.77473164}
   m_Center: {x: 0, y: 0.75, z: 0}
---- !u!1 &8814955149547089825
+--- !u!1 &8899145957865548437
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -94,9 +94,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8990948333288563151}
-  - component: {fileID: 3283520176332207616}
-  - component: {fileID: 6164748423275955488}
+  - component: {fileID: 3697872415620315336}
+  - component: {fileID: 6217232202427071137}
+  - component: {fileID: 6303904292286627922}
   m_Layer: 0
   m_Name: Fridge
   m_TagString: Untagged
@@ -104,36 +104,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8990948333288563151
+--- !u!4 &3697872415620315336
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8814955149547089825}
+  m_GameObject: {fileID: 8899145957865548437}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071069, y: 0, z: 0, w: 0.7071067}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4463467083395842730}
+  m_Father: {fileID: 6835206053650660970}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3283520176332207616
+--- !u!33 &6217232202427071137
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8814955149547089825}
+  m_GameObject: {fileID: 8899145957865548437}
   m_Mesh: {fileID: 3082250236548730855, guid: dd8f66cd20f224cd2bdc68e873f9a8e6, type: 3}
---- !u!23 &6164748423275955488
+--- !u!23 &6303904292286627922
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8814955149547089825}
+  m_GameObject: {fileID: 8899145957865548437}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1

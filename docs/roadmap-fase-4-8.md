@@ -3,6 +3,8 @@
 **Ditulis:** 19 November 2026, di cabang `fase-3` (Fase 3 sudah di kode, menunggu cek Play Mode tim).
 **Untuk siapa:** agen AI (tanpa skill khusus) yang nanti menulis rencana rinci setiap fase, dan tim yang membacanya.
 
+**Catatan 5 Des:** sejak editor-driven, skrip pembuat scene (`PembuatMalamN`, `PembuatTimeline`, `BangunSemua`, dan lainnya) sudah dihapus. Di Fase 8, isi scene dikerjakan di Unity Editor (`docs/panduan-editor.md`).
+
 Dokumen ini hanya peta. Isi cerita, dialog, dan angka tetap diambil dari sumbernya. Setiap butir menyebut sumber dengan nomor baris supaya bisa dibuka langsung.
 
 ## Cara Memakai Roadmap Ini

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TheSending.EditorTools
 {
     // Aset dialog Malam 6 (rumah keluarga dan sidang warga) dan Catatan Raka tentang main hakim sendiri.
-    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF R6: tim menyunting di file ini lalu Bangun Ulang Semua.
+    // Kutipan Game Story ditandai "dikutip"; sisanya DRAF R6: tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase6.Buat
     public static class PembuatDataFase6
     {
@@ -118,7 +118,7 @@ namespace TheSending.EditorTools
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} belum ada. Jalankan PembuatSandbox.Buat sekali.");
+                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
             const string judul = "Main hakim sendiri (DRAF, dicek ulang Fase 8)";
             const string isi =
                 "Menghakimi orang tanpa proses hukum (membakar rumah, memukuli) adalah tindak pidana: perusakan, penganiayaan, " +
