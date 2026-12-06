@@ -25,7 +25,7 @@ namespace TheSending.EditorTools
         const string TulangKepala = "spine.005";
 
         enum Pola { Polos, Batik, Bunga, Kotak }
-        enum Pose { Berdiri, Berdoa, Berbaring, Siluet }
+        enum Pose { Berdiri, Berdoa, Berbaring, Siluet, Duduk }
 
         sealed class Tokoh
         {
@@ -45,6 +45,7 @@ namespace TheSending.EditorTools
         {
             new Tokoh { Nama = "Laras", Baju = "7A4650", Bawah = "2E2A36", Rambut = "141010", Wanita = true, Kepala = new[] { RambutPanjang("Gelap") } },
             new Tokoh { Nama = "Laras_Berdoa", Baju = "7A4650", Bawah = "2E2A36", Rambut = "141010", Wanita = true, Kepala = new[] { RambutPanjang("Gelap") }, Pose = Pose.Berdoa },
+            new Tokoh { Nama = "Laras_Duduk", Baju = "7A4650", Bawah = "2E2A36", Rambut = "141010", Wanita = true, Kepala = new[] { RambutPanjang("Gelap") }, Pose = Pose.Duduk },
             new Tokoh { Nama = "BidanWulan", Baju = "E6E4DC", Bawah = "D4D2C8", Rambut = "141010", Sepatu = "DAD6CC", Wanita = true, Kepala = new[] { RambutPanjang("Gelap") } },
             new Tokoh { Nama = "BuRatmi_Berbaring", Baju = "4E5A78", Bawah = "4E5A78", Aksen = "C8B88A", PolaBaju = Pola.Bunga, PolaBawah = Pola.Bunga,
                 Rambut = "3A3633", Kulit = "C8AE98", Wanita = true, Tua = true, Pucat = true, Kepala = new[] { RambutPanjang("Gelap") }, Pose = Pose.Berbaring },
@@ -204,6 +205,7 @@ namespace TheSending.EditorTools
                 Object.DestroyImmediate(animator);   // pose statis: tulang diputar di sini, tanpa Animator
                 if (t.Pose == Pose.Berdoa) PoseBerdoa(model);
                 else if (t.Pose == Pose.Berbaring) PoseBerbaring(model, akar);
+                else if (t.Pose == Pose.Duduk) PoseDuduk(model);
                 else PoseSiluet(model, akar);
             }
 
@@ -280,6 +282,21 @@ namespace TheSending.EditorTools
             var kotak = model.transform.parent.gameObject.AddComponent<BoxCollider>();
             kotak.center = new Vector3(0f, 0.5f, 0f);
             kotak.size = new Vector3(0.45f, 1f, 0.7f);
+        }
+
+        // Duduk di sofa/kursi, menghadap +Z: akar di lantai tepat di bawah pinggul, paha mendatar ke depan, betis turun,
+        // tangan di pangkuan. Tinggi pinggul mengikuti panjang betis, jadi cocok untuk dudukan sekitar 45 cm.
+        static void PoseDuduk(GameObject model)
+        {
+            Lengan(model, new Vector3(-0.15f, -1f, 0.15f), new Vector3(0.2f, -0.3f, 1f));
+            foreach (var s in new[] { "L", "R" })
+            {
+                Arahkan(model, "thigh." + s, "shin." + s, new Vector3(0f, -0.05f, 1f));
+                Arahkan(model, "shin." + s, "foot." + s, new Vector3(0f, -1f, -0.1f));
+                Arahkan(model, "foot." + s, "toe." + s, new Vector3(0f, -0.1f, 1f));
+            }
+            float terendah = new[] { "foot.L", "foot.R", "toe.L", "toe.R" }.Min(n => Tulang(model, n).position.y);
+            model.transform.position += Vector3.up * (0.04f - terendah);   // sedikit di atas lantai: pantat menekan dudukan, bukan kaki menembus lantai
         }
 
         // Telentang di kasur (akar di permukaan kasur), kepala ke -Z.

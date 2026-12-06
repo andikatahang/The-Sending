@@ -1,4 +1,5 @@
 using System.Collections;
+using UnityEngine.InputSystem;
 using TheSending.Core;
 using UnityEngine;
 
@@ -9,11 +10,6 @@ namespace TheSending.Runtime
     public class AlurProlog : MonoBehaviour
     {
         public const float KabutSebelumMagrib = 0.02f, DetikKabutTurun = 20f, DetikAzan = 5f, DetikPudarAzan = 0.5f;
-        // Ditulis pengembang dari ringkasan GDD (Laras menelepon sambil menangis; Ibu dua minggu sakit, memuntahkan rambut dan paku).
-        public const string TeksTelepon =
-            "\"Mas... Mas Raka, pulang, Mas.\"\n\n" +
-            "\"Ibu sakit. Sudah dua minggu. Tadi Ibu muntah lagi... ada rambutnya, ada pakunya, Mas.\"\n\n" +
-            "\"Aku takut.\"";
         // Nama SignalAsset di Timeline Prolog (PembuatDesa memakai konstanta yang sama).
         public const string SinyalMotorPergi = "MotorPergi", SinyalTiraiDitutup = "TiraiDitutup";
 
@@ -21,23 +17,35 @@ namespace TheSending.Runtime
         [SerializeField] KartuTeks kartu;
         [SerializeField] PanelDialog dialog;
         [SerializeField] Hud hud;
-        [SerializeField] DataDialog dialogOjek;
+        [SerializeField] DataDialog dialogOjek, dialogTelepon;
+        [SerializeField] ZonaPemicu[] zonaMonolog = new ZonaPemicu[0];
+        [SerializeField] string[] teksMonolog = new string[0];   // sejajar dengan zonaMonolog; sekali per zona
         [SerializeField] Transform bidikGapura, bidikJendela, ojek;
         [SerializeField] PemutarTimeline timelineOjek, timelineBuSumi;
         [SerializeField] ZonaPemicu zonaSenter, zonaAzan, zonaBuSumi;
         [SerializeField] InteraktifAlur pintuRumah;
         [SerializeField] GameObject siluetBuSumi, tiraiJendela;
         [SerializeField] Light lampuJendela;
-        [SerializeField] Suara suaraMotor, suaraAzan, suaraPintu;   // tanpa suara telepon: suara tokoh ditunda, telepon hanya teks
+        [SerializeField] Suara suaraMotor, suaraAzan, suaraPintu, suaraDering;   // suara tokoh ditunda: percakapan telepon hanya teks
 
         float kabutAkhir;
         bool sudahSenter, sudahAzan, sudahBuSumi, sedangMasuk;
+        bool[] sudahMonolog;
+        System.Action[] pemicuMonolog;
 
         void OnEnable()
         {
             zonaSenter.Masuk += SaatZonaSenter;
             zonaAzan.Masuk += SaatZonaAzan;
             zonaBuSumi.Masuk += SaatZonaBuSumi;
+            sudahMonolog = new bool[zonaMonolog.Length];
+            pemicuMonolog = new System.Action[zonaMonolog.Length];
+            for (int i = 0; i < zonaMonolog.Length; i++)
+            {
+                int n = i;
+                pemicuMonolog[n] = () => { if (!sudahMonolog[n]) { sudahMonolog[n] = true; hud.Tampilkan(teksMonolog[n]); } };
+                zonaMonolog[n].Masuk += pemicuMonolog[n];
+            }
             pintuRumah.Ditekan += SaatPintu;
             timelineOjek.Sinyal += SaatSinyal;
             timelineBuSumi.Sinyal += SaatSinyal;
@@ -48,6 +56,7 @@ namespace TheSending.Runtime
             zonaSenter.Masuk -= SaatZonaSenter;
             zonaAzan.Masuk -= SaatZonaAzan;
             zonaBuSumi.Masuk -= SaatZonaBuSumi;
+            for (int i = 0; i < zonaMonolog.Length; i++) zonaMonolog[i].Masuk -= pemicuMonolog[i];
             pintuRumah.Ditekan -= SaatPintu;
             timelineOjek.Sinyal -= SaatSinyal;
             timelineBuSumi.Sinyal -= SaatSinyal;
@@ -88,10 +97,15 @@ namespace TheSending.Runtime
 
         IEnumerator Pembuka()
         {
+            // Telepon: layar hitam (dari Start) 1 detik, dering, percakapan teks putih, hitam 2 detik; Spasi melewati jeda.
             adegan.Mulai(bidikGapura);
             try
             {
-                yield return kartu.StartCoroutine(kartu.Tampilkan("Telepon dari Laras", TeksTelepon, 8f));
+                yield return Tahan(1f);
+                if (suaraDering != null) suaraDering.Putar();   // null sampai scene dibangun ulang
+                yield return dialog.MulaiDanTunggu(dialogTelepon, telepon: true);
+                yield return Tahan(2f);
+                yield return kartu.StartCoroutine(kartu.DariHitam());
                 yield return dialog.MulaiDanTunggu(dialogOjek);
                 yield return timelineOjek.PutarDanTunggu();   // ojek menjauh; sinyal MotorPergi memutar suara motor
                 ojek.gameObject.SetActive(false);
@@ -100,6 +114,15 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Prolog: Pulang", "Selasa sore menjelang magrib\n\nTujuan: Sampai di rumah dan bertemu Ibu", 4f));
             hud.Tampilkan("W A S D untuk berjalan. Tahan Shift untuk berlari.");
+            hud.Tampilkan("Dua minggu Ibu sakit, dan Laras baru bilang sekarang.");
+        }
+
+        // Jeda tanpa skala waktu; Spasi melewatinya selama adegan (Sinematik).
+        IEnumerator Tahan(float detik)
+        {
+            yield return null;
+            for (float w = 0f; w < detik && !(Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame); w += Time.unscaledDeltaTime)
+                yield return null;
         }
 
         void SaatZonaSenter()
@@ -117,6 +140,7 @@ namespace TheSending.Runtime
             hud.Tampilkan("Azan magrib terdengar dari kejauhan. Hari sudah magrib.");
             StartCoroutine(AzanSingkat());
             StartCoroutine(KabutTurun());
+            hud.Tampilkan("Kabutnya cepat sekali turun. Semoga Ibu baik-baik saja.");
         }
 
         // Hanya awal azan yang terdengar (keputusan tim), lalu memudar.
@@ -153,6 +177,8 @@ namespace TheSending.Runtime
                 TutupTirai();                                   // cadangan jika sinyal tidak terpicu
             }
             finally { adegan.Selesai(); }
+            hud.Tampilkan("Rumah itu... rumah Bu Sumi. Tadi dia menatapku?");
+            hud.Tampilkan("Kenapa langsung ditutup tirainya? Ah, sudahlah. Ibu menunggu.");
         }
 
         void TutupTirai()

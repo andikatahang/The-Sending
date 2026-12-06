@@ -17,7 +17,7 @@ namespace TheSending.EditorTools
         const float TinggiMata = 1.6f;   // = posisi lokal kamera pemain di PembuatRig.Buat
 
         // Mengembalikan Sosok Santet supaya Malam 3 memakainya lagi (paku salah urutan).
-        internal static SosokSantet Pasang(Rig rig, GameObject sutradara, InteraktifAlur pintuGudang, GameObject kalender1, GameObject laras1)
+        internal static SosokSantet Pasang(Rig rig, GameObject sutradara, PintuKamar pintuGudang, GameObject kalender1, GameObject laras1)
         {
             var alur = sutradara.AddComponent<AlurMalam2>();
             Set(alur, "adegan", rig.Adegan);
@@ -28,6 +28,8 @@ namespace TheSending.EditorTools
             Set(alur, "dialogWeton", PembuatDataFase2.Muat(PembuatDataFase2.Weton));
             Set(alur, "dialogWiryo", PembuatDataFase2.Muat(PembuatDataFase2.WiryoDatang));
             Set(alur, "dialogBisikan", PembuatDataFase2.Muat(PembuatDataFase2.WiryoBisikan));
+            Set(alur, "dialogLarasKamar", PembuatDataFase2.Muat(PembuatDataFase2.LarasKamar));
+            Set(alur, "dialogObatDulu", PembuatDataFase2.Muat(PembuatDataFase2.LarasObatDulu));
             Set(alur, "pintuGudang", pintuGudang);
             Set(alur, "titikMulai", Titik("TitikMulaiMalam2", new Vector3(-4.3f, 0.05f, 5.4f), new Vector3(-6.2f, 0.05f, 6f)));
 
@@ -38,6 +40,7 @@ namespace TheSending.EditorTools
             AktifPada(sutradara, 2, 2, kalender2.gameObject);
 
             Aksara(rig, alur);
+            Laci(rig, sutradara);
             KamarIbu(rig, sutradara, alur);
             Gudang(rig, alur);
             KamarRaka(sutradara);
@@ -53,6 +56,35 @@ namespace TheSending.EditorTools
             SetAngka(a, "dari", dari);
             SetAngka(a, "sampai", sampai);
             SetDaftar(a, "sasaran", sasaran);
+        }
+
+        // M2-1: setiap perabot berlaci diperiksa sekali (Malam 2 saja). Hanya laci lemari Bapak berisi kunci gudang.
+        // Collider laci = jejak perabot + 5 cm per sisi dan 5 cm lebih tinggi, supaya raycast E mengenainya lebih dulu
+        // daripada collider prefab perabot (dulu laci diletakkan di balik atau di dalam collider itu, jadi tidak pernah terbidik).
+        // Jejak (x, z, tinggi) = ukuran prefab Asli setelah putaran dan skala di PembuatRumahKeluarga.
+        static void Laci(Rig rig, GameObject sutradara)
+        {
+            void Satu(string nama, float x, float z, float lebarX, float lebarZ, float tinggi, string teks, string barang = "")
+            {
+                var g = Logika(nama, new Vector3(x, 0f, z), new Vector3(lebarX + 0.1f, tinggi + 0.05f, lebarZ + 0.1f));
+                var laci = g.AddComponent<LaciPeriksa>();
+                Set(laci, "hud", rig.Hud);
+                SetTeks(laci, "teks", teks);
+                SetTeks(laci, "barang", barang);
+                SetTeks(laci, "prompt", "Periksa laci");
+                AktifPada(sutradara, 2, 2, g);
+            }
+            // Hanya separuh utara bufet: stop kontak (x 2,88; z 3,5) di separuh selatan tidak boleh tertutup.
+            Satu("LaciBufetTv", 2.7f, 4.3f, 0.45f, 1.15f, 0.57f, "Yang ini kosong. Cuma kertas-kertas lama.");
+            Satu("LaciNakasIbu", -6.3f, 4.45f, 1f, 0.6f, 0.75f, "Kosong. Cuma ada karet gelang dan korek bekas.");
+            // Laci bawah lemari Bapak (pintu atasnya masih berprompt lemari): sisi depan lemari, setinggi 0,7 m.
+            Satu("LaciLemariBapak", -3.811f, 7.5f, 1f, 0.5f, 0.65f,
+                "Wah, akhirnya ketemu! Kunci gudang. Ada label tulisan Bapak: GUDANG.", Inventaris.KunciGudang);
+            Satu("LaciMejaRaka", -4.2f, 0.5f, 1f, 0.6f, 0.75f, "Kosong. Cuma pensil tumpul dan kertas lecek.");
+            Satu("LaciNakasRaka", -5.35f, 1.25f, 0.5f, 0.4f, 0.54f, "Yang ini juga kosong.");
+            Satu("LaciMejaRuangTengah", -2.621f, 3.41f, 0.6f, 1f, 0.75f, "Kosong. Cuma taplak dan sendok teh.");
+            Satu("LaciNakasLaras", 5.516f, 4.279f, 0.5f, 0.4f, 0.54f, "Kosong. Cuma jepit rambut Laras.");
+            Satu("LaciLemariLaras", 4.737f, 4.33f, 0.9f, 0.45f, 0.85f, "Bukan di sini. Cuma baju-baju lama.");
         }
 
         static void Aksara(Rig rig, AlurMalam2 alur)
@@ -117,7 +149,7 @@ namespace TheSending.EditorTools
             Celah(rig, alur);
         }
 
-        // Celah dinding bambu: tanah dan cahaya bulan di luar, bidikan kamera, sosok yang lewat, dan Timeline-nya (4 detik).
+        // Celah dinding bambu: tanah dan cahaya bulan di luar, bidikan kamera, sosok yang lewat, dan Timeline-nya (4,5 detik).
         static void Celah(Rig rig, AlurMalam2 alur)
         {
             Balok("TanahLuar", new Vector3(9.5f, -0.1f, 10f), new Vector3(5f, 0.2f, 6f), "Tanah")
@@ -137,10 +169,12 @@ namespace TheSending.EditorTools
             var sosok = PembuatPengganti.Pasang("SosokSantet", null, dari.position, dari.eulerAngles.y);
             sosok.name = "SosokCelah";
 
-            var c = PembuatTimeline.Buat("Malam2_CelahGudang", 4f);
+            var c = PembuatTimeline.Buat("Malam2_CelahGudang", 4.5f);
             PembuatTimeline.Gerak(c.Tl, c.Director, rig.KameraCutscene.gameObject, (0f, bidik), (4f, dekat));
             PembuatTimeline.Gerak(c.Tl, c.Director, sosok, (0f, dari), (4f, ke));
+            PembuatTimeline.Sinyal(c.Tl, 0.05f, AlurMalam2.SinyalRiser);    // riser naik saat kamera mendekat (M2-3)
             PembuatTimeline.Sinyal(c.Tl, 1.9f, AlurMalam2.SinyalStinger);   // sosok melintas di depan celah sekitar detik 2
+            PembuatTimeline.Sinyal(c.Tl, 3.3f, AlurMalam2.SinyalNapas);     // napas tertahan Raka sesudahnya
             PembuatTimeline.Simpan(c.Tl);
             Set(alur, "timelineCelah", c.Pemutar);
             Set(alur, "bidikCelah", bidik);
@@ -167,6 +201,15 @@ namespace TheSending.EditorTools
             Set(alur, "larasMalam2", laras.gameObject);
             Set(alur, "larasVisual", laras.transform.GetChild(0));
             laras.gameObject.SetActive(false);
+
+            // M2-5: Laras mengurung diri di kamarnya (kamar Laras x 3..7, z 4..8), menghadap pintu; tampil sesudah Wiryo.
+            var larasKamar = Logika("LarasKamarMalam2", new Vector3(5f, 0f, 7.2f), new Vector3(0.5f, 1.7f, 0.5f));
+            PembuatPengganti.Pasang("Laras", larasKamar.transform, Vector3.zero, 270f);
+            var bicara = larasKamar.AddComponent<InteraktifAlur>();
+            SetTeks(bicara, "prompt", "Bicara dengan Laras");
+            Set(alur, "larasKamar", larasKamar);
+            Set(alur, "bicaraLaras", bicara);
+            larasKamar.SetActive(false);
 
             var wiryo = Logika("MbahWiryo", new Vector3(0f, 0f, 0.9f), new Vector3(0.5f, 1.7f, 0.5f));
             PembuatPengganti.Pasang("MbahWiryo", wiryo.transform, Vector3.zero);
@@ -276,8 +319,14 @@ namespace TheSending.EditorTools
             Set(alur, "suaraKopong", BuatSuara(rig, "PapanKopong", Sfx, "SFX", "(Suara: papan kayu berbunyi kopong.)"));
             Set(alur, "suaraBongkar", BuatSuara(rig, "PapanDibongkar", Sfx, "SFX", "(Suara: papan dicongkel linggis.)"));
             Set(alur, "suaraKunci", BuatSuara(rig, "KunciDibuka", Sfx, "SFX", "(Suara: kunci diputar.)"));
-            Set(alur, "suaraPintuGudang", BuatSuara(rig, "PintuGudangBerderit", Sfx, "SFX", "(Suara: pintu gudang berderit.)"));
+            // Riser dari paket Horror SFX; napas tertahan belum ada filenya (teks pengganti).
+            var riser = BuatSuara(rig, "RiserCelah", Sfx, "SFX", "(Suara: dengung naik.)");
+            var klipRiser = PembuatPengganti.Klip("Assets/_Project/Audio/ThirdParty/HorrorSFX/rise", "rise1");
+            if (klipRiser != null) riser.GetComponent<AudioSource>().clip = klipRiser;
+            Set(alur, "suaraRiser", riser);
+            Set(alur, "suaraNapas", BuatSuara(rig, "NapasTertahan", Sfx, "SFX", "(Suara: napas Raka tertahan.)"));
             Set(alur, "suaraStinger", BuatSuara(rig, "StingerKejutan", Sfx, "SFX", "(Suara: dentuman mengejutkan.)"));
+            Set(alur, "suaraJumpscare", BuatSuara(rig, "JumpscareSFX", Sfx, "SFX", "(Suara: sosok melintas di celah.)"));
             Set(alur, "suaraKetuk", BuatSuara(rig, "KetukPintu", Sfx, "SFX", "(Suara: ketukan di pintu depan.)"));
             Set(alur, "suaraDetak", BuatSuara(rig, "DetakJantung", Sfx, "SFX", "(Suara: detak jantung.)", ulang: true));
             string tegang = PembuatPengganti.AdaSuara(Musik, "MusikTegang") ? "MusikTegang" : "DroneHoror";

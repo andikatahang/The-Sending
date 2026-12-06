@@ -28,7 +28,7 @@ namespace TheSending.Runtime
 
         void Awake()
         {
-            var akar = UiTk.BuatDokumen(transform, "Dialog", 20);
+            var akar = UiTk.BuatDokumen(transform, "Dialog", 45);   // di atas kartu hitam (40): dialog telepon Prolog
             kotak = UiTk.Kotak(akar);
             kotak.pickingMode = PickingMode.Ignore;
             kotak.style.position = Position.Absolute;
@@ -70,6 +70,40 @@ namespace TheSending.Runtime
             Tampilkan(false);
         }
 
+        void AturGaya(bool telepon)
+        {
+            var s = kotak.style;
+            s.backgroundColor = telepon ? new StyleColor(Color.clear) : new Color(0.04f, 0.035f, 0.03f, 0.95f);
+            s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = s.borderBottomWidth = telepon ? 0 : 2;
+            s.borderTopWidth = telepon ? 0 : 4;
+            // Telepon: kotak selebar layar sampai dekat bawah (teks dijaga 15% dari tepi lewat padding), supaya petunjuk [E]
+            // bisa di pojok kanan bawah layar seperti dialog biasa, bukan di bawah teks di tengah.
+            s.left = s.right = Length.Percent(telepon ? 0 : 8);
+            s.paddingLeft = s.paddingRight = telepon ? new StyleLength(Length.Percent(15)) : new StyleLength(44);
+            if (telepon) { s.top = Length.Percent(30); s.bottom = Length.Percent(4); s.maxHeight = StyleKeyword.None; }
+            else { s.top = StyleKeyword.Auto; s.bottom = Length.Percent(4); s.maxHeight = Length.Percent(40); }
+            var warna = telepon ? new StyleColor(Color.white) : new StyleColor(StyleKeyword.Null);
+            var rata = telepon ? TextAnchor.UpperCenter : TextAnchor.UpperLeft;
+            foreach (var l in new[] { ucapan, terjemahan })
+            {
+                l.style.color = warna;
+                l.style.unityTextAlign = rata;
+            }
+            pembicara.style.position = telepon ? Position.Relative : Position.Absolute;
+            pembicara.style.left = telepon ? 0 : 36;
+            pembicara.style.top = telepon ? 0 : -24;
+            pembicara.style.alignSelf = telepon ? Align.Center : Align.Auto;
+            // Telepon: nama putih tanpa kertas, miring, atau garis; mode biasa kembali ke USS (.kertas-sobek).
+            pembicara.style.backgroundColor = telepon ? new StyleColor(Color.clear) : new StyleColor(StyleKeyword.Null);
+            pembicara.style.color = warna;
+            pembicara.style.rotate = telepon ? new StyleRotate(new Rotate(0f)) : new StyleRotate(StyleKeyword.Null);
+            pembicara.style.borderRightWidth = pembicara.style.borderBottomWidth = telepon ? new StyleFloat(0f) : new StyleFloat(StyleKeyword.Null);
+            petunjuk.style.color = warna;
+            petunjuk.style.position = telepon ? Position.Absolute : Position.Relative;
+            petunjuk.style.right = telepon ? new StyleLength(Length.Percent(8)) : new StyleLength(StyleKeyword.Auto);
+            petunjuk.style.bottom = telepon ? new StyleLength(0f) : new StyleLength(StyleKeyword.Auto);
+        }
+
         // Jangan menonaktifkan GameObject UIDocument (UI-nya hilang saat diaktifkan lagi): sembunyikan lewat display.
         void Tampilkan(bool ya) => kotak.style.display = ya ? DisplayStyle.Flex : DisplayStyle.None;
 
@@ -83,7 +117,8 @@ namespace TheSending.Runtime
             if (GameManager.Instance != null) GameManager.Instance.Jeda(false);
         }
 
-        public bool Mulai(DataDialog data, Action saatSelesai = null)
+        // telepon: teks putih di tengah layar tanpa latar panel (Prolog, di atas kartu hitam).
+        public bool Mulai(DataDialog data, Action saatSelesai = null, bool telepon = false)
         {
             if (Terbuka || data == null) return false;
             var gm = GameManager.Instance;
@@ -103,6 +138,7 @@ namespace TheSending.Runtime
                 Gagal(e);
                 return false;
             }
+            AturGaya(telepon);
             frameMulai = Time.frameCount;   // tombol E yang membuka dialog tidak ikut melanjutkannya
             gm.Jeda(true);
             Tampilkan(true);
@@ -111,9 +147,9 @@ namespace TheSending.Runtime
         }
 
         // Untuk adegan berskrip: yield return panel.MulaiDanTunggu(data);
-        public IEnumerator MulaiDanTunggu(DataDialog data)
+        public IEnumerator MulaiDanTunggu(DataDialog data, bool telepon = false)
         {
-            if (!Mulai(data)) yield break;
+            if (!Mulai(data, null, telepon)) yield break;
             while (Terbuka) yield return null;
         }
 

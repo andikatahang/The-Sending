@@ -17,6 +17,7 @@ namespace TheSending.Runtime
         public readonly InputAction Jurnal = new InputAction("Jurnal", InputActionType.Button, "<Keyboard>/tab");
         public readonly InputAction Inventaris = new InputAction("Inventaris", InputActionType.Button, "<Keyboard>/i");
         public readonly InputAction JedaMenu = new InputAction("JedaMenu", InputActionType.Button, "<Keyboard>/escape");
+        public readonly InputAction Gulir = new InputAction("Gulir", InputActionType.Value, "<Mouse>/scroll/y");
         public readonly InputAction Klik = new InputAction("Klik", InputActionType.Button, "<Mouse>/leftButton");
         public readonly InputAction[] PilihanAngka =
         {
@@ -40,7 +41,7 @@ namespace TheSending.Runtime
         {
             var daftar = new List<InputAction>
             {
-                Gerak, Lihat, Lari, Interaksi, Senter, Kamera, Kompas, TahanNapas, Jurnal, Inventaris, JedaMenu, Klik,
+                Gerak, Lihat, Lari, Interaksi, Senter, Kamera, Kompas, TahanNapas, Jurnal, Inventaris, JedaMenu, Klik, Gulir,
             };
             daftar.AddRange(PilihanAngka);
             return daftar;

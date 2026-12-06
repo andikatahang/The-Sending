@@ -15,6 +15,8 @@ namespace TheSending.Core
 
         public static string NamaMalam(int malam) => $"Malam {HariMalam(malam)} {PasaranMalam(malam)}";
 
+        public static string JudulMalam(int malam) => $"{NamaMalam(malam)} (Malam ke-{malam})";
+
         public static Hari[] UrutanPaku(int malam)
         {
             var hasil = new Hari[JumlahHari];

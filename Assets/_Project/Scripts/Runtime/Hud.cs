@@ -18,6 +18,12 @@ namespace TheSending.Runtime
         [SerializeField] PemainInteraksi interaksi;
         [SerializeField] PemainGerak pemain;   // bar napas dan prompt saat bersembunyi; boleh kosong (scene tanpa pemain)
 
+        [SerializeField] TanganPemain tangan;   // sumber hotbar; boleh kosong
+        [SerializeField] string[] idIkon = new string[0];
+        [SerializeField] Texture2D[] ikon = new Texture2D[0];
+
+        VisualElement hotbar;
+        string hotbarTerakhir;
         VisualElement blokIbu, jamBlok, kertasTujuan, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
         VisualElement isiIbu, isiBaterai, isiNapas, isiTarik, penandaTempo;
         Label jam, malam, hitungMundur, tujuan, teksNotifikasi;
@@ -125,7 +131,7 @@ namespace TheSending.Runtime
             prompt.style.alignItems = Align.Center;
 
             notifikasi = UiTk.Kotak(akar);
-            Pos(notifikasi, kiri: 58, bawah: 54);
+            Pos(notifikasi, kiri: 58, bawah: 124);   // di atas hotbar (bawah 24 + tinggi <= 84)
             notifikasi.style.maxWidth = Length.Percent(40);
             notifikasi.style.borderLeftWidth = 5;
             notifikasi.style.borderLeftColor = Darah;
@@ -175,7 +181,51 @@ namespace TheSending.Runtime
             UiTk.Teks(petunjuk, "menarik kerekan");
             blokKerekan.style.display = DisplayStyle.None;
 
+            hotbar = UiTk.Kotak(akar);
+            Pos(hotbar, kiri: 0, kanan: 0, bawah: 24);
+            hotbar.style.flexDirection = FlexDirection.Row;
+            hotbar.style.justifyContent = Justify.Center;
+
             Abaikan(akar);
+        }
+
+        // Kotak tangan kosong lalu satu kotak per barang yang bisa dipegang; dibangun ulang hanya saat daftar atau pilihan berubah.
+        void PerbaruiHotbar(GameManager gm, DisplayStyle tampil)
+        {
+            var slot = Genggaman.Slot(gm.State);
+            bool ada = tangan != null && !gm.Dijeda && slot.Count > 0 && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
+            hotbar.style.display = ada ? tampil : DisplayStyle.None;
+            if (!ada) return;
+            string dipegang = tangan.Genggaman.Dipegang;
+            string kunci = dipegang + "|" + string.Join(",", slot);
+            if (kunci == hotbarTerakhir) return;
+            hotbarTerakhir = kunci;
+            hotbar.Clear();
+            for (int i = 0; i <= slot.Count; i++)
+            {
+                string id = i == 0 ? null : slot[i - 1];
+                var k = UiTk.Kotak(hotbar);
+                k.style.width = k.style.height = 76;
+                k.style.marginLeft = k.style.marginRight = 4;
+                k.style.alignItems = Align.Center;
+                k.style.justifyContent = Justify.Center;
+                bool pilih = id == dipegang;
+                k.style.backgroundColor = new Color(0f, 0f, 0f, pilih ? 0.75f : 0.45f);
+                k.style.borderTopWidth = k.style.borderBottomWidth = k.style.borderLeftWidth = k.style.borderRightWidth = pilih ? 4 : 2;
+                k.style.borderTopColor = k.style.borderBottomColor = k.style.borderLeftColor = k.style.borderRightColor = pilih ? Darah : Redup * 0.5f;
+                if (id == null) { var x = UiTk.Teks(k, "—"); x.style.color = Redup; x.style.fontSize = 30; continue; }
+                var g = new Image { image = IkonUntuk(id), scaleMode = ScaleMode.ScaleToFit };
+                g.style.width = g.style.height = 56;
+                k.Add(g);
+            }
+            Abaikan(hotbar);
+        }
+
+        Texture2D IkonUntuk(string id)
+        {
+            for (int i = 0; i < idIkon.Length && i < ikon.Length; i++)
+                if (idIkon[i] == id) return ikon[i];
+            return null;
         }
 
         static void AddZona(VisualElement zona, float persen, Color warna)
@@ -282,6 +332,7 @@ namespace TheSending.Runtime
             blokIbu.style.display = barIbu ? tampil : DisplayStyle.None;
             titik.style.display = jamBlok.style.display = senterBaris.style.display = prompt.style.display = tampil;
             kertasTujuan.style.display = tujuan.text.Length == 0 ? DisplayStyle.None : tampil;
+            PerbaruiHotbar(gm, tampil);
             isiIbu.style.width = Length.Percent(Mathf.Clamp(s.KondisiIbu, 0, 100));
             string mundur = TeksHitungMundur(s);
             hitungMundur.text = mundur;
@@ -290,7 +341,7 @@ namespace TheSending.Runtime
             AturPrompt(pemain != null && pemain.Bersembunyi ? "[E] Keluar     [Spasi] Tahan napas"
                 : interaksi != null && interaksi.Sasaran != null ? $"[E] {interaksi.Sasaran.Prompt}" : "");
             jam.text = JamGim.Format(s.MenitGim);
-            malam.text = s.MalamKe >= 1 ? KalenderJawa.NamaMalam(s.MalamKe) : "";
+            malam.text = s.MalamKe >= 1 ? KalenderJawa.JudulMalam(s.MalamKe) : "";
             malam.style.display = malam.text.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
 
             isiBaterai.style.width = Length.Percent(Mathf.Clamp(s.BateraiPersen, 0f, 100f));

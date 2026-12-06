@@ -79,7 +79,7 @@ namespace TheSending.EditorTools
         }
 
         // PembuatRig: isi field idIkon/ikon PanelInventaris dengan ikon yang ada.
-        internal static void Pasang(PanelInventaris panel)
+        internal static void Pasang(Object panel)
         {
             var id = new List<string>();
             var tex = new List<Texture2D>();
