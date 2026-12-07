@@ -9,6 +9,13 @@ namespace TheSending.Core
         public const int Awal = 60, Min = 0, Maks = 100, MinJalurFitnah = 1;
         public const int PergantianMalam = -12, Obat = 2, MediaDinetralkan = 8, MediaDiserahkan = -8;
         public const int Tertangkap = -5, SalahUrutanPaku = -5;
+        public const int MinSetelahTerlambat = 25;   // K66: setelah -12 berikutnya masih 13, malam yang dipulihkan selalu bisa dimenangkan
+
+        // K66: snapshot awal malam yang dipulihkan setelah ending Terlambat.
+        public static void PulihkanSetelahTerlambat(GameState s)
+        {
+            if (s.KondisiIbu < MinSetelahTerlambat) Ubah(s, MinSetelahTerlambat - s.KondisiIbu);
+        }
 
         public static void Ubah(GameState s, int delta)
         {

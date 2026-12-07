@@ -47,16 +47,17 @@ namespace TheSending.Core
             }
         }
 
-        // Akhir epilog (K66): Daftar Ending belum penuh = "Lanjutkan" mulai dari awal malam tempat ending terjadi;
-        // penuh atau tanpa snapshot = semua save dihapus.
-        public static void SetelahEnding(string folder, int catatanEnding)
+        // Akhir epilog (K66): Daftar Ending belum penuh = "Lanjutkan" mulai dari awal malam tempat ending terjadi
+        // (setelah Terlambat Kondisi dinaikkan, supaya malam itu bisa dimenangkan); penuh, tanpa snapshot,
+        // snapshot rusak, atau gagal menulis = semua save dihapus. Save utama ditulis lewat .tmp (BerkasSave.Tulis).
+        public static void SetelahEnding(string folder, int catatanEnding, Ending ending)
         {
-            try
+            var s = CatatanEnding.Jumlah(catatanEnding) < CatatanEnding.JumlahEnding ? BerkasSave.BacaAwalMalam(folder) : null;
+            if (s != null)
             {
-                if (CatatanEnding.Jumlah(catatanEnding) < CatatanEnding.JumlahEnding && BerkasSave.PulihkanAwalMalam(folder)) return;
+                if (ending == Ending.Terlambat) KondisiIbu.PulihkanSetelahTerlambat(s);
+                if (Simpan(folder, s)) return;
             }
-            catch (IOException e) { Debug.LogWarning($"Snapshot awal malam gagal dipulihkan: {e.Message}"); }
-            catch (UnauthorizedAccessException e) { Debug.LogWarning($"Snapshot awal malam gagal dipulihkan: {e.Message}"); }
             BerkasSave.Hapus(folder);
         }
 

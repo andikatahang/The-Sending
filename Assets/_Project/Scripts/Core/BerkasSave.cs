@@ -28,9 +28,13 @@ namespace TheSending.Core
         }
 
         // null jika belum ada save atau file rusak; menu lalu hanya menawarkan Mulai Baru.
-        public static GameState Baca(string folder)
+        public static GameState Baca(string folder) => BacaDari(Jalur(folder));
+
+        // null jika belum ada snapshot awal malam (pemain lama) atau file rusak.
+        public static GameState BacaAwalMalam(string folder) => BacaDari(JalurAwalMalam(folder));
+
+        static GameState BacaDari(string jalur)
         {
-            string jalur = Jalur(folder);
             if (!File.Exists(jalur)) return null;
             try
             {
@@ -51,14 +55,6 @@ namespace TheSending.Core
                 Debug.LogWarning($"Save tidak bisa dibaca: {e.Message}");
                 return null;
             }
-        }
-
-        // Save utama diganti snapshot awal malam. false jika belum ada snapshot (pemain lama).
-        public static bool PulihkanAwalMalam(string folder)
-        {
-            if (!File.Exists(JalurAwalMalam(folder))) return false;
-            File.Copy(JalurAwalMalam(folder), Jalur(folder), true);
-            return true;
         }
 
         // Menghapus save utama dan snapshot awal malam.
