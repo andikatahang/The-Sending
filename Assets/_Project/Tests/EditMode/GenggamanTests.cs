@@ -203,5 +203,31 @@ namespace TheSending.Tests
             Assert.AreEqual(-1, System.Array.IndexOf(s.Hotbar, Inventaris.Abu));
             Assert.AreEqual(-1, Genggaman.TaruhGanti(s, Inventaris.Abu, null));
         }
+
+        [Test]
+        public void HapusMengisiKotakKosongDenganBarangPertamaDiLuarHotbar()
+        {
+            var s = Punya(Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.BambuKuning);
+            Inventaris.Tambah(s, Inventaris.Abu, Inventaris.BambuKuning);
+            Inventaris.Hapus(s, Inventaris.Abu);
+            CollectionAssert.AreEqual(new[] { Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.BambuKuning }, s.Hotbar);
+        }
+
+        [Test]
+        public void HapusHanyaMengisiKotakYangDikosongkan()
+        {
+            var s = Punya(Inventaris.Tang, Inventaris.Linggis, Inventaris.Pacul, Inventaris.Galah, Inventaris.ObatIbu, Inventaris.KunciLaci, Inventaris.TaliTambang);
+            Genggaman.Tukar(s, 4, null);   // kotak 4 sengaja dikosongkan pemain
+            Inventaris.Hapus(s, Inventaris.Linggis);
+            CollectionAssert.AreEqual(new[] { Inventaris.Tang, Inventaris.Galah, Inventaris.Pacul, null }, s.Hotbar);
+        }
+
+        [Test]
+        public void HapusTanpaPenggantiMembiarkanKotakKosong()
+        {
+            var s = Punya(Inventaris.Tang, Inventaris.Linggis);
+            Inventaris.Hapus(s, Inventaris.Tang);
+            CollectionAssert.AreEqual(new[] { null, Inventaris.Linggis, null, null }, s.Hotbar);
+        }
     }
 }

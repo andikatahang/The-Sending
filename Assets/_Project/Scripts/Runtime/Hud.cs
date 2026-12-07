@@ -416,16 +416,18 @@ namespace TheSending.Runtime
             Tampilkan("Barang baru masuk inventaris [I].");
         }
 
-        // Inventaris.Tambah mengumumkan tiap barang segera setelah ditambah (barang terakhir). Barang bisa-dipegang yang tidak
-        // muat di hotbar (termasuk media, yang harus dipegang di anglo) diberi tahu sekali per barang.
+        // Barang bisa-dipegang yang baru ditambah tetapi tidak muat di hotbar (termasuk media, yang harus dipegang di anglo)
+        // diberi tahu sekali per barang. Semua barang sejak perubahan terakhir diperiksa (garam + korek sekaligus).
         void HotbarPenuh(GameState s)
         {
-            bool tambah = s.Barang.Count > jumlahBarang;
+            int lama = jumlahBarang;
             jumlahBarang = s.Barang.Count;
-            if (!tambah) return;   // misalnya teh diberikan ke Laras
-            string id = s.Barang[s.Barang.Count - 1];
-            if (!Genggaman.BisaDipegang(id) || System.Array.IndexOf(s.Hotbar, id) >= 0 || !penuhDiumumkan.Add(id)) return;
-            Tampilkan($"Kotak barang penuh. Buka [I] lalu seret {Inventaris.Nama(id)} ke kotak 2-5.");
+            for (int i = System.Math.Max(lama, 0); i < s.Barang.Count; i++)   // berkurang (teh ke Laras) = tidak ada yang baru
+            {
+                string id = s.Barang[i];
+                if (Genggaman.BisaDipegang(id) && System.Array.IndexOf(s.Hotbar, id) < 0 && penuhDiumumkan.Add(id))
+                    Tampilkan($"Kotak barang penuh. Buka [I] lalu seret {Inventaris.Nama(id)} ke kotak 2-5.");
+            }
         }
 
         void AturNotifikasi(string teks)

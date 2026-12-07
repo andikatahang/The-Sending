@@ -69,7 +69,9 @@ namespace TheSending.Core
             Wajib(id);
             s.Barang.Remove(id);   // tanpa Umumkan: HUD menafsirkan Barang sebagai "barang baru masuk"
             int k = Array.IndexOf(s.Hotbar, id);
-            if (k >= 0) s.Hotbar[k] = null;
+            if (k < 0) return;
+            // Kotak yang kosong diisi barang bisa-dipegang pertama yang belum di hotbar (abu dikubur = bambu kembali).
+            s.Hotbar[k] = s.Barang.Find(b => Genggaman.BisaDipegang(b) && Array.IndexOf(s.Hotbar, b) < 0);
         }
 
         static string[] Cari(string id)
