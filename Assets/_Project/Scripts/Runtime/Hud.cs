@@ -42,6 +42,8 @@ namespace TheSending.Runtime
         string pikirTerakhir;
 
         public void TampilkanBarIbu() => barIbuDipanggil = true;
+        // Barang di tangan kanan Raka (kotak hotbar terpilih); null = tangan kosong atau scene tanpa tangan.
+        public string Dipegang => tangan != null ? tangan.Genggaman.Dipegang : null;
 
         // Dipanggil sutradara Malam 4 tiap frame. Sumbu bar tempo 0..1,25 x KecepatanTarikMaks: aman sampai 0,75, hati-hati sampai 1,0, bahaya di atasnya.
         public void Kerekan(bool menarik, float progres01, float kecepatan)

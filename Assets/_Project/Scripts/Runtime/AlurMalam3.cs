@@ -196,7 +196,7 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.DariHitam());
             if (!s.RitualDiketahui) yield return hud.PikirDanTunggu("Aku belum tahu cara menetralkan paku ini. Aku cari catatan Bapak di gudang.");
             else if (!RitualPenangkal.BahanLengkap(s)) yield return hud.PikirDanTunggu("Bahan ritualnya belum lengkap. Tempatnya tertulis di Halaman 4 buku harian Bapak.");
-            else yield return hud.PikirDanTunggu("Bahan ritualnya sudah lengkap. Aku mulai ritualnya di anglo dapur.");
+            else yield return hud.PikirDanTunggu("Bahan ritualnya sudah lengkap. Di anglo dapur, aku pegang medianya lalu bahannya satu per satu sesuai Halaman 4.");
             sibuk = false;
         }
 
