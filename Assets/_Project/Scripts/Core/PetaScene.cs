@@ -8,8 +8,8 @@ namespace TheSending.Core
         // jadi Untuk() tidak pernah memilih keduanya di Malam 3.
         public const string RumahBuSumi = "Scene_RumahBuSumi";
 
-        // Malam 5 (K32-A): makam dan rumah Pakde dimuat dari gerbang di Scene_Desa, tanpa checkpoint.
-        public const string Makam = "Scene_Makam", RumahPakde = "Scene_RumahPakde";
+        // Malam 5 (K32-A): rumah Pakde dimuat dari pagarnya di Scene_Desa, tanpa checkpoint. Makam adalah bagian Scene_Desa.
+        public const string RumahPakde = "Scene_RumahPakde";
 
         public const string Watuireng = "Scene_Watuireng", Epilog = "Scene_Epilog";
 

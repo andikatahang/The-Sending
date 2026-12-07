@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TheSending.Runtime
 {
-    // Sutradara Scene_Desa pada Malam 5 (K32-A): gerbang ke makam, rumah Bu Sumi, rumah Pakde, dan pulang.
+    // Sutradara Scene_Desa pada Malam 5 (K32-A): gerbang makam (makam ada di scene ini), rumah Bu Sumi, rumah Pakde, dan pulang.
     // Titik muncul dari GameState.SceneAsal. Tidak ada checkpoint di desa.
     public class AlurDesaMalam5 : MonoBehaviour
     {
@@ -13,7 +13,8 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] InteraktifAlur pintuRumah, gerbangMakam, pintuBuSumi, pagarPakde;
-        [SerializeField] Transform titikDepanRumah, titikGerbangMakam, titikDepanBuSumi, titikDepanPakde;
+        [SerializeField] Transform titikDepanRumah, titikDepanBuSumi, titikDepanPakde;
+        [SerializeField] GameObject palangMakam;   // collider di celah gerbang makam; dimatikan saat makam terbuka
         [SerializeField] Suara suaraPintu, suaraKetuk, suasana;
 
         bool berjalan, sibuk, pesanPakde;
@@ -41,11 +42,14 @@ namespace TheSending.Runtime
             var gm = GameManager.Instance;
             if (gm == null || (gm.State.MalamKe != 5 && gm.State.MalamKe != 6) || SidangWarga.SaatnyaSidang(gm.State)) return;   // sidang diurus AlurDesaMalam6
             berjalan = true;
+            // Gerbang makam terbuka untuk dilewati hanya di Malam 5 setelah kendi digali.
+            bool makamTerbuka = gm.State.MalamKe == 5 && TujuanMalam.Sudah(gm.State, TujuanMalam.GaliKendi);
+            palangMakam.SetActive(!makamTerbuka);
+            gerbangMakam.gameObject.SetActive(!makamTerbuka);
             suasana.Putar();
             kartu.HitamSeketika();
             var asal = gm.State.SceneAsal;
-            pemain.Pindah(asal == PetaScene.Makam ? titikGerbangMakam
-                : asal == PetaScene.RumahBuSumi ? titikDepanBuSumi
+            pemain.Pindah(asal == PetaScene.RumahBuSumi ? titikDepanBuSumi
                 : asal == PetaScene.RumahPakde ? titikDepanPakde
                 : titikDepanRumah);
             StartCoroutine(Tiba(asal == PetaScene.RumahKeluarga || string.IsNullOrEmpty(asal)));
@@ -69,9 +73,7 @@ namespace TheSending.Runtime
         {
             if (!Siap) return;
             if (State.MalamKe == 6) hud.Pikir("Tidak ada lagi yang perlu kulakukan di makam.");
-            else if (!TujuanMalam.Sudah(State, TujuanMalam.GaliKendi))
-                hud.Pikir("Belum ada yang perlu kubandingkan di makam. Kompas tadi menunjuk pohon asem di pekarangan rumah; aku gali di sana dulu.");
-            else StartCoroutine(Pindah(PetaScene.Makam, suaraPintu));
+            else hud.Pikir("Belum ada yang perlu kubandingkan di makam. Kompas tadi menunjuk pohon asem di pekarangan rumah; aku gali di sana dulu.");
         }
 
         void SaatPintuBuSumi()

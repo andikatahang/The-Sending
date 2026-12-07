@@ -69,7 +69,6 @@ namespace TheSending.Tests
         [Test]
         public void NamaSceneMalam5()
         {
-            Assert.AreEqual("Scene_Makam", PetaScene.Makam);
             Assert.AreEqual("Scene_RumahPakde", PetaScene.RumahPakde);
         }
 
@@ -79,8 +78,17 @@ namespace TheSending.Tests
         {
             var s = new GameState { MalamKe = 5 };
             Assert.AreEqual("", s.SceneAsal);
-            PetaScene.CatatAsal(s, PetaScene.Makam);
-            Assert.AreEqual(PetaScene.Makam, s.SceneAsal);
+            PetaScene.CatatAsal(s, PetaScene.RumahPakde);
+            Assert.AreEqual(PetaScene.RumahPakde, s.SceneAsal);
+            Assert.AreEqual(PetaScene.RumahKeluarga, PetaScene.Untuk(s));
+        }
+
+        // Makam kini bagian Scene_Desa: save lama yang mencatat asal "Scene_Makam" tetap dilanjutkan dari rumah keluarga.
+        [Test]
+        public void SaveLamaDenganAsalMakamTetapLanjutDiRumahKeluarga()
+        {
+            var s = new GameState { MalamKe = 5 };
+            PetaScene.CatatAsal(s, "Scene_Makam");
             Assert.AreEqual(PetaScene.RumahKeluarga, PetaScene.Untuk(s));
         }
     }
