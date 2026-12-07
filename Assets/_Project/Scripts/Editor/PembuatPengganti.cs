@@ -291,6 +291,12 @@ namespace TheSending.EditorTools
             }),
             ("KorekApi", new[] { K("Kertas", 0f, 0.01f, 0f, 0.05f, 0.02f, 0.035f), K("Karat", 0.026f, 0.01f, 0f, 0.002f, 0.018f, 0.03f) }),
             ("BambuKuning", new[] { K("BambuKuning", 0f, 0.6f, 0f, 0.05f, 1.2f, 0.03f, 0f, 0f, 8f) }),
+            ("Abu", new[]   // abu anglo dibungkus sobekan kain (barang Abu: ikon dan tangan)
+            {
+                K("Kain", 0f, 0.003f, 0f, 0.16f, 0.006f, 0.16f, 0f, 20f),
+                T("Tembok", 0f, 0.02f, 0f, 0.11f, 0.016f, 0.1f),
+                B("Hangus", 0.02f, 0.035f, -0.01f, 0.04f),
+            }),
             ("PohonKelor", new[]
             {
                 T("KayuTua", 0f, 1.1f, 0f, 0.12f, 1.1f, 0.12f),

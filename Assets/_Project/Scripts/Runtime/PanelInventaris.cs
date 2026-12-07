@@ -21,6 +21,9 @@ namespace TheSending.Runtime
         Label nama, keterangan;
         readonly List<VisualElement> slot = new List<VisualElement>();
         readonly List<string> barang = new List<string>();
+        readonly List<VisualElement> kotakHotbar = new List<VisualElement>();   // kotak 2-5
+        Image hantu;    // ikon yang mengikuti kursor saat menyeret
+        string seret;   // barang yang sedang diseret, null = tidak menyeret
         int pilih;
 
         public bool Terbuka => layar != null && layar.style.display == DisplayStyle.Flex;
@@ -61,6 +64,24 @@ namespace TheSending.Runtime
             gulir.contentContainer.style.flexDirection = FlexDirection.Row;
             gulir.contentContainer.style.flexWrap = Wrap.Wrap;
 
+            // Hotbar kotak 2-5 di bawah tas: seret barang ke kotak, atau pilih barang lalu tekan 2-5 (K65).
+            var barisHotbar = UiTk.Kotak(tas);
+            barisHotbar.style.flexDirection = FlexDirection.Row;
+            barisHotbar.style.justifyContent = Justify.Center;
+            barisHotbar.style.marginTop = 16;
+            for (int i = 1; i < Genggaman.JumlahKotak; i++)
+            {
+                var k = UiTk.Kotak(barisHotbar);
+                k.style.width = k.style.height = 110;
+                k.style.marginLeft = k.style.marginRight = 8;
+                k.style.alignItems = Align.Center;
+                k.style.justifyContent = Justify.Center;
+                k.style.backgroundColor = new Color(0f, 0f, 0f, 0.45f);
+                k.style.borderTopWidth = k.style.borderBottomWidth = k.style.borderLeftWidth = k.style.borderRightWidth = 2;
+                k.style.borderTopColor = k.style.borderBottomColor = k.style.borderLeftColor = k.style.borderRightColor = (Color)new Color32(0x7B, 0x5B, 0x3A, 255);
+                kotakHotbar.Add(k);
+            }
+
             // Kanan: kertas keterangan.
             var kertas = UiTk.Kotak(isi, "kertas");
             kertas.style.flexGrow = 1;
@@ -87,7 +108,7 @@ namespace TheSending.Runtime
             keterangan.style.color = (Color)new Color32(0x2A, 0x1D, 0x12, 255);
             keterangan.style.whiteSpace = WhiteSpace.Normal;
 
-            var kaki = UiTk.Teks(layar, "[I]/[Esc] tutup    [WASD] pilih");
+            var kaki = UiTk.Teks(layar, "[I]/[Esc] tutup    [WASD] pilih    [2-5] atau seret: taruh di hotbar");
             kaki.style.position = Position.Absolute;
             kaki.style.left = kaki.style.right = 0;
             kaki.style.bottom = Length.Percent(4);
@@ -96,6 +117,14 @@ namespace TheSending.Runtime
             kaki.style.opacity = 0.7f;
             var syne = Resources.Load<UnityEngine.TextCore.Text.FontAsset>("Font_SyneMono");
             if (syne != null) kaki.style.unityFontDefinition = FontDefinition.FromSDFFont(syne);
+
+            hantu = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            hantu.style.position = Position.Absolute;
+            hantu.style.width = hantu.style.height = 96;
+            hantu.style.display = DisplayStyle.None;
+            layar.Add(hantu);
+            layar.RegisterCallback<PointerMoveEvent>(e => GeserHantu(e.position));
+            layar.RegisterCallback<PointerUpEvent>(e => Lepas(e.position));
 
             layar.style.display = DisplayStyle.None;
         }
@@ -123,12 +152,16 @@ namespace TheSending.Runtime
         void Tutup()
         {
             if (!Terbuka) return;
+            BatalSeret();
             layar.style.display = DisplayStyle.None;
             if (GameManager.Instance != null) GameManager.Instance.Jeda(false);
         }
 
         void Navigasi()
         {
+            var gm = GameManager.Instance;
+            for (int i = 1; i < gm.Kontrol.Hotbar.Length; i++)
+                if (gm.Kontrol.Hotbar[i].WasPressedThisFrame() && pilih >= 0 && pilih < barang.Count) Taruh(i, barang[pilih]);
             var kb = Keyboard.current;
             if (kb == null || barang.Count == 0) return;
             int geser = 0;
@@ -180,9 +213,11 @@ namespace TheSending.Runtime
                 n.style.whiteSpace = WhiteSpace.Normal;
                 n.style.paddingLeft = n.style.paddingRight = 6;
                 int nomor = i;
-                kotak.RegisterCallback<PointerEnterEvent>(_ => Pilih(nomor));
+                kotak.RegisterCallback<PointerDownEvent>(e => MulaiSeret(nomor, e.position));
+                kotak.RegisterCallback<PointerEnterEvent>(_ => { if (seret == null) Pilih(nomor); });
                 kotak.RegisterCallback<ClickEvent>(_ => Pilih(nomor));
             }
+            GambarHotbar(s);
             pilih = -1;
             if (barang.Count > 0) Pilih(0);
             else
@@ -204,6 +239,67 @@ namespace TheSending.Runtime
             keterangan.text = Inventaris.Keterangan(id);
             WarnaSlot();
             gulir.ScrollTo(slot[i]);
+        }
+
+        void GambarHotbar(GameState s)
+        {
+            for (int i = 0; i < kotakHotbar.Count; i++)
+            {
+                var k = kotakHotbar[i];
+                k.Clear();
+                var id = s.Hotbar[i];
+                if (id != null)
+                {
+                    var g = new Image { image = IkonUntuk(id), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    g.style.width = g.style.height = 80;
+                    k.Add(g);
+                }
+                var angka = UiTk.Teks(k, (i + 2).ToString());
+                angka.pickingMode = PickingMode.Ignore;
+                angka.style.position = Position.Absolute;
+                angka.style.left = 6; angka.style.top = 2;
+                angka.style.fontSize = 18;
+                angka.style.color = (Color)new Color32(0xCD, 0xBF, 0x9F, 255);
+            }
+        }
+
+        // kotak 1..4 = hotbar kotak 2..5. Barang yang tidak bisa dipegang ditolak Genggaman.Tukar.
+        void Taruh(int kotak, string id)
+        {
+            var s = GameManager.Instance.State;
+            if (Genggaman.Tukar(s, kotak, id)) GambarHotbar(s);
+        }
+
+        void MulaiSeret(int nomor, Vector2 posisi)
+        {
+            Pilih(nomor);
+            if (!Genggaman.BisaDipegang(barang[nomor])) return;
+            seret = barang[nomor];
+            hantu.image = IkonUntuk(seret);
+            hantu.style.display = DisplayStyle.Flex;
+            GeserHantu(posisi);
+        }
+
+        void GeserHantu(Vector2 posisi)
+        {
+            if (seret == null) return;
+            var p = layar.WorldToLocal(posisi);
+            hantu.style.left = p.x - 48;
+            hantu.style.top = p.y - 48;
+        }
+
+        void Lepas(Vector2 posisi)
+        {
+            if (seret == null) return;
+            for (int i = 0; i < kotakHotbar.Count; i++)
+                if (kotakHotbar[i].worldBound.Contains(posisi)) Taruh(i + 1, seret);
+            BatalSeret();
+        }
+
+        void BatalSeret()
+        {
+            seret = null;
+            hantu.style.display = DisplayStyle.None;
         }
 
         void WarnaSlot()

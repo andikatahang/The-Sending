@@ -25,6 +25,7 @@ namespace TheSending.Runtime
 
         VisualElement hotbar;
         string hotbarTerakhir;
+        int frameBarangBaru = -1;
         VisualElement petunjukTombol, blokIbu, jamBlok, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
         VisualElement isiIbu, isiBaterai, isiNapas, isiTarik, penandaTempo;
         Label jam, malam, hitungMundur, tujuan, teksNotifikasi, teksPrompt;
@@ -194,11 +195,13 @@ namespace TheSending.Runtime
             Abaikan(akar);
         }
 
+        public const string IkonTangan = "Tangan";
+
         // Lima kotak tetap (Genggaman.Slot): tangan kosong lalu GameState.Hotbar; dibangun ulang hanya saat isi atau pilihan berubah.
         void PerbaruiHotbar(GameManager gm, DisplayStyle tampil)
         {
             var slot = Genggaman.Slot(gm.State);
-            bool ada = tangan != null && !gm.Dijeda && HotbarBerisi(slot) && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
+            bool ada = tangan != null && !gm.Dijeda && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
             hotbar.style.display = ada ? tampil : DisplayStyle.None;
             if (!ada) return;
             int dipilih = tangan.Genggaman.Indeks;
@@ -218,18 +221,22 @@ namespace TheSending.Runtime
                 k.style.backgroundColor = Latar;
                 k.style.borderTopWidth = k.style.borderBottomWidth = k.style.borderLeftWidth = k.style.borderRightWidth = pilih ? 3 : 0;
                 k.style.borderTopColor = k.style.borderBottomColor = k.style.borderLeftColor = k.style.borderRightColor = Terang;
-                if (id == null) { var x = UiTk.Teks(k, "—"); x.style.color = Redup; x.style.fontSize = 26; continue; }
-                var g = new Image { image = IkonUntuk(id), scaleMode = ScaleMode.ScaleToFit };
-                g.style.width = g.style.height = 52;
-                k.Add(g);
+                // Kotak 1 = tangan kosong (ikon "Tangan" dari PembuatIkonBarang); kotak barang yang kosong tanpa gambar.
+                var gambar = i == 0 ? IkonUntuk(IkonTangan) : id == null ? null : IkonUntuk(id);
+                if (gambar != null)
+                {
+                    var g = new Image { image = gambar, scaleMode = ScaleMode.ScaleToFit };
+                    g.style.width = g.style.height = 52;
+                    if (i == 0 && !pilih) g.style.opacity = 0.6f;
+                    k.Add(g);
+                }
+                var angka = UiTk.Teks(k, (i + 1).ToString());
+                angka.style.position = Position.Absolute;
+                angka.style.left = 5; angka.style.top = 1;
+                angka.style.fontSize = 15;
+                angka.style.color = pilih ? Terang : Redup;
             }
             Abaikan(hotbar);
-        }
-
-        static bool HotbarBerisi(IReadOnlyList<string> slot)
-        {
-            foreach (var id in slot) if (id != null) return true;
-            return false;
         }
 
         Texture2D IkonUntuk(string id)
@@ -387,9 +394,19 @@ namespace TheSending.Runtime
                 case Perubahan.Katanya: Tampilkan("Papan Bukti diperbarui (Jurnal [Tab])."); break;
                 case Perubahan.Diary: Tampilkan("Halaman buku harian ditemukan. Baca di Jurnal [Tab]."); break;
                 case Perubahan.Media: Tampilkan("Catatan media santet diperbarui."); break;
-                case Perubahan.Barang: Tampilkan("Barang baru masuk inventaris [I]."); break;
+                case Perubahan.Barang: BarangBaru(GameManager.Instance.State); break;
                 case Perubahan.Foto: Tampilkan("Foto masuk Papan Bukti (Jurnal [Tab])."); break;
             }
+        }
+
+        // Barang media sudah diumumkan Perubahan.Media. Satu aksi bisa menambah beberapa barang dalam satu frame
+        // (garam + korek): cukup satu pesan. Inventaris.Hapus tidak mengumumkan, jadi Barang = penambahan.
+        void BarangBaru(GameState s)
+        {
+            if (s.Barang.Count == 0 || Time.frameCount == frameBarangBaru) return;
+            if (s.Barang[s.Barang.Count - 1].StartsWith("Media", System.StringComparison.Ordinal)) return;
+            frameBarangBaru = Time.frameCount;
+            Tampilkan("Barang baru masuk inventaris [I].");
         }
 
         void AturNotifikasi(string teks)

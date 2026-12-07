@@ -26,6 +26,15 @@ namespace TheSending.Runtime
             new InputAction("Pilihan3", InputActionType.Button, "<Keyboard>/3"),
             new InputAction("Pilihan4", InputActionType.Button, "<Keyboard>/4"),
         };
+        // Kotak hotbar 1-5 (kotak 1 = tangan kosong). Tombol 1-4 juga PilihanAngka; dialog pilihan menjeda, hotbar diabaikan saat jeda.
+        public readonly InputAction[] Hotbar =
+        {
+            new InputAction("Hotbar1", InputActionType.Button, "<Keyboard>/1"),
+            new InputAction("Hotbar2", InputActionType.Button, "<Keyboard>/2"),
+            new InputAction("Hotbar3", InputActionType.Button, "<Keyboard>/3"),
+            new InputAction("Hotbar4", InputActionType.Button, "<Keyboard>/4"),
+            new InputAction("Hotbar5", InputActionType.Button, "<Keyboard>/5"),
+        };
 
         public KontrolPemain()
         {
@@ -44,6 +53,7 @@ namespace TheSending.Runtime
                 Gerak, Lihat, Lari, Interaksi, Senter, Kamera, Kompas, TahanNapas, Jurnal, Inventaris, JedaMenu, Klik, Gulir,
             };
             daftar.AddRange(PilihanAngka);
+            daftar.AddRange(Hotbar);
             return daftar;
         }
 
