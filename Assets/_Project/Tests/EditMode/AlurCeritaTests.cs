@@ -185,7 +185,7 @@ namespace TheSending.Tests
         public void BarisHudTidurMenyuruhObatDulu()
         {
             var s = new GameState { MalamKe = 1, MenitGim = 20 * 60f };
-            foreach (var id in new[] { "TaruhTas", "Mandi", "MakanBersama", "BukaLemari" }) s.TujuanSelesai.Add(id);
+            foreach (var id in new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama", "BereskanMangkuk", "BukaLemari" }) s.TujuanSelesai.Add(id);
             StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
             s.ObatSudahDiberikan = true;
             Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.Tidur), TujuanMalam.BarisHud(s));

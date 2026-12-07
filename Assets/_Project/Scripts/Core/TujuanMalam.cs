@@ -17,11 +17,12 @@ namespace TheSending.Core
         public const string SidangWarga = "SidangWarga";
         public const string TaruhTas = "TaruhTas", Mandi = "Mandi", MakanBersama = "MakanBersama", Tidur = "Tidur";
         public const string NyalakanListrik = "NyalakanListrik", IstirahatKursi = "IstirahatKursi", TenangkanLaras = "TenangkanLaras";
+        public const string SajikanMakan = "SajikanMakan", BereskanMangkuk = "BereskanMangkuk";
 
         static readonly string[][] Wajib =
         {
             new[] { TibaDiRumah, BicaraBidan, MasukKamarIbu },        // Prolog
-            new[] { TaruhTas, Mandi, MakanBersama, BukaLemari, Tidur, Cutscene23, NyalakanListrik, PotretPaku, IstirahatKursi },   // Malam 1
+            new[] { TaruhTas, Mandi, SajikanMakan, MakanBersama, BereskanMangkuk, BukaLemari, Tidur, Cutscene23, NyalakanListrik, PotretPaku, IstirahatKursi },   // Malam 1
             new[] { BacaAksara, PilihanWiryo, TenangkanLaras, SembunyiPertama },      // Malam 2
             new[] { PakdeDatang, CabutPaku, KunjungiSumi, RitualPertama },   // Malam 3
             new[] { AmbilBungkusanSumur, LolosKejaranSumur },         // Malam 4
@@ -72,6 +73,8 @@ namespace TheSending.Core
             {
                 if (Sudah(s, Cutscene23)) Tandai(TaruhTas, Mandi, MakanBersama, Tidur);
                 if (Sudah(s, PotretPaku)) Tandai(NyalakanListrik);
+                // Save sebelum mangkuk dibawa (tanpa SajikanMakan) yang sudah makan: kedua tugas mangkuk dianggap selesai.
+                if (Sudah(s, MakanBersama) && !Sudah(s, SajikanMakan)) Tandai(SajikanMakan, BereskanMangkuk);
             }
             else if (s.MalamKe == 2 && Sudah(s, SembunyiPertama)) Tandai(TenangkanLaras);
         }
@@ -86,7 +89,9 @@ namespace TheSending.Core
                 case BukaLemari: return "Buka lemari Bapak di kamar Ibu";
                 case TaruhTas: return "Taruh tas di kamarmu";
                 case Mandi: return "Mandi dulu di kamar mandi";
-                case MakanBersama: return "Masak mi di dapur, lalu ajak Laras makan";
+                case SajikanMakan: return "Bawa dua mangkuk mi ke meja ruang tengah";
+                case MakanBersama: return "Ajak Laras makan di ruang tengah";
+                case BereskanMangkuk: return "Bawa mangkuk kembali ke dapur";
                 case Tidur: return "Istirahat di kamarmu";
                 case Cutscene23: return "";   // dipicu tidur, tidak pernah tampil
                 case NyalakanListrik: return "Nyalakan saklar listrik di dekat pintu depan";

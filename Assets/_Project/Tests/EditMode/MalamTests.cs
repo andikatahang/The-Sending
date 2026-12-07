@@ -28,7 +28,7 @@ namespace TheSending.Tests
         {
             var s = new GameState { MalamKe = 1 };
             Assert.AreEqual(TujuanMalam.TaruhTas, TujuanMalam.BerikutnyaBelumSelesai(s));
-            CollectionAssert.AreEqual(new[] { "TaruhTas", "Mandi", "MakanBersama", "BukaLemari", "Tidur", "Cutscene23", "NyalakanListrik", "PotretPaku", "IstirahatKursi" }, TujuanMalam.DaftarWajib(1));
+            CollectionAssert.AreEqual(new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama", "BereskanMangkuk", "BukaLemari", "Tidur", "Cutscene23", "NyalakanListrik", "PotretPaku", "IstirahatKursi" }, TujuanMalam.DaftarWajib(1));
             CollectionAssert.AreEqual(new[] { "BacaAksara", "PilihanWiryo", "TenangkanLaras", "SembunyiPertama" }, TujuanMalam.DaftarWajib(2));
         }
 
@@ -39,6 +39,36 @@ namespace TheSending.Tests
             s.TujuanSelesai.Add("BukaLemari"); s.TujuanSelesai.Add("Cutscene23");
             TujuanMalam.SelaraskanSaveLama(s);
             Assert.AreEqual(TujuanMalam.NyalakanListrik, TujuanMalam.BerikutnyaBelumSelesai(s));
+        }
+
+        [Test]
+        public void SaveLamaSetelahMakanMenandaiSajikanDanBereskan()
+        {
+            var s = new GameState { MalamKe = 1 };
+            foreach (var id in new[] { "TaruhTas", "Mandi", "MakanBersama" }) s.TujuanSelesai.Add(id);
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.IsTrue(TujuanMalam.Sudah(s, TujuanMalam.SajikanMakan));
+            Assert.IsTrue(TujuanMalam.Sudah(s, TujuanMalam.BereskanMangkuk));
+            Assert.AreEqual(TujuanMalam.BukaLemari, TujuanMalam.BerikutnyaBelumSelesai(s));
+        }
+
+        [Test]
+        public void SaveBaruSetelahMakanTetapHarusBereskanMangkuk()
+        {
+            var s = new GameState { MalamKe = 1 };
+            foreach (var id in new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama" }) s.TujuanSelesai.Add(id);
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.AreEqual(TujuanMalam.BereskanMangkuk, TujuanMalam.BerikutnyaBelumSelesai(s));
+        }
+
+        [Test]
+        public void BarisHudMangkukMi()
+        {
+            var s = new GameState { MalamKe = 1, MenitGim = 19 * 60f };
+            foreach (var id in new[] { "TaruhTas", "Mandi" }) s.TujuanSelesai.Add(id);
+            Assert.AreEqual("Bawa dua mangkuk mi ke meja ruang tengah", TujuanMalam.BarisHud(s));
+            s.TujuanSelesai.Add("SajikanMakan"); s.TujuanSelesai.Add("MakanBersama");
+            Assert.AreEqual("Bawa mangkuk kembali ke dapur", TujuanMalam.BarisHud(s));
         }
 
         [Test]

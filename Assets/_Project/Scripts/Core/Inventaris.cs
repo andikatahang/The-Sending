@@ -38,7 +38,7 @@ namespace TheSending.Core
             new[] { KorekApi, "Korek api", "Untuk menyalakan api anglo." },
             new[] { BambuKuning, "Bilah bambu kuning", "Bahan ritual penangkal. Untuk mengaduk abu di anglo." },
             new[] { Abu, "Abu ritual", "Abu media santet dari anglo. Harus dikubur di tanah pekarangan." },
-            new[] { MangkukMie, "Mangkuk mi", "Mi rebus hangat buatan Laras." },
+            new[] { MangkukMie, "Mangkuk mi", "Semangkuk mi instan hangat." },
             new[] { MediaM1, "Boneka kain", "Boneka berisi rambut dan kuku dari bawah lantai kamar Ibu. Media santet." },
             new[] { MediaM2, "Tujuh paku", "Tujuh paku berukir hari dari saka guru. Media santet." },
             new[] { MediaM3, "Bungkusan rambut", "Bungkusan kain berisi rambut dari dasar sumur. Media santet." },
