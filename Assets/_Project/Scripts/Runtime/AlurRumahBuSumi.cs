@@ -152,7 +152,7 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogCerita);   // efek ritual-dari-sumi: pengetahuan + satu ikat bahan
             }
             finally { adegan.Selesai(); }
-            yield return hud.PikirDanTunggu("Bu Sumi memberiku seikat garam, daun kelor, dan bilah bambu kuning.",
+            yield return hud.PikirDanTunggu("Bu Sumi memberiku garam, korek api, seikat daun kelor, dan bilah bambu kuning.",
                 "Aku bawa pulang. Media santet dinetralkan di anglo dapur rumah.");
         }
 

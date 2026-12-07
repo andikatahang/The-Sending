@@ -174,5 +174,34 @@ namespace TheSending.Tests
             g.Gulir(s, 1); Assert.IsNull(g.Dipegang);
             g.Gulir(s, -1); Assert.IsNull(g.Dipegang);
         }
+
+        [Test]
+        public void TambahDenganGantiMemakaiKotakBarangItuBilaPenuh()
+        {
+            var s = Punya(Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.BambuKuning);
+            Inventaris.Tambah(s, Inventaris.Abu, Inventaris.BambuKuning);
+            CollectionAssert.AreEqual(new[] { Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.Abu }, s.Hotbar);
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.BambuKuning));   // bambu tetap di inventaris
+            var g = new Genggaman();
+            g.BarangBaru(s, Inventaris.Abu);
+            Assert.AreEqual(Inventaris.Abu, g.Dipegang);
+        }
+
+        [Test]
+        public void TambahDenganGantiMemakaiKotakKosongBilaAda()
+        {
+            var s = Punya(Inventaris.Garam, Inventaris.BambuKuning);
+            Inventaris.Tambah(s, Inventaris.Abu, Inventaris.BambuKuning);
+            CollectionAssert.AreEqual(new[] { Inventaris.Garam, Inventaris.BambuKuning, Inventaris.Abu, null }, s.Hotbar);
+        }
+
+        [Test]
+        public void TaruhGantiGagalBilaBarangDigantiTidakDiHotbar()
+        {
+            var s = Punya(Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.Tang, Inventaris.BambuKuning);
+            Inventaris.Tambah(s, Inventaris.Abu, Inventaris.BambuKuning);   // bambu tidak di hotbar (penuh sebelumnya)
+            Assert.AreEqual(-1, System.Array.IndexOf(s.Hotbar, Inventaris.Abu));
+            Assert.AreEqual(-1, Genggaman.TaruhGanti(s, Inventaris.Abu, null));
+        }
     }
 }

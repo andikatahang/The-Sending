@@ -43,6 +43,17 @@ namespace TheSending.Core
             return kosong + 1;
         }
 
+        // Seperti Taruh; bila penuh, barang menggantikan kotak idDiganti (yang tetap di inventaris). -1 bila tetap tidak masuk.
+        public static int TaruhGanti(GameState s, string id, string idDiganti)
+        {
+            int kotak = Taruh(s, id);
+            if (kotak > 0 || idDiganti == null || !BisaDipegang(id) || !Inventaris.Punya(s, id)) return kotak;
+            int i = System.Array.IndexOf(s.Hotbar, idDiganti);
+            if (i < 0) return -1;
+            s.Hotbar[i] = id;
+            return i + 1;
+        }
+
         // Taruh barang inventaris di kotak 1..4 (seret di panel inventaris). Bila sudah di kotak lain, bertukar tempat.
         // id null mengosongkan kotak. false = ditolak.
         public static bool Tukar(GameState s, int kotak, string id)

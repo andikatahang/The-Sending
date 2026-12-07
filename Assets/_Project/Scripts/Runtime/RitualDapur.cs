@@ -60,7 +60,7 @@ namespace TheSending.Runtime
             {
                 if (AbuDiambil) return;
                 AbuDiambil = true;
-                Inventaris.Tambah(s, Inventaris.Abu);
+                Inventaris.Tambah(s, Inventaris.Abu, Inventaris.BambuKuning);   // hotbar penuh: abu menggantikan bambu yang baru dipakai
                 hud.Pikir("Abunya harus kukubur di pekarangan belakang.");
                 return;
             }

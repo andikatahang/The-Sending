@@ -40,6 +40,8 @@ namespace TheSending.Runtime
         KartuTeks kartu;
         readonly Queue<string[]> antreanPikir = new Queue<string[]>();
         string pikirTerakhir;
+        int jumlahBarang;
+        readonly HashSet<string> penuhDiumumkan = new HashSet<string>();
 
         public void TampilkanBarIbu() => barIbuDipanggil = true;
         // Barang di tangan kanan Raka (kotak hotbar terpilih); null = tangan kosong atau scene tanpa tangan.
@@ -346,6 +348,7 @@ namespace TheSending.Runtime
             }
             gm.Berubah += SaatBerubah;
             gm.StateDiganti += SaatStateDiganti;
+            jumlahBarang = gm.State.Barang.Count;
             PerbaruiTujuan();
         }
 
@@ -366,6 +369,7 @@ namespace TheSending.Runtime
             AturNotifikasi("");
             sisaNotifikasi = 0f;
             pesanTerakhir = null;
+            jumlahBarang = GameManager.Instance.State.Barang.Count;
             PerbaruiTujuan();
         }
 
@@ -405,10 +409,23 @@ namespace TheSending.Runtime
         // (garam + korek): cukup satu pesan. Inventaris.Hapus tidak mengumumkan, jadi Barang = penambahan.
         void BarangBaru(GameState s)
         {
+            HotbarPenuh(s);
             if (s.Barang.Count == 0 || Time.frameCount == frameBarangBaru) return;
             if (s.Barang[s.Barang.Count - 1].StartsWith("Media", System.StringComparison.Ordinal)) return;
             frameBarangBaru = Time.frameCount;
             Tampilkan("Barang baru masuk inventaris [I].");
+        }
+
+        // Inventaris.Tambah mengumumkan tiap barang segera setelah ditambah (barang terakhir). Barang bisa-dipegang yang tidak
+        // muat di hotbar (termasuk media, yang harus dipegang di anglo) diberi tahu sekali per barang.
+        void HotbarPenuh(GameState s)
+        {
+            bool tambah = s.Barang.Count > jumlahBarang;
+            jumlahBarang = s.Barang.Count;
+            if (!tambah) return;   // misalnya teh diberikan ke Laras
+            string id = s.Barang[s.Barang.Count - 1];
+            if (!Genggaman.BisaDipegang(id) || System.Array.IndexOf(s.Hotbar, id) >= 0 || !penuhDiumumkan.Add(id)) return;
+            Tampilkan($"Kotak barang penuh. Buka [I] lalu seret {Inventaris.Nama(id)} ke kotak 2-5.");
         }
 
         void AturNotifikasi(string teks)

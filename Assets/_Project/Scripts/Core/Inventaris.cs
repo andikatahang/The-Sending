@@ -54,12 +54,13 @@ namespace TheSending.Core
         public static bool Punya(GameState s, string id) => s.Barang.Contains(id);
         public static string Media(int m) => IdMedia[m];
 
-        public static void Tambah(GameState s, string id)
+        // gantiBilaPenuh: hotbar penuh = barang baru mengambil kotak barang itu (abu menggantikan bambu kuning).
+        public static void Tambah(GameState s, string id, string gantiBilaPenuh = null)
         {
             Wajib(id);
             if (s.Barang.Contains(id)) return;
             s.Barang.Add(id);
-            Genggaman.Taruh(s, id);
+            Genggaman.TaruhGanti(s, id, gantiBilaPenuh);
             s.Umumkan(Perubahan.Barang);
         }
 
