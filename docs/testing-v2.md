@@ -1,0 +1,199 @@
+Testing v2: alur cerita (game story line), tampilan HUD, dan cek ulang feedback v1
+
+Dokumen ini formulir tes tim untuk Finishing 2. Bagian A menguji alur cerita dari "Mulai Baru" sampai keempat ending. Bagian B menguji tampilan HUD dan panel. Bagian C mengecek ulang 36 feedback dari `docs/testing-v1.md` (nomor sama). Rincian aturan setiap malam ada di `CLAUDE.md` dan `docs/TheSending_FullGameStory.md`.
+
+Cara isi:
+- Kolom Hasil diisi OK, Gagal, atau Lewati.
+- Jika Gagal, tulis di Catatan apa yang terlihat, jam gim, dan screenshot bila ada.
+
+Prasyarat: pull cabang `finishing-2`, buka editor, buka `Assets/_Project/Scenes/Scene_MainMenu.unity`, tekan Play. Tombol uji (editor dan development build):
+- F5: simpan checkpoint. Pakai sebelum setiap percabangan supaya cabang lain bisa diuji lewat "Lanjutkan".
+- F6: jam gim +30 menit.
+- F9: Raka tertangkap.
+- Spasi: melewati kartu bertulisan dan cutscene.
+
+Bunyi yang filenya belum ada tampil sebagai teks "(Suara: ...)" di HUD; itu dihitung lolos. Suara tokoh ditunda: semua percakapan teks.
+
+Yang berubah sejak v1, supaya tidak dianggap salah:
+- Kartu bertulisan hanya judul Prolog, kartu Malam N, dan epilog. Jeda lain (mandi, makan, tidur, kursi tunggu, tertangkap, pindah tempat) = layar hitam 2 detik tanpa teks dan tanpa Spasi.
+- Pikiran Raka tampil di panel dialog (nama Raka, lanjut dengan E). Saat Sosok mengejar, pikiran tampil sebagai notifikasi.
+- Hotbar 5 kotak tetap: 1 = tangan kosong, 2–5 = barang. Barang yang tidak muat bisa diseret dari panel [I] ke kotak 2–5.
+- Ritual dikerjakan dengan memegang barang di hotbar lalu E di anglo.
+- Makam ada di dalam desa (tanpa pindah scene). Sidang gagal langsung ending Fitnah, tanpa Malam 7.
+- Jurnal hanya Papan Bukti dan Buku Harian.
+- Setelah ending (Daftar Ending belum 4/4), "Lanjutkan" mulai dari awal malam tempat ending terjadi.
+
+Penguji: ____________  Tanggal: ____________  Mesin: Mac / Windows
+
+# A. Alur cerita
+
+## Prolog
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 1 | "Mulai Baru": layar hitam 1 detik, dering, telepon Laras teks putih di tengah, hitam 2 detik, lalu adegan mobil | | |
+| 2 | Kartu judul Prolog (Spasi lanjut); jalan desa: pikiran Raka sekali per zona, kabut menebal setelah jembatan, azan sekali | | |
+| 3 | Adegan jendela Bu Sumi (siluet, tirai menutup) sekali, lalu dua pikiran Raka | | |
+| 4 | Pintu rumah "Masuk rumah": sambutan Laras, Bidan Wulan di ambang kamar Ibu (pintunya terbuka), barang baru, kamar Ibu, kartu "Malam 1: Paku Pertama" | | |
+
+## Malam 1: Paku Pertama
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 5 | Taruh tas di tas transparan kamar Raka; mandi (layar hitam 2 detik) | | |
+| 6 | Masak mi (layar hitam), bawa dua mangkuk satu per satu ke mangkuk transparan di meja ruang tengah; makan bersama Laras (layar hitam) | | |
+| 7 | Bereskan dua mangkuk satu per satu ke meja dapur dekat kompor; buka lemari Bapak (kode gembok, Halaman 1 dan 2) | | |
+| 8 | Obat 21.00 (Kondisi +2); teguran Laras 22.00 bila obat lewat; jam tertahan di 23.00 sampai Raka tidur (layar hitam) | | |
+| 9 | Terbangun oleh teriakan Laras, cutscene di kamar Ibu (darah, paku), lampu padam lalu langkah di atap; Laras "aku nyalakan lilin saja" | | |
+| 10 | Saklar listrik menyalakan lampu; foto paku (Q) masuk Papan Bukti sekali; dialog penutup, kursi tunggu, kartu Malam 2 | | |
+
+## Malam 2: Boneka di Bawah Lantai
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 11 | Laci (8 perabot), kunci gudang di laci Bapak; gudang terbuka, sosok lewat celah dengan musik tegang | | |
+| 12 | Linggis, papan lantai, boneka (M1), panel aksara; hasil "Selasa Kliwon" dan HUD "5 malam lagi" | | |
+| 13 | Mbah Wiryo datang segera, Laras menghadap Wiryo; kutipan "Barang begini jangan disimpan di rumah, Le..." persis; Serahkan (Kondisi −8) atau Simpan | | |
+| 14 | Tenangkan Laras (layar hitam, Laras duduk di ranjangnya), lalu sekuens bersembunyi (lemari, kolong, karung, tahan napas); tertangkap = layar hitam, muat ulang di kamar Laras, Kondisi −5 | | |
+| 15 | Sampai kamar Raka: Sosok hilang, kartu Malam 3 | | |
+
+## Malam 3: Tujuh Paku di Saka
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 16 | Pakde datang; kutipan "Kamu itu masih anak kecil, Le..." persis; K4 masuk Papan Bukti | | |
+| 17 | Kotak sepatu (Halaman 3, B1, pikiran Raka di panel dialog), jeritan Ibu tiap jam, kompas ke saka timur laut, ketuk saka | | |
+| 18 | Tang dan Halaman 4 di gudang; paku urutan Jumat, Sabtu, Minggu, Senin, Selasa, Rabu, Kamis | | |
+| 19 | Salah cabut: Kondisi −5, Sosok muncul; tertangkap = layar hitam, mulai lagi di gudang, paku tertancap lagi, tang di rak | | |
+| 20 | Desa malam, rumah Bu Sumi: minta maaf / menuduh / menawarkan bantuan; pilihan 3: pintu belakang dapur bisa dibuka, sumur terjangkau | | |
+| 21 | Bahan ritual masuk hotbar (mengganti kunci gudang lalu linggis bila penuh). Pegang media, E anglo; lalu garam, daun kelor, korek (api menyala), bambu. Salah urutan = gagal, ulang. Barang yang tidak muat diseret dari [I] | | |
+| 22 | E anglo "Ambil abu"; pintu belakang dapur (terbuka mulai Malam 3) ke pekarangan; pegang abu, E di tanah: media dinetralkan, Kondisi +8, bambu kembali ke kotaknya | | |
+| 23 | Obat lalu kartu Malam 4 | | |
+
+## Malam 4: Rambut di Dasar Sumur
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 24 | Dibuka dialog Laras di ruang tengah (air sumur bau, Ibu muntah, pinjam tali di pos ronda), lalu pikiran Raka | | |
+| 25 | Pos ronda: K1, K2, bela atau diam; dapat tali dan pengait | | |
+| 26 | Kerekan sumur sampai M3; bungkusan jatuh hanya di zona merah | | |
+| 27 | Kejaran Sosok, lolos lewat pintu belakang dapur; ketukan, kamera dari dalam lewat pintu depan: dua warga di emper menuduh (kutipan "Lho, itu rambut Mbok Sumi!..." persis, K3); tertangkap = ulang di sumur | | |
+| 28 | Opsional: Halaman 5 di kalender, tangga kayu, plafon dan telur cemani (M4), B2 di pos ronda | | |
+| 29 | Obat lalu kartu Malam 5 | | |
+
+## Malam 5: Tanah Merah
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 30 | Pikiran Raka menyebut kompas dan pacul; pacul di pohon asem (M5), galah di kain kafan (M6, opsional) | | |
+| 31 | Gerbang makam di ujung utara jalan desa terbuka setelah gali kendi (tanpa layar hitam); tiga sampel "Tidak cocok.", Pak Lasno "Lemah abang ngene iki dudu soko kene, Mas..." persis, B3 | | |
+| 32 | Laras: lembut = B4 dan Halaman 6; keras = mengunci diri, teh membuka lagi | | |
+| 33 | Bu Sumi (Kepercayaan ≥ 2): B5, B7, Halaman 7 | | |
+| 34 | Rumah Pakde (opsional): anjing, sisa makanan, kunci di pot teras, kuitansi B6 | | |
+| 35 | Obat lalu kartu Malam 6 | | |
+
+## Malam 6: Obor
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 36 | Kerasukan Ibu di awal malam; hitung mundur "Warga berkumpul pukul 21.00" | | |
+| 37 | Pukul 21.00 (dari rumah, desa, atau rumah Pakde): Laras berlari masuk (beranimasi) lalu sidang di depan rumah Bu Sumi; kerumunan berjalan beranimasi | | |
+| 38 | Sidang tiga tuduhan lewat pilihan dialog 1–4 ("Tunjukkan: ...", "Ikut menuduh" di tuduhan 1, "Diam saja"); urutan pilihan tidak selalu sama | | |
+| 39 | Berhasil (≥ 2 benar): obor padam, kutipan Pak Joko persis, Bu Sumi bergabung, kartu Malam 7 | | |
+| 40 | Gagal / Diam / Ikut menuduh: api di rumah Bu Sumi, "Aku ora salah..." persis, puing, lalu langsung epilog **Fitnah** | | |
+
+## Malam 7 dan ending
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 41 | Lingkaran garam bersama Bu Sumi dan Laras, obat otomatis 21.00 ("Laras memberi Ibu obat") | | |
+| 42 | Watuireng: Sosok membuntuti, kokok cemani (jam +5), lilin Kliwon, Legi, Pahing, Pon, Wage (salah = jam +15), M7, B8, Halaman 8 | | |
+| 43 | Lontar Lapor: kejaran Wiryo, lolos di gerbang kebun, ritual terakhir di rumah, epilog **Sejati** | | |
+| 44 | Lontar Balas: kejaran, lolos, epilog **Balas Dendam** | | |
+| 45 | Waktu habis 00.00 (atau Kondisi 0 di malam mana pun): epilog **Terlambat** | | |
+| 46 | Epilog Fitnah: teks pertama "Ibu meninggal malam itu juga...", Pakde bicara bergaya telepon Prolog ("Sudah, Le. Ikhlaskan. Urusan tanah biar Pakde yang bantu." persis), terbaca di atas pemakaman | | |
+| 47 | Semua epilog: tanpa kartu "Kepercayaan boleh dihormati..." dan tanpa kartu "Pesan"; kembali ke menu; Daftar Ending terisi | | |
+
+## Save dan pengulangan
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 48 | F5 di tengah tiap malam, keluar, "Lanjutkan": scene, tujuan, inventaris, hotbar, dan bukti benar; cutscene tidak terulang | | |
+| 49 | Pergantian malam: Kondisi Ibu −12, hitung mundur Selasa Kliwon berkurang satu | | |
+| 50 | Tertangkap (F9) saat dikejar: layar hitam tanpa teks, Kondisi −5, penalti tetap setelah Stop lalu Play dan "Lanjutkan" | | |
+| 51 | Setelah ending (Daftar Ending belum 4/4): menu punya "Lanjutkan" yang mulai dari awal malam ending itu (Fitnah = awal Malam 6; ending Malam 7 = awal Malam 7; Terlambat karena Kondisi 0 = awal malam itu, Kondisi minimal 25). F5 di tengah malam tidak menggeser titik itu | | |
+| 52 | Setelah 4/4 ending: tidak ada "Lanjutkan". "Mulai Baru" menghapus save | | |
+| 53 | Save lama (sebelum Finishing 2) di Malam 1, 3, dan 7: "Lanjutkan" tidak macet, hotbar terisi dari inventaris | | |
+
+# B. Tampilan HUD
+
+| No | Yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 54 | HUD dekat tepi layar (sekitar 24 px): Keadaan Ibu dan hitung mundur kiri atas, jam dan nama malam tengah atas, tujuan kanan atas, senter dan kompas kanan bawah; tidak terpotong | | |
+| 55 | Kiri bawah: tiga baris petunjuk tombol kecil selama bermain; notifikasi tampil di atasnya, tidak bertumpuk, hilang sendiri | | |
+| 56 | Pikiran Raka di panel dialog (nama Raka, efek ketik, E lanjut, gim terjeda); saat dikejar jadi notifikasi | | |
+| 57 | Hotbar 5 kotak bawah tengah, nomor 1–5, kotak 1 bergambar tangan; tombol 1–5 memilih, bingkai putih; roda mouse juga menggulir | | |
+| 58 | Hotbar penuh: notifikasi "Kotak barang penuh. Buka [I] lalu seret ... ke kotak 2-5."; seret di [I] bekerja; menjawab pilihan dialog dengan angka tidak mengganti barang | | |
+| 59 | Tangan kanan memegang barang terpilih (ukuran wajar: mangkuk, garam, kelor, korek, bambu, abu, media); HP di tangan kiri saat senter menyala | | |
+| 60 | Dialog: nama dan ucapan di kotak bawah, efek ketik, terjemahan miring, pilihan 1–4 terbaca (termasuk sidang) | | |
+| 61 | Kartu bertulisan (Prolog, Malam N, epilog): "[ Spasi ] untuk melanjutkan" berkedip. Layar hitam lain: tanpa teks, 2 detik, Spasi berulang tidak membuat jam berhenti atau kursor lepas | | |
+| 62 | HUD, hotbar, dan tangan hilang saat cutscene, layar hitam, dan ending; Esc tidak membuka menu jeda saat dialog, pikiran, kartu, atau layar hitam | | |
+| 63 | Jurnal (Tab): dua pembatas (1 Papan Bukti, 2 Buku Harian), keterangan tab satu baris, isi ringkas, media "(belum dinetralkan)"; Buku Harian hanya H1–H8 | | |
+| 64 | Panel inventaris (I), gembok, aksara, tanah terbaca; Esc menutup tanpa membuka menu jeda | | |
+| 65 | Gaya PSX sama di semua scene dan di kamera adegan; tidak ada error merah di Console | | |
+| 66 | Build Windows (Fase 8): semua butir HUD di laptop Windows, terutama hotbar, seret di [I], teks putih epilog, dan makam | | |
+
+# C. Cek ulang feedback v1
+
+Nomor sama dengan "Feedback dan perbaikan" di `docs/testing-v1.md`. Isi OK bila perbaikan sesuai keinginan.
+
+| No | Perbaikan yang dicek | Hasil | Catatan |
+|---|---|---|---|
+| 1 | Tas transparan di tempat taruh tas | | |
+| 2 | Pikiran Raka di panel dialog | | |
+| 3 | Petunjuk tombol kecil di kiri bawah | | |
+| 4 | HUD lebih ke tepi | | |
+| 5 | Dinding sisi pintu kamar mandi berubin | | |
+| 6 | Mandi = layar hitam 2 detik tanpa Spasi | | |
+| 7 | Masak mi layar hitam; dua mangkuk dibawa satu per satu ke mangkuk transparan | | |
+| 8 | Makan = layar hitam 2 detik | | |
+| 9 | Mangkuk dibawa kembali ke dapur dekat kompor | | |
+| 10 | Tidur = layar hitam 2 detik | | |
+| 11 | Hanya kartu Prolog, Malam N, epilog yang bertulisan | | |
+| 12 | "Teplok" diganti lilin | | |
+| 13 | Pikiran Raka orang pertama ("aku ...") | | |
+| 14 | Hotbar 1–5 (kotak tetap 5, bukan bertambah) | | |
+| 15 | Musik tegang di celah gudang | | |
+| 16 | Laras menghadap Mbah Wiryo | | |
+| 17 | Tanpa arahan pose di dialog; Laras duduk lewat layar hitam | | |
+| 18 | Kotak sepatu Malam 3 = pikiran di panel dialog | | |
+| 19 | Semua pintu mulai tertutup | | |
+| 20 | Pintu belakang rumah Bu Sumi dan rumah keluarga; rak tidak menghalangi | | |
+| 21 | Ritual dengan barang dipegang di hotbar, seret di [I] | | |
+| 22 | Ambil abu di anglo, pikiran kubur abu di belakang | | |
+| 23 | Kursi tunggu = layar hitam 2 detik | | |
+| 24 | Malam 4 dibuka dialog Laras | | |
+| 25 | Warga mengetuk pintu depan (bukan di pekarangan belakang) | | |
+| 26 | Jurnal sederhana, petunjuk mengalir | | |
+| 27 | Petunjuk gali kendi jelas | | |
+| 28 | Makam di dalam desa tanpa pindah scene | | |
+| 29 | Pikiran Raka menjelaskan bandingkan tanah dan langkah lain | | |
+| 30 | Catatan non-puzzle dihapus | | |
+| 31 | Tokoh berjalan beranimasi (kerumunan Malam 6, Laras Malam 6, Wiryo, epilog) | | |
+| 32 | Sidang lewat pilihan dialog 1–4 | | |
+| 33 | Sidang gagal langsung ending Fitnah | | |
+| 34 | Pakde di epilog Fitnah bergaya telepon Prolog | | |
+| 35 | Kartu "Kepercayaan boleh dihormati..." dihapus | | |
+| 36 | "Lanjutkan" dari awal malam ending (selama Daftar Ending belum 4/4) | | |
+
+## Feedback dan perbaikan
+
+Tulis bernomor: apa yang ingin diubah dan di mana.
+
+1. 
+
+## Suntingan teks
+
+| Tempat (adegan/tokoh) | Teks sekarang | Usulan |
+|---|---|---|
+| | | |
