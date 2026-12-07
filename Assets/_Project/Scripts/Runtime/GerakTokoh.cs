@@ -15,7 +15,8 @@ namespace TheSending.Runtime
         Vector3 acuan;
         float waktu;
 
-        void Awake() => animator = GetComponentInChildren<Animator>();
+        // Timeline menambah Animator tanpa controller di akar tokoh (kerumunan Malam 6, Laras Malam 6); pakai Animator model.
+        void Awake() => animator = System.Array.Find(GetComponentsInChildren<Animator>(true), a => a.runtimeAnimatorController != null);
 
         void OnEnable()
         {
