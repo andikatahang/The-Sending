@@ -16,7 +16,7 @@ namespace TheSending.EditorTools
         const string JalurJurnal = "Assets/_Project/Data/Jurnal.asset";
 
         internal const string PakJoko = "PakJoko", Gosip = "Gosip", B2Cemani = "B2Cemani", WargaMenuduh = "WargaMenuduh",
-            KalenderMalam4 = "KalenderMalam4", TelurCemani = "TelurCemani";
+            LarasMalam4 = "LarasMalam4", KalenderMalam4 = "KalenderMalam4", TelurCemani = "TelurCemani";
 
         [MenuItem("The Sending/Buat Data Fase 4")]
         public static void Buat()
@@ -43,10 +43,23 @@ namespace TheSending.EditorTools
                 B("Warga 1", "Ayam cemani? Di sekitar sini cuma Mbah Wiryo yang punya, Mas. Di Watuireng.", efek: "bukti:B2"));
 
             // Rumah keluarga (AlurMalam4 dan benda di scene)
+            // K63 (DRAF): Laras membuka Malam 4 setelah kartu.
+            Simpan(LarasMalam4,
+                B("Laras", "Mas, air sumur belakang bau busuk sejak siang. Kayak bau bangkai."),
+                B("Raka", "Bau busuk? Kemarin masih jernih, Ras."),
+                B("Laras", "Tadi sore Ibu minum segelas dari situ. Nggak lama langsung muntah, Mas."),
+                B("Laras", "Aku nggak berani nimba lagi. Kayak ada sesuatu di dasarnya. Kelihatan hitam-hitam."),
+                B("Raka", "Tali timbanya juga sudah putus. Aku pinjam tali sama pengait di pos ronda, biar kuangkat apa pun yang ada di bawah."),
+                B("Laras", "Hati-hati, Mas. Orang-orang di pos lagi ramai ngomongin keluarga kita."));
+            // K63: dua warga mengetuk pintu depan setelah kejaran; adegan di ambang pintu depan.
             Simpan(WargaMenuduh,
+                B("Warga 1", "Mas Raka! Tadi ada yang teriak-teriak di belakang rumah. Ada apa?"),
+                B("Warga 1", "Lho, itu apa yang Mas pegang? Kok kayak gumpalan rambut?"),
+                B("Raka", "Ini... saya angkat dari dasar sumur, Pak. Dibungkus kain hitam."),
                 B("Warga 2", "Lho, itu rambut Mbok Sumi! Siapa lagi yang rambutnya putih panjang begitu?", efek: "katanya:K3"),   // dikutip
                 B("Warga 1", "Benar. Besok kita lapor Pak Joko."),
-                B("Raka", "Belum tentu, Pak. Yang ubanan kan bukan cuma Bu Sumi."));
+                B("Raka", "Belum tentu, Pak. Yang ubanan kan bukan cuma Bu Sumi."),
+                B("Warga 2", "Ya sudah, Mas. Hati-hati saja. Kami lanjut ronda."));
             Simpan(KalenderMalam4,
                 B("Raka", "Jumat. Malam ini malam Sabtu Pahing."),
                 B("Raka", "Ada kertas terselip di balik kalender... halaman buku harian Bapak.", efek: "halaman:H5"));
@@ -56,7 +69,7 @@ namespace TheSending.EditorTools
 
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 4 dibuat: 6 dialog di {Folder}, isi Jurnal Malam 4.");
+            Debug.Log($"Data Fase 4 dibuat: 7 dialog di {Folder}, isi Jurnal Malam 4.");
         }
 
         internal static DataDialog Muat(string nama) =>

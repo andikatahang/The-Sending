@@ -6,7 +6,7 @@ namespace TheSending.Runtime
 {
     // Sutradara Malam 4 di rumah keluarga (Game Story, Malam 4): pinjam tali dan pengait di pos ronda (pintu depan ke
     // Scene_Desa, AlurDesaMalam4), tarik bungkusan dari sumur (KerekanSumur), Sosok keluar dari arah sumur dan mengejar
-    // (K29-A: lolos = masuk pintu belakang dapur), dua warga menuduh, lalu obat dan pergantian malam. Plafon (NaikPlafon),
+    // (K29-A: lolos = masuk pintu belakang dapur), dua warga mengetuk pintu depan dan menuduh (K63), lalu obat dan pergantian malam. Plafon (NaikPlafon),
     // ritual, dan obat berjalan sendiri.
     public class AlurMalam4 : MonoBehaviour
     {
@@ -21,16 +21,21 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] DataDialog dialogWargaMenuduh;   // efek katanya:K3 (Task 7)
-        [SerializeField] Transform titikMulai, titikPulang, titikMunculSosok, titikWarga;
+        [SerializeField] DataDialog dialogLaras;          // K63: Laras membuka malam
+        [SerializeField] Transform titikMulai, titikPulang, titikMunculSosok, titikWarga;   // titikWarga: bidikan pintu depan dari dalam
+        [SerializeField] Transform titikDepanPintu;       // Raka di dalam pintu depan saat warga datang
+        [SerializeField] Transform titikLaras, bidikLaras;
+        [SerializeField] GameObject laras;                // Laras di ruang tengah (objek yang sama dengan Malam 3)
+        [SerializeField] Renderer daunPintuDepan;         // disembunyikan selama warga di ambang (pintu terbuka)
         [SerializeField] Transform titikSumur;            // halaman belakang dekat sumur: awal ulang kejaran
-        [SerializeField] GameObject warga;                // dua warga di pintu belakang; mati di luar adegan
+        [SerializeField] GameObject warga;                // dua warga di luar pintu depan; mati di luar adegan
         [SerializeField] KerekanSumur kerekan;
         [SerializeField] InteraktifAlur pintuDepan;
         [SerializeField] ZonaPemicu pintuBelakang;        // trigger di ambang pintu belakang dapur: lolos dari kejaran
         [SerializeField] PintuKamar daunPintuBelakang;
         [SerializeField] SosokSantet sosok;
         [SerializeField] PemutarTimeline cutsceneKejar;   // boleh kosong: Sosok langsung muncul
-        [SerializeField] Suara suaraPintuDepan, suaraStinger, suaraDetak, musikTegang;
+        [SerializeField] Suara suaraPintuDepan, suaraStinger, suaraDetak, musikTegang, suaraKetuk;
 
         bool berjalan, sibuk, petunjukObat, gantiDimulai, kejarBerjalan, detakBerbunyi;
 
@@ -67,6 +72,7 @@ namespace TheSending.Runtime
             kartu.HitamSeketika();
             sosok.gameObject.SetActive(false);
             warga.SetActive(false);
+            laras.SetActive(false);
             hud.Kerekan(false, 0f, 0f);
             PerbaruiPromptPintu(s);
             // Checkpoint sebelum kejar (K29-A) menyimpan bungkusan sudah naik: kejaran diulang dari awal.
@@ -88,9 +94,24 @@ namespace TheSending.Runtime
             sibuk = true;
             pemain.Pindah(titikMulai);
             yield return kartu.StartCoroutine(kartu.Tampilkan(
-                "Malam 4: Rambut di Dasar Sumur", KalenderJawa.NamaMalam(4) + "\n\n" + RingkasanMalam4 + "\n\n" + TujuanBab, 8f));
-            yield return hud.PikirDanTunggu("Ada sesuatu di dasar sumur belakang. Aku butuh tali dan pengait untuk mengambilnya.",
-                "Aku pinjam di pos ronda desa, lewat pintu depan.");
+                "Malam 4: Rambut di Dasar Sumur", KalenderJawa.NamaMalam(4) + "\n\n" + RingkasanMalam4 + "\n\n" + TujuanBab, 8f,
+                tetapHitam: true));
+            // K63: Laras bercerita soal air sumur dan Ibu yang muntah.
+            adegan.Mulai();
+            try
+            {
+                laras.SetActive(true);
+                pemain.Pindah(titikLaras);
+                adegan.Bidik(bidikLaras);
+                yield return kartu.StartCoroutine(kartu.DariHitam());
+                yield return dialog.MulaiDanTunggu(dialogLaras);
+                yield return kartu.StartCoroutine(kartu.KeHitam());
+                laras.SetActive(false);
+                pemain.Pindah(titikMulai);
+            }
+            finally { adegan.Selesai(); }
+            yield return kartu.StartCoroutine(kartu.DariHitam());
+            yield return hud.PikirDanTunggu("Tali dan pengait ada di pos ronda desa. Aku ke sana lewat pintu depan.");
             sibuk = false;
         }
 
@@ -105,7 +126,7 @@ namespace TheSending.Runtime
             sibuk = false;
             // K38-A: checkpoint di antara lolos dan K3 tidak boleh melewatkan adegan warga.
             if (TujuanMalam.Sudah(State, TujuanMalam.LolosKejaranSumur) && !State.KatanyaDiketahui[Kode.K3])
-                yield return WargaMenuduh();
+                yield return WargaMenuduh(baruLolos: false);
         }
 
         void Update()
@@ -186,27 +207,35 @@ namespace TheSending.Runtime
             suaraDetak.Hentikan();
             detakBerbunyi = false;
             TujuanMalam.Selesaikan(State, TujuanMalam.LolosKejaranSumur);
-            StartCoroutine(WargaMenuduh());
+            StartCoroutine(WargaMenuduh(baruLolos: true));
         }
 
-        // Game Story Malam 4: warga yang mendengar keributan melihat bungkusan dan menuduh Bu Sumi (K3).
-        IEnumerator WargaMenuduh()
+        // Game Story Malam 4 dan K63: warga yang mendengar keributan mengetuk pintu depan, melihat bungkusan, dan menuduh
+        // Bu Sumi (K3).
+        IEnumerator WargaMenuduh(bool baruLolos)
         {
             sibuk = true;
+            if (baruLolos) yield return hud.PikirDanTunggu("Aku lolos... Gemerincing paku itu sudah hilang.");
+            suaraKetuk.Putar();
             adegan.Mulai();
             try
             {
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 warga.SetActive(true);
-                daunPintuBelakang.AturLangsung(true);   // warga terlihat lewat pintu belakang
+                daunPintuDepan.enabled = false;   // Raka membukakan pintu depan
+                pemain.Pindah(titikDepanPintu);
                 adegan.Bidik(titikWarga);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
                 if (dialogWargaMenuduh != null) yield return dialog.MulaiDanTunggu(dialogWargaMenuduh);
                 else Debug.LogError("AlurMalam4: dialogWargaMenuduh belum diisi.", this);
                 yield return kartu.StartCoroutine(kartu.KeHitam());
-                warga.SetActive(false);
             }
-            finally { adegan.Selesai(); }
+            finally
+            {
+                warga.SetActive(false);
+                daunPintuDepan.enabled = true;
+                adegan.Selesai();
+            }
             yield return kartu.StartCoroutine(kartu.DariHitam());
             yield return hud.PikirDanTunggu("Bungkusan itu harus kunetralkan. Aku pegang bungkusannya, lalu ke anglo dapur.");
             sibuk = false;

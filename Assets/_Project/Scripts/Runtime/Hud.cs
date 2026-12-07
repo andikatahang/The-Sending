@@ -322,13 +322,14 @@ namespace TheSending.Runtime
         void PutarPikir(GameManager gm)
         {
             if (antreanPikir.Count == 0) return;
-            if (panel == null)
+            if (panel != null && (panel.Terbuka || gm.Dijeda || gm.Sinematik || (kartu != null && (kartu.Tampil || kartu.LayarHitam)))) return;
+            // Pikiran yang diantre sebelum kejaran tidak boleh membekukan kejaran saat akhirnya terbuka.
+            if (panel == null || SosokMemburu())
             {
                 foreach (var b in antreanPikir.Dequeue()) Tampilkan(b);
                 if (antreanPikir.Count == 0) pikirTerakhir = null;
                 return;
             }
-            if (panel.Terbuka || gm.Dijeda || gm.Sinematik || (kartu != null && (kartu.Tampil || kartu.LayarHitam))) return;
             var d = BuatPikiran(antreanPikir.Dequeue());
             // Callback menghancurkan d, juga saat Mulai gagal karena data salah; tanpa Destroy kedua di sini.
             panel.Mulai(d, () =>
