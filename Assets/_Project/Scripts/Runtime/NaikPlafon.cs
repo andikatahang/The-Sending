@@ -26,12 +26,12 @@ namespace TheSending.Runtime
         {
             if (alur != null && alur.SedangDikejar)
             {
-                if (hud != null) hud.Tampilkan("Tidak sempat naik sekarang!");
+                if (hud != null) hud.Pikir("Tidak sempat naik sekarang!");
                 return;
             }
             if (!Inventaris.Punya(GameManager.Instance.State, Inventaris.TanggaBambu))
             {
-                if (hud != null) hud.Tampilkan("Terlalu tinggi. Ambil tangga kayu di gudang.");
+                if (hud != null) hud.Pikir("Terlalu tinggi. Aku butuh tangga kayu dari gudang.");
                 return;
             }
             kartu.StartCoroutine(Pindah());

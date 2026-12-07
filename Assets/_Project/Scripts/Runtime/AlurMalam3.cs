@@ -106,14 +106,14 @@ namespace TheSending.Runtime
             if (p == Perubahan.Media && s.MediaDitemukan[Kode.M2] && !pakuSaka.activeSelf)
             {
                 TampilkanPaku(true);
-                hud.Tampilkan("Paku lagi... berkarat, persis paku yang Ibu muntahkan kemarin.");
-                hud.Tampilkan("Tiap jam berdentang Ibu menjerit, dan kompas berputar paling kencang di tiang ini. Paku-paku ini yang menyakiti Ibu.");
-                hud.Tampilkan("Tapi jangan asal cabut. Bapak pasti pernah mencatat soal beginian. Cari di gudang.");
+                hud.Pikir("Paku lagi... berkarat, persis paku yang Ibu muntahkan kemarin.",
+                    "Tiap jam berdentang Ibu menjerit, dan kompas berputar paling kencang di tiang ini. Paku-paku ini yang menyakiti Ibu.",
+                    "Tapi jangan asal cabut. Bapak pasti pernah mencatat soal beginian. Aku cari catatannya di gudang.");
             }
             if (p == Perubahan.Diary && !petunjukKalender && s.HalamanDiary[Kode.H4])
             {
                 petunjukKalender = true;
-                hud.Tampilkan("Kalender di dapur. Cek dulu hari apa sekarang.");
+                hud.Pikir("Urutannya ikut hari. Aku cek kalender di dapur dulu, hari apa sekarang.");
             }
             if (p == Perubahan.Tujuan) PerbaruiPromptPintu(s);
         }
@@ -144,8 +144,8 @@ namespace TheSending.Runtime
                 adegan.Bidik(bidikPakde);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
                 yield return dialog.MulaiDanTunggu(dialogPakde);   // efek: katanya:K4, tujuan:PakdeDatang
-                hud.Tampilkan("\"Sudah ada pembeli\"... Pakde buru-buru sekali soal tanah itu.");
-                hud.Tampilkan("Itu baru omongan Pakde, belum ada buktinya. Kucatat di Jurnal sebagai KATANYA.");
+                yield return hud.PikirDanTunggu("\"Sudah ada pembeli\"... Pakde buru-buru sekali soal tanah itu.",
+                    "Itu baru omongan Pakde, belum ada buktinya. Kucatat di Jurnal sebagai KATANYA.");
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 pakde.SetActive(false);
                 suaraMotorPergi.Putar();
@@ -164,7 +164,7 @@ namespace TheSending.Runtime
                 TujuanMalam.Selesaikan(s, TujuanMalam.PakdeDatang);
             }
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Nyimpen apa Bapak di kotak sepatuku? Cek di kamarku.");
+            yield return hud.PikirDanTunggu("Bapak nyimpen apa di kotak sepatuku? Kotaknya ada di kamarku ini, aku cek.");
         }
 
         // M3-8: tertangkap, paku tertancap lagi dan tang kembali ke rak. Raka siuman di gudang menghadap rak tang.
@@ -173,8 +173,8 @@ namespace TheSending.Runtime
             sibuk = true;
             pemain.Pindah(titikGudang);
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Kepalaku pusing... Aku di gudang? Paku-paku itu tertancap lagi.");
-            hud.Tampilkan("Ambil tang lagi. Kali ini urutannya harus benar: mulai Jumat.");
+            yield return hud.PikirDanTunggu("Kepalaku pusing... Aku di gudang? Paku-paku itu tertancap lagi.",
+                "Aku ambil tang lagi di rak. Kali ini urutannya harus benar: mulai Jumat.");
             sibuk = false;
         }
 
@@ -194,9 +194,9 @@ namespace TheSending.Runtime
             GameManager.Instance.SimpanCheckpoint(); // hasil kunjungan (kepercayaan, bahan, pintu tertutup) tidak hilang saat keluar gim
             pemain.Pindah(titikPulang);
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            if (!s.RitualDiketahui) hud.Tampilkan("Aku belum tahu cara menetralkan paku ini. Cari catatan Bapak di gudang.");
-            else if (!RitualPenangkal.BahanLengkap(s)) hud.Tampilkan("Bahan ritual belum lengkap. Tempatnya ada di Halaman 4 (Jurnal [Tab]).");
-            else hud.Tampilkan("Bahan ritual sudah lengkap. Mulai ritual di anglo dapur [E].");
+            if (!s.RitualDiketahui) yield return hud.PikirDanTunggu("Aku belum tahu cara menetralkan paku ini. Aku cari catatan Bapak di gudang.");
+            else if (!RitualPenangkal.BahanLengkap(s)) yield return hud.PikirDanTunggu("Bahan ritualnya belum lengkap. Tempatnya tertulis di Halaman 4 buku harian Bapak.");
+            else yield return hud.PikirDanTunggu("Bahan ritualnya sudah lengkap. Aku mulai ritualnya di anglo dapur.");
             sibuk = false;
         }
 
@@ -216,9 +216,8 @@ namespace TheSending.Runtime
             if (!petunjukBuSumi && TujuanMalam.Sudah(s, TujuanMalam.CabutPaku))
             {
                 petunjukBuSumi = true;
-                hud.Tampilkan("Akhirnya... Ibu sudah diam.");
-                hud.Tampilkan("Paku ketujuh tercabut. Jeritan Ibu berhenti.");
-                hud.Tampilkan("Aku teringat Bu Sumi, peracik jamu dekat jembatan. Keluar lewat pintu depan.");
+                hud.Pikir("Paku ketujuh tercabut. Akhirnya... Ibu berhenti menjerit.",
+                    "Aku teringat Bu Sumi, peracik jamu dekat jembatan. Aku ke rumahnya lewat pintu depan.");
             }
             if (sosokBerjalan || !TujuanMalam.MalamSelesai(s)) return;
             if (!JamGim.ObatSelesai(s))   // K19-A
@@ -226,7 +225,7 @@ namespace TheSending.Runtime
                 if (!petunjukObat)
                 {
                     petunjukObat = true;
-                    hud.Tampilkan($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(3))}. Duduk di kursi kamar Ibu [E] untuk menunggu.");
+                    hud.Pikir($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(3))}. Aku tunggu di kursi kamar Ibu saja.");
                 }
                 return;
             }
@@ -241,8 +240,7 @@ namespace TheSending.Runtime
             if (!dentang || !jeritanPertama || TujuanMalam.Sudah(s, TujuanMalam.CabutPaku)) return;
             suaraDentang.Putar();
             suaraJerit.Putar();
-            hud.Tampilkan("Ibu! Tiap jam berdentang, Ibu menjerit lagi.");
-            hud.Tampilkan("Jam berdentang. Ibu menjerit seperti ditusuk.");
+            hud.Tampilkan("Jam berdentang. Ibu menjerit seperti ditusuk.");   // tiap jam: notifikasi saja, bukan pikiran yang menjeda
         }
 
         // Jeritan pertama setelah Halaman 3 dibaca (desain Bagian 5: adegan berskrip). Jam dentang berikutnya hanya bunyi.
@@ -258,8 +256,8 @@ namespace TheSending.Runtime
                 yield return Guncang.Posisi(ibu, LamaJerit, KuatJerit);
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Setiap kali jam dinding berdentang, Ibu menjerit seperti ditusuk.");
-            hud.Tampilkan("Tekan [C] untuk membuka kompas. Jarumnya berputar dekat salah satu tiang kayu besar di ruang tengah.");
+            yield return hud.PikirDanTunggu("Setiap kali jam dinding berdentang, Ibu menjerit seperti ditusuk.",
+                "Aku coba pakai kompas. Jarumnya mungkin berputar dekat salah satu tiang kayu besar di ruang tengah.");
             sibuk = false;
         }
 
@@ -273,9 +271,9 @@ namespace TheSending.Runtime
                 return;
             }
             var gm = GameManager.Instance;
-            hud.Tampilkan("Nggak mau lepas... salah urutan! Ibu mengerang dari kamarnya.");
-            hud.Tampilkan("Bodoh, bodoh... harusnya aku lebih teliti. Maaf, Bu.");
-            hud.Tampilkan("...Kenapa tengkukku dingin? Rasanya ada yang memperhatikan dari dapur.");
+            hud.Pikir("Nggak mau lepas... salah urutan! Ibu mengerang dari kamarnya.",
+                "Bodoh, bodoh... harusnya aku lebih teliti. Maaf, Bu.",
+                "...Kenapa tengkukku dingin? Rasanya ada yang memperhatikan dari dapur.");
             if (KeEpilogJikaEnding(gm)) return;
             // K21-A: checkpoint sesudah penalti dan sebelum Sosok muncul (desain 2.6), supaya penalti dan paku yang sudah
             // dicabut tidak hilang saat tertangkap.
@@ -291,7 +289,7 @@ namespace TheSending.Runtime
             sosok.transform.SetPositionAndRotation(titikMunculSosok.position, titikMunculSosok.rotation);
             sosok.gameObject.SetActive(true);   // SosokSantet.OnEnable menaruhnya di NavMesh dan mulai berpatroli
             musikTegang.Putar();
-            hud.Tampilkan("Gemerincing paku dari dapur! Sembunyi di lemari [E], tahan napas [Spasi].");
+            hud.Pikir("Gemerincing paku dari dapur! Aku harus sembunyi di lemari dan menahan napas.");
         }
 
         // Sosok pergi setelah LamaSosok detik waktu gim (berhenti saat jeda). Detak jantung selama Raka bersembunyi.
@@ -310,7 +308,7 @@ namespace TheSending.Runtime
             musikTegang.Hentikan();
             suaraDetak.Hentikan();
             detakBerbunyi = false;
-            hud.Tampilkan("Gemerincing paku itu menjauh, lalu hilang.");
+            hud.Pikir("Gemerincing paku itu menjauh, lalu hilang. Aku lanjut mencabut paku, kali ini urutannya harus benar.");
         }
 
         void SaatTertangkap()
@@ -341,11 +339,11 @@ namespace TheSending.Runtime
             if (!berjalan || sibuk) return;
             var s = State;
             if (!TujuanMalam.Sudah(s, TujuanMalam.CabutPaku))
-                hud.Tampilkan("Aku tak bisa pergi selama Ibu menjerit. Cabut dulu paku di tiang kayu.");
+                hud.Pikir("Aku tak bisa pergi selama Ibu menjerit. Aku cabut dulu paku di tiang kayu.");
             else if (TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi))
-                hud.Tampilkan("Sudah larut. Aku tidak keluar lagi malam ini.");
+                hud.Pikir("Sudah larut. Aku tidak keluar lagi malam ini.");
             else if (sosokBerjalan)
-                hud.Tampilkan("Gemerincing paku masih terdengar. Jangan keluar sekarang.");
+                hud.Pikir("Gemerincing paku masih terdengar. Aku jangan keluar sekarang.");
             else
                 StartCoroutine(KeRumahBuSumi());
         }

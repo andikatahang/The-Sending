@@ -81,7 +81,7 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Bu Sumi berdiri menghadang. Dapurnya gelap, teploknya mati. Ajak bicara [E].");
+            yield return hud.PikirDanTunggu("Bu Sumi berdiri menghadang. Dapurnya gelap, teploknya mati. Aku harus bicara dengannya.");
             sibuk = false;
         }
 
@@ -89,7 +89,7 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Bu Sumi membukakan pintu. Ajak bicara [E].");
+            yield return hud.PikirDanTunggu("Bu Sumi membukakan pintu. Aku ajak bicara dia.");
             sibuk = false;
         }
 
@@ -152,8 +152,8 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogCerita);   // efek ritual-dari-sumi: pengetahuan + satu ikat bahan
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Bu Sumi memberi seikat garam, daun kelor, dan bilah bambu kuning.");
-            hud.Tampilkan("Bawa pulang. Media santet dinetralkan di anglo dapur rumah.");
+            yield return hud.PikirDanTunggu("Bu Sumi memberiku seikat garam, daun kelor, dan bilah bambu kuning.",
+                "Aku bawa pulang. Media santet dinetralkan di anglo dapur rumah.");
         }
 
         void SaatTeplok() => Bantu(teplokBeres, () =>
@@ -176,7 +176,7 @@ namespace TheSending.Runtime
             if (!berjalan || sibuk || sudah) return;
             var s = State;
             if (!TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi))
-                hud.Tampilkan("Aku harus bicara dulu dengan Bu Sumi [E].");
+                hud.Pikir("Aku harus bicara dulu dengan Bu Sumi.");
             else if (!s.AksiSumiDipakai[(int)AksiSumi.BantuLampuDanAir])
                 StartCoroutine(Kerja(selesai));
         }
@@ -186,7 +186,7 @@ namespace TheSending.Runtime
             sibuk = true;
             yield return kartu.StartCoroutine(kartu.Kedip(2f));
             selesai();
-            if (teplokBeres && airBeres) hud.Tampilkan("Sudah beres. Kembali dan beri tahu Bu Sumi [E].");
+            if (teplokBeres && airBeres) yield return hud.PikirDanTunggu("Sudah beres. Aku kembali dan beri tahu Bu Sumi.");
             sibuk = false;
         }
 
@@ -199,13 +199,14 @@ namespace TheSending.Runtime
                 var s = State;
                 if (!TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi))
                 {
-                    hud.Tampilkan("Aku harus bicara dulu dengan Bu Sumi [E].");
+                    hud.Pikir("Aku harus bicara dulu dengan Bu Sumi.");
                     return;
                 }
                 if (!s.AksiSumiDipakai[(int)AksiSumi.BantuLampuDanAir] && !peringatanPulang)
                 {
                     peringatanPulang = true;
-                    hud.Tampilkan("Teplok dan air Bu Sumi belum beres. Kalau keluar, aku tak bisa kembali malam ini. Tekan [E] lagi untuk tetap keluar.");
+                    hud.Pikir("Teplok dan air Bu Sumi belum beres. Kalau keluar sekarang, aku tak bisa kembali malam ini.",
+                        "Kalau memang mau pulang, aku buka pintunya sekali lagi.");
                     return;
                 }
             }

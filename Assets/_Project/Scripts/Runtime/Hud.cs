@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TheSending.Core;
 using UnityEngine;
@@ -34,6 +35,10 @@ namespace TheSending.Runtime
         bool obatSelesaiTerakhir;   // Perubahan.Jam datang tiap frame; baris tujuan hanya dihitung ulang saat status obat berubah
         float sisaNotifikasi;
         string pesanTerakhir;   // pesan terakhir yang masuk antrean; null setelah semua selesai tampil
+        PanelDialog panel;       // pikiran Raka tampil di panel dialog (K62); tanpa panel jatuh ke notifikasi
+        KartuTeks kartu;
+        readonly Queue<string[]> antreanPikir = new Queue<string[]>();
+        string pikirTerakhir;
 
         public void TampilkanBarIbu() => barIbuDipanggil = true;
 
@@ -227,6 +232,74 @@ namespace TheSending.Runtime
             z.style.backgroundColor = warna;
         }
 
+        void Start()
+        {
+            panel = FindAnyObjectByType<PanelDialog>();
+            kartu = FindAnyObjectByType<KartuTeks>();
+        }
+
+        // Pikiran Raka (K62): dialog "Raka" yang menjeda, lanjut dengan E. Diantre sampai tidak ada dialog, kartu, adegan, atau
+        // panel lain yang menjeda. Pikiran kembar berurutan cukup tampil sekali.
+        public void Pikir(params string[] baris)
+        {
+            baris = Bersihkan(baris);
+            if (baris.Length == 0) return;
+            string kunci = string.Join("\n", baris);
+            if (kunci == pikirTerakhir) return;
+            pikirTerakhir = kunci;
+            antreanPikir.Enqueue(baris);
+        }
+
+        // Untuk koroutin sutradara: tampil segera setelah panel bebas, juga selama adegan sutradara itu sendiri.
+        public IEnumerator PikirDanTunggu(params string[] baris)
+        {
+            baris = Bersihkan(baris);
+            if (baris.Length == 0) yield break;
+            if (panel == null) panel = FindAnyObjectByType<PanelDialog>();   // dipanggil sebelum Start
+            if (kartu == null) kartu = FindAnyObjectByType<KartuTeks>();
+            if (panel == null) { foreach (var b in baris) Tampilkan(b); yield break; }
+            var d = BuatPikiran(baris);
+            while (panel.Terbuka || (kartu != null && kartu.Tampil)) yield return null;
+            while (!panel.Mulai(d, () => Destroy(d)))
+            {
+                if (d == null) yield break;   // data salah: PanelDialog sudah mencatat dan memanggil callback
+                yield return null;
+            }
+            while (panel.Terbuka) yield return null;
+        }
+
+        // Teks kosong (field scene yang belum diisi) tidak boleh menjadi baris dialog.
+        static string[] Bersihkan(string[] baris) =>
+            baris == null ? new string[0] : System.Array.FindAll(baris, b => !string.IsNullOrEmpty(b));
+
+        static DataDialog BuatPikiran(string[] baris)
+        {
+            var d = ScriptableObject.CreateInstance<DataDialog>();
+            d.Baris = new BarisDialog[baris.Length];
+            for (int i = 0; i < baris.Length; i++)
+                d.Baris[i] = new BarisDialog { Pembicara = "Raka", Teks = baris[i], Akhir = i == baris.Length - 1 };
+            return d;
+        }
+
+        void PutarPikir(GameManager gm)
+        {
+            if (antreanPikir.Count == 0) return;
+            if (panel == null)
+            {
+                foreach (var b in antreanPikir.Dequeue()) Tampilkan(b);
+                if (antreanPikir.Count == 0) pikirTerakhir = null;
+                return;
+            }
+            if (panel.Terbuka || gm.Dijeda || gm.Sinematik || (kartu != null && kartu.Tampil)) return;
+            var d = BuatPikiran(antreanPikir.Dequeue());
+            if (!panel.Mulai(d, () =>
+                {
+                    Destroy(d);
+                    if (antreanPikir.Count == 0) pikirTerakhir = null;   // pikiran yang sama boleh tampil lagi nanti
+                }) && d != null)
+                Destroy(d);
+        }
+
         void OnEnable()
         {
             var gm = GameManager.Instance;
@@ -252,6 +325,8 @@ namespace TheSending.Runtime
         void SaatStateDiganti()
         {
             antrean.Clear();
+            antreanPikir.Clear();
+            pikirTerakhir = null;
             AturNotifikasi("");
             sisaNotifikasi = 0f;
             pesanTerakhir = null;
@@ -311,6 +386,7 @@ namespace TheSending.Runtime
             titik.style.display = jamBlok.style.display = senterBaris.style.display = prompt.style.display = tampil;
             tujuan.style.display = tujuan.text.Length == 0 ? DisplayStyle.None : tampil;
             PerbaruiHotbar(gm, tampil);
+            PutarPikir(gm);
             isiIbu.style.width = Length.Percent(Mathf.Clamp(s.KondisiIbu, 0, 100));
             string mundur = TeksHitungMundur(s);
             hitungMundur.text = mundur;

@@ -132,7 +132,7 @@ namespace TheSending.Runtime
             if (!obatDiumumkan && s.ObatSudahDiberikan)
             {
                 obatDiumumkan = true;
-                hud.Tampilkan("Ibu sudah minum obat. Aku istirahat sebentar di kamar.");
+                hud.Pikir("Ibu sudah minum obat. Aku istirahat sebentar di kamarku.");
             }
             if (!TujuanMalam.Sudah(s, TujuanMalam.Cutscene23))
             {
@@ -165,7 +165,7 @@ namespace TheSending.Runtime
             "Perutku keroncongan. Dari siang belum makan. Laras pasti juga belum."));
 
         void SaatMasak() => StartCoroutine(Aktivitas(null, 15f,
-            "Mi sudah matang. Ajak Laras makan di ruang tengah."));
+            "Mi sudah matang. Aku ajak Laras makan di ruang tengah."));
 
         // Satu aktivitas: layar hitam sebentar, jam maju, lalu monolog. id null = bagian masak.
         IEnumerator Aktivitas(string id, float menit, params string[] monolog)
@@ -180,7 +180,7 @@ namespace TheSending.Runtime
                 yield return kartu.StartCoroutine(kartu.Kedip(2f));
             }
             finally { adegan.Selesai(); sibuk = false; }
-            foreach (var m in monolog) hud.Tampilkan(m);
+            yield return hud.PikirDanTunggu(monolog);
         }
 
         // Makan bersama: layar hitam, Raka dan Laras di sofa, dialog, kartu +30 menit, lalu kembali.
@@ -210,17 +210,17 @@ namespace TheSending.Runtime
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
             finally { adegan.Selesai(); sibuk = false; }
-            hud.Tampilkan("Laras kelihatan lega ada aku di rumah.");
-            hud.Tampilkan("Lemari Bapak di kamar Ibu masih digembok. Mungkin ada catatan Bapak di sana.");
+            yield return hud.PikirDanTunggu("Laras kelihatan lega ada aku di rumah.",
+                "Lemari Bapak di kamar Ibu masih digembok. Mungkin ada catatan Bapak di dalamnya. Aku coba buka.");
         }
 
         void SaatRanjang()
         {
             var s = GameManager.Instance.State;
             if (!TujuanMalam.Sudah(s, TujuanMalam.BukaLemari))
-                hud.Tampilkan("Lemari Bapak belum kubuka. Kodenya tahun rumah ini berdiri.");
+                hud.Pikir("Jangan tidur dulu. Lemari Bapak di kamar Ibu belum kubuka. Kodenya tahun rumah ini berdiri.");
             else if (!JamGim.ObatSelesai(s))
-                hud.Tampilkan("Nanti dulu. Obat Ibu jam sembilan.");
+                hud.Pikir("Nanti dulu. Obat Ibu jam sembilan, aku tunggu sampai Ibu minum obat.");
             else StartCoroutine(Tidur());
         }
 
@@ -258,7 +258,7 @@ namespace TheSending.Runtime
                 pemain.Pindah(titikBangun);
                 suaraBatuk.Putar();
                 yield return dialog.MulaiDanTunggu(dialogPanik);
-                hud.Tampilkan("Ibu?! Itu suara Laras!");
+                yield return hud.PikirDanTunggu("Ibu?! Itu suara Laras! Aku harus ke kamar Ibu sekarang.");
             }
             finally { sibuk = false; }
         }
@@ -288,8 +288,7 @@ namespace TheSending.Runtime
             }
             finally { adegan.Selesai(); sibuk = false; }
             TujuanMalam.Selesaikan(s, TujuanMalam.Cutscene23);
-            hud.Tampilkan("Ibu... Ya Allah, Ibu muntah darah.");
-            hud.Tampilkan("Itu... paku? Ada paku di darahnya.");
+            yield return hud.PikirDanTunggu("Ibu... Ya Allah, Ibu muntah darah.", "Itu... paku? Ada paku di darahnya.");
             StartCoroutine(PadamSetelahAdegan());
         }
 
@@ -328,7 +327,7 @@ namespace TheSending.Runtime
                 suaraLangkah.Putar();
                 yield return Tunggu(2f);
                 yield return dialog.MulaiDanTunggu(dialogListrik);
-                hud.Tampilkan("Tadi itu... langkah di atap? Ah, nanti dulu. Nyalakan listrik.");
+                yield return hud.PikirDanTunggu("Tadi itu... langkah di atap? Ah, nanti dulu. Aku harus menyalakan listrik lagi di kotak saklar.");
                 padamSelesai = true;
             }
             finally { sibuk = false; }
@@ -365,16 +364,14 @@ namespace TheSending.Runtime
                 }
                 Lampu(false);
                 suaraListrik.Putar();
-                hud.Tampilkan("Nyala... eh, mati lagi. Saklarnya turun sendiri.");
+                yield return hud.PikirDanTunggu("Nyala... eh, mati lagi. Saklarnya turun sendiri.");
                 yield return Tunggu(1f);
                 yield return dialog.MulaiDanTunggu(dialogTeplok);
                 Padamkan();
                 TujuanMalam.Selesaikan(s, TujuanMalam.NyalakanListrik);
                 if (!TujuanMalam.Sudah(s, TujuanMalam.PotretPaku))
                 {
-                    hud.Tampilkan("Paku itu... aku harus memotretnya. Nggak ada yang bakal percaya kalau nggak ada buktinya.");
-                    hud.Tampilkan("Arahkan kamera ke paku di lantai, lalu tekan [Q] untuk memotret.");
-                    hud.Tampilkan("Foto petunjuk masuk Papan Bukti di Jurnal [Tab].");
+                    yield return hud.PikirDanTunggu("Paku itu... aku harus memotretnya pakai kamera HP. Nggak ada yang bakal percaya kalau nggak ada buktinya.");
                 }
             }
             finally { sibuk = false; }
@@ -421,8 +418,8 @@ namespace TheSending.Runtime
                     yield return kartu.StartCoroutine(kartu.DariHitam());
                 }
                 finally { adegan.Selesai(); }
-                hud.Tampilkan("Aku tidur di kursi saja, dekat Ibu.");
                 kursi.IstirahatDibuka = true;
+                yield return hud.PikirDanTunggu("Aku tidur di kursi dekat ranjang Ibu saja, supaya bisa menjaganya.");
             }
             finally { sibuk = false; }
         }

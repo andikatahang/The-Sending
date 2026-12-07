@@ -36,7 +36,7 @@ namespace TheSending.Runtime
                 return;
             }
             padat.Putar();
-            hud.Tampilkan("Bunyinya padat. Bukan tiang yang ini.");
+            hud.Pikir("Bunyinya padat. Bukan tiang yang ini. Aku coba ketuk tiang lain.");
         }
     }
 }

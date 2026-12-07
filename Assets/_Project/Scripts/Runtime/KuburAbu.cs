@@ -13,7 +13,7 @@ namespace TheSending.Runtime
         public override void Interaksi()
         {
             int media = dapur.Media;
-            if (dapur.Kubur()) hud.Tampilkan($"Abu dikubur. Media M{media + 1} sudah dinetralkan.");
+            if (dapur.Kubur()) hud.Pikir($"Abu {RitualDapur.NamaMedia(media)} sudah kukubur. Satu media santet sudah dinetralkan.");
         }
     }
 }

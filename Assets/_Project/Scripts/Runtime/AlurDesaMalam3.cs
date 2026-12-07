@@ -51,15 +51,15 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.DariHitam());
             if (!dariBuSumi)
             {
-                hud.Tampilkan("Kabutnya tebal sekali. Desa ini sepi kalau malam.");
-                hud.Tampilkan("Rumah Bu Sumi di sisi kanan jalan, ke arah jembatan. Jendelanya masih menyala.");
+                yield return hud.PikirDanTunggu("Kabutnya tebal sekali. Desa ini sepi kalau malam.",
+                    "Rumah Bu Sumi di sisi kanan jalan, ke arah jembatan. Jendelanya masih menyala.");
             }
             else if (!KepercayaanSumi.PintuTerbuka(s))
             {
-                hud.Tampilkan("Bu Sumi membanting pintu di belakang Raka.");
-                hud.Tampilkan("Cara ritualnya masih ada di Halaman 4 buku harian Bapak (Jurnal [Tab]).");
+                yield return hud.PikirDanTunggu("Bu Sumi membanting pintu di belakangku.",
+                    "Tidak apa-apa. Cara ritualnya masih ada di Halaman 4 buku harian Bapak. Aku pulang saja.");
             }
-            else hud.Tampilkan("Saatnya pulang. Rumah ada di ujung utara jalan.");
+            else yield return hud.PikirDanTunggu("Saatnya pulang. Rumahku di ujung utara jalan.");
             sibuk = false;
         }
 
@@ -67,7 +67,7 @@ namespace TheSending.Runtime
         {
             if (!berjalan || sibuk) return;
             if (TujuanMalam.Sudah(State, TujuanMalam.KunjungiSumi))
-                hud.Tampilkan("Sudah larut. Bu Sumi tidak membuka pintunya lagi malam ini.");
+                hud.Pikir("Sudah larut. Bu Sumi tidak akan membuka pintunya lagi malam ini.");
             else
                 StartCoroutine(Pindah(PetaScene.RumahBuSumi, suaraKetuk));
         }
@@ -76,7 +76,7 @@ namespace TheSending.Runtime
         {
             if (!berjalan || sibuk) return;
             if (!TujuanMalam.Sudah(State, TujuanMalam.KunjungiSumi))
-                hud.Tampilkan("Aku harus menemui Bu Sumi dulu. Rumahnya di selatan, kanan jalan.");
+                hud.Pikir("Aku harus menemui Bu Sumi dulu. Rumahnya di selatan, kanan jalan.");
             else
                 StartCoroutine(Pindah(PetaScene.RumahKeluarga, suaraPintu));
         }

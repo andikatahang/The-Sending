@@ -99,7 +99,7 @@ namespace TheSending.EditorTools
             Simpan(LarasListrik,
                 B("Laras", "Mas! Listriknya mati! Saklarnya di kotak dekat pintu depan, Mas. Tolong nyalakan, aku jaga Ibu."));
             Simpan(LarasTeplok,
-                B("Laras (dari kamar Ibu)", "Nggak apa-apa, Mas, aku nyalakan teplok saja."));
+                B("Laras (dari kamar Ibu)", "Nggak apa-apa, Mas, aku nyalakan lilin saja."));
             Simpan(Kalender,
                 B("Raka", "Selasa, Malam Rabu Wage. Hari pertama aku di rumah lagi."));
 

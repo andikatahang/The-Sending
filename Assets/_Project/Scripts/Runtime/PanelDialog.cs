@@ -120,8 +120,10 @@ namespace TheSending.Runtime
         }
 
         // Untuk adegan berskrip: yield return panel.MulaiDanTunggu(data);
+        // Menunggu dialog lain (mis. pikiran Raka dari Hud.Pikir) selesai dulu, supaya dialog cerita tidak terlewat.
         public IEnumerator MulaiDanTunggu(DataDialog data, bool telepon = false)
         {
+            while (Terbuka) yield return null;
             if (!Mulai(data, null, telepon)) yield break;
             while (Terbuka) yield return null;
         }

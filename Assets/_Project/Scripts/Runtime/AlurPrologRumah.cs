@@ -82,10 +82,8 @@ namespace TheSending.Runtime
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Ibu kelihatan jauh lebih kurus dari terakhir aku pulang.");
-            hud.Tampilkan("Bidan Wulan pamit pulang.");
-            hud.Tampilkan("Tekan [I] untuk melihat inventaris.");
-            hud.Tampilkan("Tekan [Tab] untuk membuka Jurnal: tujuan, bukti, dan catatan.");
+            yield return hud.PikirDanTunggu("Bidan Wulan sudah pulang.",
+                "Ibu kelihatan jauh lebih kurus dari terakhir aku pulang. Aku masuk ke kamar Ibu sekarang.");
         }
 
         void SaatMasukKamarIbu()

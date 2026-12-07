@@ -120,9 +120,8 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 2: Boneka di Bawah Lantai",
                 KalenderJawa.NamaMalam(2) + "\n\n" + RingkasanMalam2 + "\n\nTujuan: Mencari sumber bau anyir di kamar Ibu", 8f));
-            hud.Tampilkan("Wah, malah gerimis. Malam ini rasanya lebih dingin.");
-            hud.Tampilkan("Kamar Ibu berbau anyir.");
-            hud.Tampilkan("Tekan [C] untuk membuka kompas. Jarumnya berputar dekat benda santet.");
+            yield return hud.PikirDanTunggu("Wah, malah gerimis. Malam ini rasanya lebih dingin.",
+                "Kamar Ibu berbau anyir. Aku cari sumbernya pakai kompas; jarumnya berputar kalau dekat benda santet.");
             sibuk = false;
         }
 
@@ -156,7 +155,7 @@ namespace TheSending.Runtime
             if (!berjalan || sibuk || kopongSudah || State.MediaDitemukan[Kode.M1]) return;
             kopongSudah = true;
             suaraKopong.Putar();
-            hud.Tampilkan("Papan lantai dekat ranjang Ibu bunyinya kopong. Butuh linggis.");
+            hud.Pikir("Papan lantai dekat ranjang Ibu bunyinya kopong. Aku butuh linggis untuk membongkarnya. Mungkin ada di gudang.");
         }
 
         // M2-1/M2-2: kunci gudang ada di laci lemari Bapak (LaciPeriksa); PintuKamar sendiri yang berayun saat dibuka.
@@ -165,7 +164,7 @@ namespace TheSending.Runtime
             if (!berjalan || !gudangSiap || gudangPernahDibuka) return;
             gudangPernahDibuka = true;
             suaraKunci.Putar();
-            hud.Tampilkan("Gudang gelap. Tekan [F] untuk menyalakan senter.");
+            hud.Pikir("Gudangnya gelap sekali. Aku nyalakan senter dulu.");
         }
 
         void SaatMasukGudang()
@@ -193,9 +192,8 @@ namespace TheSending.Runtime
                 sosokCelah.SetActive(false);
                 adegan.Selesai();
             }
-            hud.Tampilkan("Apa itu tadi? Ada yang lewat di luar gudang.");
-            hud.Tampilkan("Ada sesuatu di balik dinding bambu.");
-            hud.Tampilkan("Linggis bersandar di dinding gudang. Ambil dengan [E].");
+            yield return hud.PikirDanTunggu("Apa itu tadi? Ada yang lewat di luar gudang, di balik dinding bambu.",
+                "Itu linggis, bersandar di dinding gudang. Aku ambil untuk membongkar papan di kamar Ibu.");
             sibuk = false;
         }
 
@@ -214,7 +212,6 @@ namespace TheSending.Runtime
             suaraBongkar.Putar();
             MediaSantet.Temukan(State, Kode.M1);
             bacaBoneka.gameObject.SetActive(true);
-            hud.Tampilkan("Boneka itu sudah kufoto. Lihat Papan Bukti di Jurnal [Tab].");
             BukaAksara();
         }
 
@@ -249,8 +246,7 @@ namespace TheSending.Runtime
             sibuk = true;
             var gm = GameManager.Instance;
             suaraKetuk.Putar();
-            hud.Tampilkan("Malam-malam begini, siapa yang bertamu?");
-            hud.Tampilkan("Ada yang mengetuk pintu depan.");
+            yield return hud.PikirDanTunggu("Ada yang mengetuk pintu depan. Malam-malam begini, siapa yang bertamu?");
             adegan.Mulai();
             try
             {
@@ -277,7 +273,6 @@ namespace TheSending.Runtime
                 Debug.LogError("Dialog Mbah Wiryo selesai tanpa pilihan; dianggap boneka disimpan.", this);
                 TujuanMalam.Selesaikan(s, TujuanMalam.PilihanWiryo);
             }
-            hud.Tampilkan(s.MediaDiserahkan[Kode.M1] ? "Mbah Wiryo membawa boneka itu pergi." : "Boneka disimpan di kotak kayu di kamar Raka.");
             // M2-5: jam maju ke 21.00 (obat) lewat kartu transisi; layar masih hitam dari adegan tadi.
             adegan.Mulai();
             try
@@ -290,8 +285,10 @@ namespace TheSending.Runtime
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Laras kenapa? Mukanya pucat sekali waktu Mbah Wiryo berbisik.");
-            hud.Tampilkan("Kasih obat Ibu dulu, lalu temui Laras di kamarnya.");
+            yield return hud.PikirDanTunggu(
+                s.MediaDiserahkan[Kode.M1] ? "Mbah Wiryo sudah membawa boneka itu pergi." : "Boneka itu kusimpan di kotak kayu di kamarku.",
+                "Laras kenapa? Mukanya pucat sekali waktu Mbah Wiryo berbisik.",
+                "Aku kasih obat Ibu dulu, lalu menemui Laras di kamarnya.");
             sibuk = false;
         }
 
@@ -331,10 +328,9 @@ namespace TheSending.Runtime
             sembunyiBerjalan = true;
             sosok.gameObject.SetActive(true);
             musikTegang.Putar();
-            hud.Tampilkan("Suara apa itu... gemerincing paku?");
-            hud.Tampilkan("Aku harus kembali ke kamarku tanpa ketahuan.");
-            hud.Tampilkan("Sosok itu mendengar langkah. Jangan lari [Shift], jalan pelan.");
-            hud.Tampilkan("Sembunyi di lemari dengan [E]. Tahan [Spasi] untuk menahan napas.");
+            yield return hud.PikirDanTunggu("Suara apa itu... gemerincing paku?",
+                "Aku harus kembali ke kamarku tanpa ketahuan. Sosok itu bisa mendengar langkahku, jadi aku jalan pelan, jangan lari.",
+                "Kalau dia mendekat, aku sembunyi di lemari dan menahan napas.");
             sibuk = false;
         }
 
@@ -353,7 +349,7 @@ namespace TheSending.Runtime
             suaraDetak.Hentikan();
             detakBerbunyi = false;
             TujuanMalam.Selesaikan(State, TujuanMalam.SembunyiPertama);
-            hud.Tampilkan("Gemerincing paku itu menjauh, lalu hilang.");
+            yield return hud.PikirDanTunggu("Gemerincing paku itu menjauh, lalu hilang. Aku selamat sampai kamarku.");
             for (float t = 0f; t < JedaSebelumTutup; t += Time.unscaledDeltaTime) yield return null;
             sibuk = false;
         }
