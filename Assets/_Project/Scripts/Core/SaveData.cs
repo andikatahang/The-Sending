@@ -18,6 +18,7 @@ namespace TheSending.Core
             if (s == null) throw new FormatException("Data save rusak.");
 
             Validasi(s);
+            Migrasi(s, adaHotbar: json.Contains("\"Hotbar\""));
             return s;
         }
 
@@ -45,6 +46,7 @@ namespace TheSending.Core
             if (s.Barang == null) throw new FormatException("Barang tidak ada.");
             foreach (var id in s.Barang)
                 if (!Inventaris.Dikenal(id)) throw new FormatException($"Barang '{id}' tidak dikenal.");
+            Panjang(s.Hotbar, Genggaman.JumlahKotak - 1, nameof(s.Hotbar));
             if (s.Foto == null) throw new FormatException("Foto tidak ada.");
             foreach (var id in s.Foto)
                 if (!PapanBukti.FotoDikenal(id)) throw new FormatException($"Foto '{id}' tidak dikenal.");
@@ -56,6 +58,21 @@ namespace TheSending.Core
             Rentang(s.PintuSumiTerbukaMulaiMalam, 0, 8, nameof(s.PintuSumiTerbukaMulaiMalam));
             Rentang(s.PakuDicabut, 0, TujuhPaku.Jumlah, nameof(s.PakuDicabut));
             foreach (var malam in s.MalamMediaDitemukan) Rentang(malam, 0, 7, nameof(s.MalamMediaDitemukan));
+        }
+
+        // Save sebelum Finishing 2: bahan ritual dan media belum berupa barang, hotbar belum ada.
+        static void Migrasi(GameState s, bool adaHotbar)
+        {
+            // JsonUtility menyimpan null sebagai ""; kotak berisi barang yang tidak dimiliki dikosongkan.
+            for (int i = 0; i < s.Hotbar.Length; i++)
+                if (string.IsNullOrEmpty(s.Hotbar[i]) || !Genggaman.BisaDipegang(s.Hotbar[i]) || !Inventaris.Punya(s, s.Hotbar[i]))
+                    s.Hotbar[i] = null;
+            if (!adaHotbar)
+                foreach (var id in s.Barang) Genggaman.Taruh(s, id);
+            for (int i = 0; i < s.BahanRitual.Length; i++)
+                if (s.BahanRitual[i]) RitualPenangkal.BeriBahan(s, (BahanRitual)i);
+            for (int m = 0; m < Kode.JumlahMedia; m++)
+                if (MediaSantet.BisaDinetralkan(s, m)) Inventaris.Tambah(s, Inventaris.Media(m));
         }
 
         static void Rentang(int nilai, int min, int maks, string nama)

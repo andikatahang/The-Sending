@@ -32,6 +32,7 @@ namespace TheSending.Core
             if (Selesai)
             {
                 MediaSantet.Netralkan(s, media);
+                Inventaris.Hapus(s, Inventaris.Abu);   // abu sudah dikubur; bahan lain tidak habis
                 if (s.MalamKe == 3) TujuanMalam.Selesaikan(s, TujuanMalam.RitualPertama);   // tutorial Malam 3 (K20)
             }
             return benar;
@@ -42,17 +43,31 @@ namespace TheSending.Core
         {
             s.RitualDiketahui = true;
             if (dariBuSumi)
-                for (int i = 0; i < s.BahanRitual.Length; i++) s.BahanRitual[i] = true;
+                for (int i = 0; i < s.BahanRitual.Length; i++) BeriBahan(s, (BahanRitual)i);
             s.Umumkan(Perubahan.Ritual);
         }
 
         public static void AmbilBahan(GameState s, BahanRitual bahan)
         {
-            s.BahanRitual[(int)bahan] = true;
+            BeriBahan(s, bahan);
             s.Umumkan(Perubahan.Ritual);
         }
 
-        public static bool BahanLengkap(GameState s) => Array.TrueForAll(s.BahanRitual, x => x);
+        // Tanda lama BahanRitual tetap diisi (AmbilBahan Runtime dan save lama memakainya). Garam datang bersama korek api.
+        internal static void BeriBahan(GameState s, BahanRitual bahan)
+        {
+            s.BahanRitual[(int)bahan] = true;
+            foreach (var id in BarangBahan(bahan)) Inventaris.Tambah(s, id);
+        }
+
+        static string[] BarangBahan(BahanRitual bahan) =>
+            bahan == BahanRitual.Garam ? new[] { Inventaris.Garam, Inventaris.KorekApi }
+            : bahan == BahanRitual.Kelor ? new[] { Inventaris.DaunKelor }
+            : new[] { Inventaris.BambuKuning };
+
+        public static readonly string[] Bahan = { Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.BambuKuning };
+
+        public static bool BahanLengkap(GameState s) => Array.TrueForAll(Bahan, id => Inventaris.Punya(s, id));
 
         // Paku (M2) baru bisa dibakar setelah ketujuhnya tercabut dari saka.
         public static bool BisaMulai(GameState s, int media) =>

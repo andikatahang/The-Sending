@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TheSending.Core;
 
@@ -175,6 +176,61 @@ namespace TheSending.Tests
             var s = new GameState();
             s.Foto.Add("Hantu");
             Assert.Throws<FormatException>(() => SaveData.DariJson(SaveData.KeJson(s)));
+        }
+
+        static string TanpaHotbar(string json) => Regex.Replace(json, @"""Hotbar"":\[[^\]]*\],?", "");
+
+        [Test]
+        public void HotbarIkutTersimpan()
+        {
+            var s = new GameState();
+            Inventaris.Tambah(s, Inventaris.Tang);
+            Genggaman.Tukar(s, 3, Inventaris.Tang);
+            var hasil = SaveData.DariJson(SaveData.KeJson(s));
+            CollectionAssert.AreEqual(new[] { null, null, Inventaris.Tang, null }, hasil.Hotbar);
+        }
+
+        [Test]
+        public void HotbarPanjangSalahDitolak()
+        {
+            var s = new GameState { Hotbar = new string[3] };
+            Assert.Throws<FormatException>(() => SaveData.DariJson(SaveData.KeJson(s)));
+        }
+
+        [Test]
+        public void SaveLamaTanpaHotbarDiisiDariBarangBisaDipegang()
+        {
+            var s = new GameState();
+            s.Barang.AddRange(new[] { Inventaris.ObatIbu, Inventaris.Tang, Inventaris.Linggis });
+            string json = TanpaHotbar(SaveData.KeJson(s));
+            StringAssert.DoesNotContain("Hotbar", json);
+            var hasil = SaveData.DariJson(json);
+            CollectionAssert.AreEqual(new[] { Inventaris.Tang, Inventaris.Linggis, null, null }, hasil.Hotbar);
+        }
+
+        [Test]
+        public void SaveLamaBahanDanMediaMenjadiBarang()
+        {
+            var s = new GameState();
+            s.BahanRitual[(int)BahanRitual.Garam] = true;
+            s.BahanRitual[(int)BahanRitual.BambuKuning] = true;
+            s.MediaDitemukan[Kode.M1] = true;
+            s.MediaDitemukan[Kode.M2] = true;
+            s.MediaDinetralkan[Kode.M2] = true;
+            var hasil = SaveData.DariJson(TanpaHotbar(SaveData.KeJson(s)));
+            foreach (var id in new[] { Inventaris.Garam, Inventaris.KorekApi, Inventaris.BambuKuning, Inventaris.MediaM1 })
+                Assert.IsTrue(Inventaris.Punya(hasil, id), id);
+            Assert.IsFalse(Inventaris.Punya(hasil, Inventaris.DaunKelor));
+            Assert.IsFalse(Inventaris.Punya(hasil, Inventaris.MediaM2));
+        }
+
+        [Test]
+        public void HotbarBerisiBarangTakDimilikiDikosongkan()
+        {
+            var s = new GameState();
+            s.Hotbar[1] = Inventaris.Linggis;
+            var hasil = SaveData.DariJson(SaveData.KeJson(s));
+            CollectionAssert.AreEqual(new string[4], hasil.Hotbar);
         }
     }
 }

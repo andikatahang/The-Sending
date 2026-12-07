@@ -11,6 +11,7 @@ namespace TheSending.Core
             if (s.MediaDitemukan[m]) return;
             s.MediaDitemukan[m] = true;
             s.MalamMediaDitemukan[m] = s.MalamKe;
+            Inventaris.Tambah(s, Inventaris.Media(m));
             s.Umumkan(Perubahan.Media);
         }
 
@@ -20,6 +21,7 @@ namespace TheSending.Core
         {
             if (!BisaDiserahkan(s, m)) throw new InvalidOperationException($"Media {m + 1} tidak bisa diserahkan.");
             s.MediaDiserahkan[m] = true;
+            Inventaris.Hapus(s, Inventaris.Media(m));
             s.Umumkan(Perubahan.Media);
             KondisiIbu.Ubah(s, KondisiIbu.MediaDiserahkan);
         }
@@ -34,6 +36,7 @@ namespace TheSending.Core
         {
             if (!BisaDinetralkan(s, m)) throw new InvalidOperationException($"Media {m + 1} tidak bisa dinetralkan.");
             s.MediaDinetralkan[m] = true;
+            Inventaris.Hapus(s, Inventaris.Media(m));
             if (m == Kode.M7) s.RitualTerakhirSelesai = true;
             s.Umumkan(Perubahan.Media);
             KondisiIbu.Ubah(s, KondisiIbu.MediaDinetralkan);

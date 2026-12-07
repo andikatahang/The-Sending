@@ -194,27 +194,27 @@ namespace TheSending.Runtime
             Abaikan(akar);
         }
 
-        // Kotak tangan kosong lalu satu kotak per barang yang bisa dipegang; dibangun ulang hanya saat daftar atau pilihan berubah.
+        // Lima kotak tetap (Genggaman.Slot): tangan kosong lalu GameState.Hotbar; dibangun ulang hanya saat isi atau pilihan berubah.
         void PerbaruiHotbar(GameManager gm, DisplayStyle tampil)
         {
             var slot = Genggaman.Slot(gm.State);
-            bool ada = tangan != null && !gm.Dijeda && slot.Count > 0 && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
+            bool ada = tangan != null && !gm.Dijeda && HotbarBerisi(slot) && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
             hotbar.style.display = ada ? tampil : DisplayStyle.None;
             if (!ada) return;
-            string dipegang = tangan.Genggaman.Dipegang;
-            string kunci = dipegang + "|" + string.Join(",", slot);
+            int dipilih = tangan.Genggaman.Indeks;
+            string kunci = dipilih + "|" + string.Join(",", slot);
             if (kunci == hotbarTerakhir) return;
             hotbarTerakhir = kunci;
             hotbar.Clear();
-            for (int i = 0; i <= slot.Count; i++)
+            for (int i = 0; i < slot.Count; i++)
             {
-                string id = i == 0 ? null : slot[i - 1];
+                string id = slot[i];
                 var k = UiTk.Kotak(hotbar);
                 k.style.width = k.style.height = 72;
                 k.style.marginLeft = k.style.marginRight = 4;
                 k.style.alignItems = Align.Center;
                 k.style.justifyContent = Justify.Center;
-                bool pilih = id == dipegang;
+                bool pilih = i == dipilih;
                 k.style.backgroundColor = Latar;
                 k.style.borderTopWidth = k.style.borderBottomWidth = k.style.borderLeftWidth = k.style.borderRightWidth = pilih ? 3 : 0;
                 k.style.borderTopColor = k.style.borderBottomColor = k.style.borderLeftColor = k.style.borderRightColor = Terang;
@@ -224,6 +224,12 @@ namespace TheSending.Runtime
                 k.Add(g);
             }
             Abaikan(hotbar);
+        }
+
+        static bool HotbarBerisi(IReadOnlyList<string> slot)
+        {
+            foreach (var id in slot) if (id != null) return true;
+            return false;
         }
 
         Texture2D IkonUntuk(string id)

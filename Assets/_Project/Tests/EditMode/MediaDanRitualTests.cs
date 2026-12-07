@@ -151,5 +151,69 @@ namespace TheSending.Tests
             MediaSantet.Netralkan(s, Kode.M7);
             Assert.IsTrue(s.RitualTerakhirSelesai);
         }
+
+        [Test]
+        public void MediaDitemukanMasukInventarisDanHilangSaatDinetralkan()
+        {
+            var s = SiapRitual(Kode.M1);
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.MediaM1));
+            MediaSantet.Netralkan(s, Kode.M1);
+            Assert.IsFalse(Inventaris.Punya(s, Inventaris.MediaM1));
+        }
+
+        [Test]
+        public void MediaDiserahkanHilangDariInventaris()
+        {
+            var s = new GameState { MalamKe = 2 };
+            MediaSantet.Temukan(s, Kode.M1);
+            MediaSantet.Serahkan(s, Kode.M1);
+            Assert.IsFalse(Inventaris.Punya(s, Inventaris.MediaM1));
+            CollectionAssert.DoesNotContain(s.Hotbar, Inventaris.MediaM1);
+        }
+
+        [Test]
+        public void AmbilGaramJugaMemberiKorekApi()
+        {
+            var s = new GameState();
+            RitualPenangkal.AmbilBahan(s, BahanRitual.Garam);
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.Garam));
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.KorekApi));
+            RitualPenangkal.AmbilBahan(s, BahanRitual.Kelor);
+            RitualPenangkal.AmbilBahan(s, BahanRitual.BambuKuning);
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.DaunKelor));
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.BambuKuning));
+        }
+
+        [Test]
+        public void BahanDariBuSumiMasukInventaris()
+        {
+            var s = new GameState();
+            RitualPenangkal.Pelajari(s, dariBuSumi: true);
+            foreach (var id in new[] { Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.BambuKuning })
+                Assert.IsTrue(Inventaris.Punya(s, id), id);
+        }
+
+        [Test]
+        public void BahanLengkapMembacaInventaris()
+        {
+            var s = new GameState();
+            for (int i = 0; i < s.BahanRitual.Length; i++) s.BahanRitual[i] = true;
+            Assert.IsFalse(RitualPenangkal.BahanLengkap(s));   // tanda lama saja tidak cukup
+            RitualPenangkal.Pelajari(s, dariBuSumi: true);
+            Inventaris.Hapus(s, Inventaris.KorekApi);
+            Assert.IsFalse(RitualPenangkal.BahanLengkap(s));
+        }
+
+        [Test]
+        public void BahanTidakHabisDanAbuHilangSaatDikubur()
+        {
+            var s = SiapRitual(Kode.M1);
+            var r = new RitualPenangkal(s, Kode.M1);
+            for (int i = 0; i < 5; i++) r.Lakukan(UrutanBenar[i]);
+            Inventaris.Tambah(s, Inventaris.Abu);
+            r.Lakukan(LangkahRitual.KuburAbu);
+            Assert.IsFalse(Inventaris.Punya(s, Inventaris.Abu));
+            Assert.IsTrue(RitualPenangkal.BahanLengkap(s));
+        }
     }
 }
