@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace TheSending.EditorTools
 {
-    // Aset dialog Malam 7 (rumah keluarga dan rumah Mbah Wiryo di Watuireng), Halaman 8, dan Catatan Bapak tentang sesaji.
+    // Aset dialog Malam 7 (rumah keluarga dan rumah Mbah Wiryo di Watuireng) dan Halaman 8.
     // Kutipan Game Story ditandai "dikutip"; sisanya DRAF: tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase7.Buat
     public static class PembuatDataFase7
@@ -64,7 +64,7 @@ namespace TheSending.EditorTools
 
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 7 dibuat: 7 dialog di {Folder}, Halaman 8, Catatan Bapak sesaji.");
+            Debug.Log($"Data Fase 7 dibuat: 7 dialog di {Folder}, Halaman 8.");
         }
 
         internal static DataDialog Muat(string nama) =>
@@ -101,24 +101,16 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Aman diulang: Halaman/Media/Bukti diisi ulang di tempat, Catatan Bapak hanya ditambah jika judul belum ada.
+        // Isi Jurnal Malam 7 (K61: singkat).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            j.HalamanDiary[Kode.H8].Isi =   // DRAF
-                "Semalam aku lihat Wiryo berdiri di pekarangan, lama sekali, menatap rumah. Ia pergi saat kutegur. " +
-                "Paginya ada paku di bantalku. Kalau tulisan ini sampai terbaca, Wiryo orangnya, dan ia tidak bekerja sendiri.";
-            j.Media[Kode.M7].Isi = "Kendi induk berisi foto keluarga yang ditusuk jarum dan sisir Bu Sumi.";
-            j.Bukti[Kode.B8].Isi = "Buku pesanan Mbah Wiryo: \"Darmo, Sumberwangi: Hadi (rampung), Ratmi, Raka, Laras.\"";
-            const string judul = "Sesaji dan hari pasaran";
-            const string isi =   // DRAF
-                "Lima pasaran berurutan: Kliwon, Legi, Pahing, Pon, Wage. Dalam sesaji, lilin dipadamkan menurut urutan itu, " +
-                "mulai dari pasaran malam hajat dilakukan. Salah urutan berarti memanggil penjaganya.";
-            foreach (var e in j.CatatanBapak)
-                if (e != null && e.Judul == judul) { e.Isi = isi; EditorUtility.SetDirty(j); return; }
-            Array.Resize(ref j.CatatanBapak, j.CatatanBapak.Length + 1);
-            j.CatatanBapak[j.CatatanBapak.Length - 1] = new EntriJurnal { Judul = judul, Isi = isi };
+            j.HalamanDiary[Kode.H8] = new EntriJurnal { Judul = "Wiryo di pekarangan",
+                Isi = "Semalam Wiryo berdiri lama di pekarangan menatap rumah, lalu pergi saat kutegur. Paginya ada paku di bantalku. Wiryo orangnya, dan ia tidak bekerja sendiri." };
+            j.Media[Kode.M7] = new EntriJurnal { Judul = "Kendi induk", Isi = "Berisi foto keluarga yang ditusuk jarum dan sisir Bu Sumi." };
+            j.Bukti[Kode.B8] = new EntriJurnal { Judul = "Buku pesanan Mbah Wiryo",
+                Isi = "Pesanan dari Darmo: \"Hadi (rampung), Ratmi, Raka, Laras.\"" };
             EditorUtility.SetDirty(j);
         }
     }

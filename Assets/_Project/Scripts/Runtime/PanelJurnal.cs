@@ -6,29 +6,29 @@ using UnityEngine.UIElements;
 
 namespace TheSending.Runtime
 {
-    // Jurnal (Tab): buku terbuka dua halaman, tiga pembatas. Kiri daftar entri, kanan isi lengkap; keduanya bisa digulir.
+    // Jurnal (Tab): buku terbuka dua halaman, dua pembatas (K61: Papan Bukti dan Buku Harian). Kiri daftar entri, kanan isi lengkap; keduanya bisa digulir.
     public class PanelJurnal : MonoBehaviour
     {
-        enum Tab { PapanBukti, BukuHarian, Catatan }
+        enum Tab { PapanBukti, BukuHarian }
 
-        // Satu baris daftar kiri. Header/pudar tidak bisa dipilih.
+        // Satu baris daftar kiri. Baris pudar tidak bisa dipilih.
         class Baris
         {
             public string Cap, KelasCap, Nomor, Judul, Isi;
-            public bool Tangan, Header, Pudar;
-            public bool Bisa => !Header && !Pudar;
+            public bool Tangan, Pudar;
+            public bool Bisa => !Pudar;
         }
 
         static readonly EntriJurnal Kosong = new EntriJurnal { Judul = "(belum ditulis)", Isi = "" };
         static readonly Color Tinta = new Color32(0x2A, 0x1D, 0x12, 255);
         static readonly Color Karat = new Color32(0x6B, 0x2A, 0x1A, 255);
         static readonly Color Darah = new Color32(0x8A, 0x1A, 0x12, 255);
-        static readonly string[] NamaTab = { "1 PAPAN BUKTI", "2 BUKU HARIAN", "3 CATATAN" };
+        static readonly string[] NamaTab = { "1 PAPAN BUKTI", "2 BUKU HARIAN" };
 
         [SerializeField] DataJurnal data;
 
         VisualElement layar, kiri, kanan;
-        VisualElement[] pembatas = new VisualElement[3];
+        VisualElement[] pembatas = new VisualElement[2];
         Label judulKiri, ketKiri, nomorKanan, judulKanan, isiKanan;
         VisualElement legenda;
         ScrollView gulirKiri, gulirKanan;
@@ -90,7 +90,7 @@ namespace TheSending.Runtime
             kolom.style.position = Position.Absolute;
             kolom.style.left = Length.Percent(100);
             kolom.style.top = Length.Percent(8);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < NamaTab.Length; i++)
             {
                 int nomor = i;
                 var p = UiTk.Kotak(kolom);
@@ -106,7 +106,7 @@ namespace TheSending.Runtime
                 pembatas[i] = p;
             }
 
-            var kaki = UiTk.Teks(layar, "[1] [2] [3] pembatas    [W/S] pilih    [Tab]/[Esc] tutup");
+            var kaki = UiTk.Teks(layar, "[1] [2] pembatas    [W/S] pilih    [Tab]/[Esc] tutup");
             kaki.style.position = Position.Absolute;
             kaki.style.left = kaki.style.right = 0;
             kaki.style.bottom = Length.Percent(3);
@@ -136,7 +136,7 @@ namespace TheSending.Runtime
             }
             if (!Terbuka) return;
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < NamaTab.Length; i++)
                 if (k.PilihanAngka[i].WasPressedThisFrame()) KeTab(i);
 
             var kb = Keyboard.current;
@@ -176,10 +176,9 @@ namespace TheSending.Runtime
             gulirKiri.Clear();
             gulirKiri.scrollOffset = Vector2.zero;
             if (tab == Tab.PapanBukti) IsiPapan(s);
-            else if (tab == Tab.BukuHarian) IsiDiary(s);
-            else IsiCatatan();
+            else IsiDiary(s);
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < NamaTab.Length; i++)
             {
                 bool aktif = i == (int)tab;
                 pembatas[i].style.backgroundColor = aktif ? Darah : (Color)new Color32(0xCD, 0xBB, 0x90, 255);
@@ -187,13 +186,13 @@ namespace TheSending.Runtime
                 pembatas[i][0].style.color = aktif ? Color.white : Tinta;
             }
             legenda.style.display = tab == Tab.PapanBukti ? DisplayStyle.Flex : DisplayStyle.None;
-            judulKiri.text = tab == Tab.PapanBukti ? "Papan Bukti" : tab == Tab.BukuHarian ? "Buku Harian Bapak" : "Catatan";
+            judulKiri.text = tab == Tab.PapanBukti ? "Papan Bukti" : "Buku Harian Bapak";
             ketKiri.text = tab == Tab.PapanBukti
-                ? "Semua yang Raka temukan dan dengar. Hanya BUKTI yang bisa dipakai membela seseorang. KATANYA hanya gosip, dan bisa terbantahkan oleh bukti."
-                : tab == Tab.BukuHarian ? "Halaman-halaman yang sobek dan ditemukan kembali." : "Catatan Bapak dan catatan Raka.";
+                ? "BUKTI dipakai membela Bu Sumi saat warga menuduhnya pada Malam 6. KATANYA hanya gosip."
+                : "Petunjuk Bapak untuk kode, aksara, paku, dan ritual.";
 
             bool ada = baris.Exists(b => b.Bisa);
-            if (tab != Tab.Catatan && !ada)
+            if (!ada)
             {
                 var kosong = UiTk.Teks(gulirKiri, tab == Tab.PapanBukti ? "Belum ada informasi." : "Belum ada halaman yang ditemukan.");
                 Isi(kosong, 24, Tinta);
@@ -216,7 +215,7 @@ namespace TheSending.Runtime
             for (int m = 0; m < Kode.JumlahMedia; m++)
             {
                 if (!s.MediaDitemukan[m]) continue;
-                string status = s.MediaDinetralkan[m] ? " (dinetralkan)" : s.MediaDiserahkan[m] ? " (diserahkan)" : "";
+                string status = s.MediaDinetralkan[m] ? " (dinetralkan)" : s.MediaDiserahkan[m] ? " (diserahkan)" : " (belum dinetralkan)";
                 var e = Entri(d != null ? d.Media : null, m);
                 baris.Add(new Baris { Cap = "MEDIA", KelasCap = "cap-media", Nomor = $"MEDIA M{m + 1}", Judul = $"M{m + 1} {e.Judul}{status}", Isi = e.Isi });
             }
@@ -262,17 +261,6 @@ namespace TheSending.Runtime
             }
         }
 
-        void IsiCatatan()
-        {
-            baris.Add(new Baris { Header = true, Judul = "CATATAN BAPAK" });
-            if (data != null) foreach (var e in data.CatatanBapak) Catat(e ?? Kosong, "CATATAN BAPAK");
-            baris.Add(new Baris { Header = true, Judul = "CATATAN RAKA" });
-            if (data != null) foreach (var e in data.CatatanRaka) Catat(e ?? Kosong, "CATATAN RAKA");
-        }
-
-        void Catat(EntriJurnal e, string nomor) =>
-            baris.Add(new Baris { Nomor = nomor, Judul = e.Judul, Isi = e.Isi });
-
         VisualElement BuatBaris(Baris b)
         {
             var kotak = UiTk.Kotak(gulirKiri);
@@ -282,14 +270,6 @@ namespace TheSending.Runtime
             kotak.style.paddingLeft = kotak.style.paddingRight = 8;
             kotak.style.borderBottomWidth = 1;
             kotak.style.borderBottomColor = new Color(0.48f, 0.35f, 0.16f, 0.27f);
-            if (b.Header)
-            {
-                var h = UiTk.Teks(kotak, b.Judul);
-                Syne(h, 20);
-                h.style.color = Karat;
-                kotak.style.marginTop = 10;
-                return kotak;
-            }
             if (b.Cap != null)
             {
                 string teks = b.KelasCap == "cap-terbantah" ? $"<s>{b.Cap}</s>" : b.Cap;

@@ -104,7 +104,7 @@ namespace TheSending.EditorTools
 
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 1 dibuat: 15 dialog di {Folder}, 4 isi Jurnal.");
+            Debug.Log($"Data Fase 1 dibuat: 15 dialog di {Folder}, Halaman 1-2.");
         }
 
         internal static DataDialog Muat(string nama) =>
@@ -137,17 +137,15 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Di sini hanya empat isi yang terbuka di Fase 1 yang diisi.
+        // Halaman 1 dan 2 (K61: Jurnal hanya berisi petunjuk puzzle dan bukti, singkat).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            string h1 = "Kang Darmo datang lagi sore ini membawa tawaran dari seorang pembeli tanah. Harganya besar, katanya. Aku tolak. Tanah ini warisan, bukan barang dagangan. Darmo pergi dengan muka masam, dan aku tahu ini belum selesai.", c1 = "Dehidrasi terjadi saat tubuh kekurangan cairan. Tandanya mulut kering, lemas, pusing, dan buang air kecil sedikit. Cairan seperti oralit perlu diberikan sedikit demi sedikit tapi rutin.", c2 = "Orang sakit perlu dirujuk ke rumah sakit bila tidak mau makan atau minum, terus lemas, atau keadaannya memburuk meski sudah dirawat di rumah. Jangan menunda. Bawa ke puskesmas atau rumah sakit.";
-            TanpaPenanda("Jurnal", h1, c1, c2);
-            j.HalamanDiary[Kode.H1].Isi = h1;
-            j.HalamanDiary[Kode.H2].Isi = IsiHalaman2;
-            j.CatatanRaka[0].Isi = c1;
-            j.CatatanRaka[1].Isi = c2;
+            j.HalamanDiary[Kode.H1] = new EntriJurnal { Judul = "Bapak menolak menjual tanah",
+                Isi = "Kang Darmo datang lagi membawa tawaran pembeli tanah. Aku tolak: tanah ini warisan, bukan barang dagangan. Darmo pergi dengan muka masam." };
+            j.HalamanDiary[Kode.H2] = new EntriJurnal { Judul = "Tabel aksara Jawa", Isi = IsiHalaman2 };
+            TanpaPenanda("Jurnal", j.HalamanDiary[Kode.H1].Isi);
             EditorUtility.SetDirty(j);
         }
 

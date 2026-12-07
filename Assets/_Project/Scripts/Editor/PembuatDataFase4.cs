@@ -105,24 +105,20 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Isi Jurnal yang terbuka di Malam 4 (draf R7).
+        // Isi Jurnal yang terbuka di Malam 4 (K61: singkat).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            j.HalamanDiary[Kode.H5].Isi =
-                "Pagi ini kutemukan sebatang paku di bawah bantalku. Berkarat, berukir nama hari. Ratmi bilang mungkin " +
-                "jatuh dari usuk. Aku tidak percaya, tapi kubuang juga ke kali. Sejak malam itu badanku tidak enak.";
-            j.Media[Kode.M3].Isi =
-                "Bungkusan kain hitam dari dasar sumur, berisi rambut uban panjang dan kembang tujuh rupa yang membusuk.";
-            j.Media[Kode.M4].Isi =
-                "Telur ayam hitam di atas plafon dapur. Di dalamnya jarum dan rambut Ibu.";
-            j.Bukti[Kode.B2].Isi =
-                "Telur ayam cemani dari plafon dapur. Kata warga di pos ronda, di sekitar sini hanya Mbah Wiryo di " +
-                "Watuireng yang memelihara ayam cemani.";
-            j.Katanya[Kode.K1].Isi = "Kata warga di pos ronda, Bu Sumi itu dukun.";
-            j.Katanya[Kode.K2].Isi = "Kata warga, Bu Sumi pernah mengutuk keluarga Raka.";
-            j.Katanya[Kode.K3].Isi = "Kata warga yang lewat, rambut di dasar sumur itu rambut Bu Sumi.";
+            j.HalamanDiary[Kode.H5] = new EntriJurnal { Judul = "Paku di bantal Bapak",
+                Isi = "Pagi ini ada paku berkarat berukir nama hari di bawah bantalku. Sejak malam itu badanku tidak enak." };
+            j.Media[Kode.M3] = new EntriJurnal { Judul = "Bungkusan rambut dari sumur", Isi = "Rambut uban panjang dan kembang busuk dari dasar sumur." };
+            j.Media[Kode.M4] = new EntriJurnal { Judul = "Telur ayam cemani", Isi = "Dari atas plafon dapur, berisi jarum dan rambut Ibu." };
+            j.Bukti[Kode.B2] = new EntriJurnal { Judul = "Ayam cemani dari Watuireng",
+                Isi = "Di sekitar sini hanya Mbah Wiryo di Watuireng yang memelihara ayam cemani." };
+            j.Katanya[Kode.K1] = new EntriJurnal { Judul = "Bu Sumi itu dukun", Isi = "Gosip warga di pos ronda." };
+            j.Katanya[Kode.K2] = new EntriJurnal { Judul = "Bu Sumi mengutuk keluarga Raka", Isi = "Gosip warga, tanpa bukti." };
+            j.Katanya[Kode.K3] = new EntriJurnal { Judul = "Rambut di sumur milik Bu Sumi", Isi = "Tebakan warga yang melihat rambut uban di sumur." };
             EditorUtility.SetDirty(j);
         }
     }

@@ -400,7 +400,7 @@ namespace TheSending.Runtime
                 case Perubahan.Bukti: Tampilkan("Bukti baru masuk Papan Bukti (Jurnal [Tab])."); break;
                 case Perubahan.Katanya: Tampilkan("Papan Bukti diperbarui (Jurnal [Tab])."); break;
                 case Perubahan.Diary: Tampilkan("Halaman buku harian ditemukan. Baca di Jurnal [Tab]."); break;
-                case Perubahan.Media: Tampilkan("Catatan media santet diperbarui."); break;
+                case Perubahan.Media: Tampilkan("Media santet masuk Papan Bukti (Jurnal [Tab])."); break;
                 case Perubahan.Barang: BarangBaru(GameManager.Instance.State); break;
                 case Perubahan.Foto: Tampilkan("Foto masuk Papan Bukti (Jurnal [Tab])."); break;
             }

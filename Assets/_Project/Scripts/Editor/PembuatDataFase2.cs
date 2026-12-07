@@ -114,21 +114,7 @@ namespace TheSending.EditorTools
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            j.Media[Kode.M1].Isi =
-                "Ditemukan di bawah papan lantai kamar Ibu. Kain putih kumal berlilit benang merah, jarum menusuk " +
-                "kepala dan perutnya. Ada tulisan aksara Jawa di tubuhnya.";
-            j.CatatanBapak[0].Isi =
-                "Orang Jawa memakai dua hitungan hari sekaligus: tujuh hari (Senin sampai Minggu) dan lima hari pasaran " +
-                "(Legi, Pahing, Pon, Wage, Kliwon). Gabungan hari dan pasaran saat seseorang lahir disebut weton, misalnya " +
-                "Selasa Kliwon. Gabungan yang sama berulang setiap 35 hari. Weton dipakai dalam tradisi, misalnya untuk " +
-                "menentukan hari baik hajatan.";
-            j.CatatanBapak[1].Isi =
-                "Aksara Jawa (hanacaraka) punya 20 aksara dasar. Setiap aksara berbunyi konsonan dengan vokal a: ha, na, " +
-                "ca, ra, ka, dan seterusnya. Sandhangan mengubah bunyinya: wulu menjadi i, taling menjadi e, taling tarung " +
-                "menjadi o. Pangkon mematikan vokal, dan pasangan dipakai jika konsonan mati diikuti konsonan lain.";
-            j.CatatanBapak[6].Isi =
-                "Larung berarti menghanyutkan sesaji ke laut atau sungai. Di banyak daerah di Jawa, larung adalah upacara " +
-                "syukur dan doa keselamatan bersama. Tradisi ini dihormati masyarakat dan tidak ada hubungannya dengan santet.";
+            j.Media[Kode.M1] = new EntriJurnal { Judul = "Boneka kain", Isi = "Dari bawah lantai kamar Ibu, bertulis aksara Jawa." };
             EditorUtility.SetDirty(j);
         }
 
