@@ -22,6 +22,8 @@ namespace TheSending.Runtime
         int kartuAktif;
 
         public bool Tampil { get; private set; }
+        // Layar hitam terlihat (juga lewat KeHitam/HitamSeketika yang tidak mengisi Tampil).
+        public bool LayarHitam => latar != null && latar.style.opacity.value > 0f;
 
         // Musik kartu pergantian malam ("Malam N: ..."), dari Audio/Resources (sp-conjuring).
         AudioSource musik;

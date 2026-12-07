@@ -244,6 +244,12 @@ namespace TheSending.Runtime
         {
             baris = Bersihkan(baris);
             if (baris.Length == 0) return;
+            // Pikiran tidak boleh membekukan kejaran: selama Sosok mengejar atau menyelidiki, cukup notifikasi.
+            if (SosokMemburu())
+            {
+                foreach (var b in baris) Tampilkan(b);
+                return;
+            }
             string kunci = string.Join("\n", baris);
             if (kunci == pikirTerakhir) return;
             pikirTerakhir = kunci;
@@ -268,6 +274,13 @@ namespace TheSending.Runtime
             while (panel.Terbuka) yield return null;
         }
 
+        static bool SosokMemburu()
+        {
+            foreach (var s in FindObjectsByType<SosokSantet>(FindObjectsSortMode.None))
+                if (s.Keadaan != KeadaanSantet.Patroli) return true;
+            return false;
+        }
+
         // Teks kosong (field scene yang belum diisi) tidak boleh menjadi baris dialog.
         static string[] Bersihkan(string[] baris) =>
             baris == null ? new string[0] : System.Array.FindAll(baris, b => !string.IsNullOrEmpty(b));
@@ -290,14 +303,14 @@ namespace TheSending.Runtime
                 if (antreanPikir.Count == 0) pikirTerakhir = null;
                 return;
             }
-            if (panel.Terbuka || gm.Dijeda || gm.Sinematik || (kartu != null && kartu.Tampil)) return;
+            if (panel.Terbuka || gm.Dijeda || gm.Sinematik || (kartu != null && (kartu.Tampil || kartu.LayarHitam))) return;
             var d = BuatPikiran(antreanPikir.Dequeue());
-            if (!panel.Mulai(d, () =>
-                {
-                    Destroy(d);
-                    if (antreanPikir.Count == 0) pikirTerakhir = null;   // pikiran yang sama boleh tampil lagi nanti
-                }) && d != null)
+            // Callback menghancurkan d, juga saat Mulai gagal karena data salah; tanpa Destroy kedua di sini.
+            panel.Mulai(d, () =>
+            {
                 Destroy(d);
+                if (antreanPikir.Count == 0) pikirTerakhir = null;   // pikiran yang sama boleh tampil lagi nanti
+            });
         }
 
         void OnEnable()
