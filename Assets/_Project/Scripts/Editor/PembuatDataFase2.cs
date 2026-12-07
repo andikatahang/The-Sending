@@ -41,16 +41,16 @@ namespace TheSending.EditorTools
                 B("Raka", "Mbah Wiryo? Malam-malam begini?"),
                 B("Mbah Wiryo", "Kabar cepat sampai di desa kecil, Le. Mbah kenal bapakmu dari dulu. Ibumu sudah makan?"),
                 B("Raka", "Sedikit, Mbah. Masih lemas."),
-                B("Mbah Wiryo", "(matanya berhenti di tangan Raka) Lho... itu yang kamu pegang, Le. Dapat dari mana?"),
+                B("Mbah Wiryo", "Lho... itu yang kamu pegang, Le. Dapat dari mana?"),
                 B("Raka", "Dari bawah lantai kamar Ibu, Mbah. Ada tulisan aksaranya, nama Ibu."),
-                B("Mbah Wiryo", "(menghela napas pelan) Wah, ini bukan barang main-main. Hawanya panas."),
+                B("Mbah Wiryo", "Wah, ini bukan barang main-main. Hawanya panas."),
                 P(B("Mbah Wiryo", "Barang begini jangan disimpan di rumah, Le. Biar Mbah yang larung ke kali, supaya ibumu tenang."),   // dikutip
                     ("Serahkan boneka kepada Mbah Wiryo", "serahkan:M1; tujuan:PilihanWiryo", 8),
                     ("Simpan boneka sendiri", "tujuan:PilihanWiryo", 10)),
                 B("Raka", "Iya, Mbah. Tolong dibuang saja."),
                 B("Mbah Wiryo", "Nah, begitu. Ibumu biar Mbah yang mendoakan.", akhir: true),
                 B("Raka", "Nggak usah, Mbah. Biar saya simpan dulu."),
-                B("Mbah Wiryo", "(tersenyum tipis) Yo wis, sakarepmu, Le.", "Ya sudah, terserah kamu, Nak."));
+                B("Mbah Wiryo", "Yo wis, sakarepmu, Le.", "Ya sudah, terserah kamu, Nak."));
             Simpan(WiryoBisikan,
                 B("Mbah Wiryo (kepada Laras)", "Ingat ya, Nduk.", "Ingat ya, Nak."));                   // dikutip
             Simpan(LarasKamar,
@@ -59,7 +59,7 @@ namespace TheSending.EditorTools
                 B("Raka", "Tadi Mbah Wiryo bilang apa ke kamu? Kamu sampai gemetar."),
                 B("Laras", "Nggak... nggak apa-apa, Mas. Cuma kaget."),
                 B("Raka", "Kamu yakin? Kalau ada apa-apa, cerita sama aku."),
-                B("Laras", "(memeluk lutut) Aku cuma capek, Mas. Rumah ini rasanya beda sejak Ibu sakit."),
+                B("Laras", "Aku cuma capek, Mas. Rumah ini rasanya beda sejak Ibu sakit."),
                 B("Laras", "Malam-malam aku sering dengar suara di luar. Kayak ada yang jalan muter-muter rumah."),
                 B("Raka", "Paling kucing, Ras. Atau angin."),
                 B("Laras", "Mungkin... Mas tidur di kamar Mas aja. Aku sudah lebih tenang."),

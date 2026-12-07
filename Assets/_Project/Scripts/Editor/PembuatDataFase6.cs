@@ -31,7 +31,7 @@ namespace TheSending.EditorTools
                 B("Ibu (suara berat)", "Ojo ngganggu. Omah iki wis dadi duwekku.", "Jangan mengganggu. Rumah ini sudah jadi milikku."),
                 B("Laras", "Mas! Itu bukan suara Ibu!"),
                 B("Ibu (suara berat)", "Selasa Kliwon... kabeh rampung.", "Selasa Kliwon... semuanya selesai."),
-                B("Raka", "(Ibu terkulai. Napasnya kembali pelan.) Bu... Ibu dengar aku?"));
+                B("Raka", "Bu... Ibu dengar aku?"));
             Simpan(LarasMasuk,
                 B("Laras", "Mas! Mas Raka! Warga bawa obor ke rumah Bu Sumi!"),
                 B("Laras", "Pak Joko di depan. Mereka teriak mau bakar rumahnya!"),
@@ -70,7 +70,6 @@ namespace TheSending.EditorTools
                 B("Warga", "Bakar! Bakar!"),
                 B("Bu Sumi", "Aku ora salah... Aku ora salah...", "Aku tidak salah... Aku tidak salah..."));   // dikutip
             Simpan(SidangDiam,
-                B("Raka", "(Raka menunduk. Kata-katanya hilang.)"),
                 B("Pak Joko", "Mas Raka saja diam. Sudah jelas."));
             Simpan(SidangMenuduh,
                 B("Raka", "...Mungkin memang benar. Semua mulai sejak Bu Sumi..."),

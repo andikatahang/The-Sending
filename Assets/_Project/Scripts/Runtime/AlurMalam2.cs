@@ -31,10 +31,10 @@ namespace TheSending.Runtime
         [SerializeField] InteraktifAlur bacaBoneka, bicaraLaras;
         [SerializeField] PapanLantai papan;
         [SerializeField] ZonaPemicu zonaPapan, zonaGudang, zonaKamarRaka;
-        [SerializeField] GameObject sosokCelah, mbahWiryo, larasMalam2, larasKamar;
+        [SerializeField] GameObject sosokCelah, mbahWiryo, larasMalam2, larasKamar, larasKamarDuduk;
         [SerializeField] Transform larasVisual;
         [SerializeField] SosokSantet sosok;
-        [SerializeField] Suara suaraKopong, suaraBongkar, suaraKunci, suaraStinger, suaraJumpscare, suaraRiser, suaraNapas, suaraKetuk, suaraDetak;
+        [SerializeField] Suara suaraKopong, suaraBongkar, suaraKunci, suaraStinger, suaraRiser, suaraNapas, suaraKetuk, suaraDetak;
         [SerializeField] Suara musikTegang, gerimis;
 
         bool berjalan, sibuk, kopongSudah, celahSudah, sembunyiBerjalan, detakBerbunyi, gantiDimulai, gudangSiap, gudangPernahDibuka;
@@ -105,7 +105,9 @@ namespace TheSending.Runtime
             gudangPernahDibuka = Inventaris.Punya(s, Inventaris.Linggis);
             gudangSiap = true;
             larasMalam2.SetActive(!TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo));
-            larasKamar.SetActive(TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo));   // tetap di kamarnya sesudah ditenangkan
+            bool tenang = TujuanMalam.Sudah(s, TujuanMalam.TenangkanLaras);
+            larasKamar.SetActive(TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo) && !tenang);
+            larasKamarDuduk.SetActive(tenang);   // tetap duduk di ranjangnya sesudah ditenangkan
             bicaraLaras.Aktif = !TujuanMalam.Sudah(s, TujuanMalam.TenangkanLaras);
             bacaBoneka.gameObject.SetActive(s.MediaDitemukan[Kode.M1] && !TujuanMalam.Sudah(s, TujuanMalam.BacaAksara));
             mbahWiryo.SetActive(false);
@@ -176,7 +178,7 @@ namespace TheSending.Runtime
         }
 
         // Game Story Malam 2 butir 3: Sosok Santet terlihat pertama kali lewat celah dinding bambu (kejutan, bukan kejar).
-        // Timeline Malam2_CelahGudang (4 detik): riser naik saat kamera mendekat, sosok lewat, stinger di detik 1,9, lalu napas tertahan.
+        // Timeline Malam2_CelahGudang (4 detik): riser naik saat kamera mendekat, sosok lewat, musik tegang mulai di detik 1,9, lalu napas tertahan.
         IEnumerator CelahGudang()
         {
             sibuk = true;
@@ -190,6 +192,7 @@ namespace TheSending.Runtime
             finally
             {
                 sosokCelah.SetActive(false);
+                if (isActiveAndEnabled) StartCoroutine(musikTegang.Pudar(1f)); else musikTegang.Hentikan();
                 adegan.Selesai();
             }
             yield return hud.PikirDanTunggu("Apa itu tadi? Ada yang lewat di luar gudang, di balik dinding bambu.",
@@ -199,7 +202,7 @@ namespace TheSending.Runtime
 
         void SaatSinyal(string nama)
         {
-            if (nama == SinyalStinger) suaraJumpscare.Putar();   // sinyal Stinger di timeline = jumpscare; suaraStinger dipakai saat Tertangkap
+            if (nama == SinyalStinger) musikTegang.Putar();   // sinyal Stinger di timeline = musik tegang; suaraStinger dipakai saat Tertangkap
             else if (nama == SinyalRiser) suaraRiser.Putar();
             else if (nama == SinyalNapas) suaraNapas.Putar();
             else Debug.LogWarning($"AlurMalam2: sinyal tidak dikenal '{nama}'.", this);
@@ -308,6 +311,16 @@ namespace TheSending.Runtime
                 sibuk = false;
                 yield break;
             }
+            // Laras berganti pose: duduk memeluk lutut di ranjangnya (pose, bukan teks dialog).
+            adegan.Mulai();
+            try
+            {
+                yield return kartu.StartCoroutine(kartu.Kedip(1f, true));
+                larasKamar.SetActive(false);
+                larasKamarDuduk.SetActive(true);
+                yield return kartu.StartCoroutine(kartu.DariHitam());
+            }
+            finally { adegan.Selesai(); }
             yield return dialog.MulaiDanTunggu(dialogLarasKamar);   // efek terakhir: tujuan TenangkanLaras
             bicaraLaras.Aktif = false;   // Laras tetap di kamarnya, hanya tidak bisa diajak bicara lagi
             yield return MulaiSembunyi(dariCheckpoint: false);

@@ -53,12 +53,10 @@ namespace TheSending.EditorTools
             Simpan(Lontar,   // DRAF; teks pilihan memparafrasekan tabel "Pilihan Terakhir" Game Story
                 P(B("Raka", "Lontar di samping kendi. Judulnya \"pambalik\": mantra untuk mengembalikan santet ke pengirimnya."),
                     ("Bawa pulang kendi dan buku catatan, bakar dengan cara Bu Sumi, lalu laporkan.", "pilihan-akhir:Lapor", 1),
-                    ("Bacakan mantra pambalik, kirim santet kembali kepada Pakde Darmo.", "pilihan-akhir:Balas", 2)),
-                B("Raka", "Bapak bilang selesaikan dengan musyawarah. Aku bawa semuanya pulang.", akhir: true),
-                B("Raka", "(Raka membaca mantranya pelan. Kendi mulai bergetar.)"));
+                    ("Bacakan mantra pambalik, kirim santet kembali kepada Pakde Darmo.", "pilihan-akhir:Balas", -1)),
+                B("Raka", "Bapak bilang selesaikan dengan musyawarah. Aku bawa semuanya pulang."));
             Simpan(WiryoMemergoki,
-                B("Mbah Wiryo", "Bapakmu dulu juga keras kepala, Le. Lihat sekarang dia di mana."),   // dikutip
-                B("Raka", "(Mbah Wiryo berdiri. Ayam cemani di kandang berkokok keras.)"));
+                B("Mbah Wiryo", "Bapakmu dulu juga keras kepala, Le. Lihat sekarang dia di mana."));   // dikutip
             Simpan(SesajiDilihat,   // DRAF
                 B("Raka", "Lima mangkuk sesaji, masing-masing bertanda nama pasaran. Lilinnya menyala."),
                 B("Raka", "Salah urutan, Mbah Wiryo bisa terbangun. Catatan Bapak menyebut urutan pasaran mulai malam ini."));

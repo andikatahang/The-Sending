@@ -38,7 +38,7 @@ namespace TheSending.EditorTools
             // Prolog
             Simpan(TeleponLaras,
                 B("Raka", "Halo, Ras? Tumben telepon malam-malam."),
-                B("Laras", "Mas... Mas Raka... (terisak)"),
+                B("Laras", "Mas... Mas Raka..."),
                 B("Raka", "Ras? Kamu kenapa? Kok nangis?"),
                 B("Laras", "Ibu, Mas. Ibu sakit. Sudah dua minggu nggak mau makan, badannya dingin terus."),
                 B("Raka", "Sudah dibawa ke puskesmas?"),
@@ -94,8 +94,7 @@ namespace TheSending.EditorTools
                 B("Laras (dari jauh)", "Mas! Mas Raka! Ibu, Mas!"));
             Simpan(IbuDiam,
                 B("Raka", "Bu? Ibu... ini Raka. Ibu dengar aku?"),
-                B("Ibu", "..."),
-                B("Raka", "(Ibu cuma menatap kosong ke langit-langit.)"));
+                B("Ibu", "..."));
             Simpan(LarasListrik,
                 B("Laras", "Mas! Listriknya mati! Saklarnya di kotak dekat pintu depan, Mas. Tolong nyalakan, aku jaga Ibu."));
             Simpan(LarasTeplok,

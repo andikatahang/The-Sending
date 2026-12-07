@@ -35,7 +35,7 @@ namespace TheSending.EditorTools
                 B("Raka", "Itu tanah peninggalan Bapak, Pakde. Bapak dulu nggak mau menjualnya."),
                 B("Pakde Darmo", "Kamu itu masih anak kecil, Le. Nggak ngerti keadaan. Tanah itu dijual, ibumu bisa berobat, kalian bisa hidup enak."),   // dikutip
                 B("Raka", "Maaf, Pakde. Tanahnya nggak akan dijual."),
-                B("Pakde Darmo", "(menghela napas keras) Ya sudah. Nanti kamu menyesal sendiri.", efek: "katanya:K4; tujuan:PakdeDatang"));
+                B("Pakde Darmo", "Ya sudah. Nanti kamu menyesal sendiri.", efek: "katanya:K4; tujuan:PakdeDatang"));
             Simpan(LarasSetelahPakde,
                 B("Laras", "Pakde tiap datang ujungnya pasti soal tanah, Mas."),
                 B("Raka", "Dari dulu begitu?"),

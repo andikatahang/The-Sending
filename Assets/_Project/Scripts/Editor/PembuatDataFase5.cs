@@ -29,18 +29,16 @@ namespace TheSending.EditorTools
             // Rumah keluarga (AlurMalam5)
             Simpan(Laras,
                 B("Raka", "Ras... boleh Mas masuk?"),
-                B("Laras", "..."),
-                P(B("Raka", "(Laras menatap lantai. Tangannya gemetar.)"),
-                    ("Ras, kamu nggak salah apa-apa. Cerita saja, Mas di sini.", "", 3),   // dikutip GS 607
-                    ("Kamu nyembunyiin sesuatu, kan? Ngomong sekarang!", "laras-kunci", 6)),   // dikutip GS 608
+                P(B("Laras", "..."),
+                    ("Ras, kamu nggak salah apa-apa. Cerita saja, Mas di sini.", "", 2),   // dikutip GS 607
+                    ("Kamu nyembunyiin sesuatu, kan? Ngomong sekarang!", "laras-kunci", 5)),   // dikutip GS 608
                 B("Laras", "Aku lihat Mbah Wiryo di sumur, Mas. Tengah malam. Dia bilang kalau aku cerita, Ibu cepat mati..."),   // dikutip
                 B("Laras", "Ini... aku nemu di lemari Ibu. Tulisan Bapak.", efek: "bukti:B4; halaman:H6; tujuan:BicaraLaras"),
                 B("Raka", "Makasih, Ras. Sekarang Mas yang jaga.", akhir: true),
                 B("Laras", "Aku nggak nyembunyiin apa-apa! Keluar, Mas!"));
-            Simpan(LarasTerkunci, B("Laras", "(Dari balik pintu) Pergi, Mas. Aku nggak mau ngomong."));
+            Simpan(LarasTerkunci, B("Laras (dari balik pintu)", "Pergi, Mas. Aku nggak mau ngomong."));
             Simpan(LarasTeh,
-                B("Raka", "Ras, Mas bawain teh anget. Mas minta maaf tadi kasar."),
-                B("Laras", "(Pintu terbuka pelan. Laras menerima gelasnya.)"));
+                B("Raka", "Ras, Mas bawain teh anget. Mas minta maaf tadi kasar."));
             Simpan(GaliKendi,
                 B("Raka", "Ada yang keras di bawah akar... kendi kecil. Isinya tanah merah, lengket.", efek: "media:M5; tujuan:GaliKendi"),
                 B("Raka", "Tanah di sini cokelat. Tanah merah ini dibawa dari tempat lain."));
