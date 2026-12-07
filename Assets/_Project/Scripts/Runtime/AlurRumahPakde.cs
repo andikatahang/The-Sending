@@ -10,7 +10,6 @@ namespace TheSending.Runtime
     // Sisa makanan di mangkuk menyibukkan anjing sampai Raka meninggalkan scene.
     public class AlurRumahPakde : MonoBehaviour
     {
-        const float LamaKetahuan = 2f;
 
         [SerializeField] KartuTeks kartu;
         [SerializeField] KameraAdegan adegan;
@@ -81,8 +80,7 @@ namespace TheSending.Runtime
             adegan.Mulai();
             try
             {
-                yield return kartu.StartCoroutine(kartu.Tampilkan("", "Anjing itu menggonggong keras. Raka lari keluar pagar.", LamaKetahuan));
-                yield return kartu.StartCoroutine(kartu.KeHitam());
+                yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             }
             finally { adegan.Selesai(); }
             PetaScene.CatatAsal(State, PetaScene.RumahPakde);

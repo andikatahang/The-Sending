@@ -12,7 +12,6 @@ namespace TheSending.Runtime
     // Tidak ada checkpoint di sini; kemajuan kunjungan disimpan di GameState lewat efek dialog.
     public class AlurRumahBuSumi : MonoBehaviour
     {
-        const float LamaKerja = 2.5f;
 
         [SerializeField] KameraAdegan adegan;
         [SerializeField] KartuTeks kartu;
@@ -157,14 +156,14 @@ namespace TheSending.Runtime
             hud.Tampilkan("Bawa pulang. Media santet dinetralkan di anglo dapur rumah.");
         }
 
-        void SaatTeplok() => Bantu(teplokBeres, "Raka membersihkan sumbu dan menuang minyak. Teplok menyala lagi.", () =>
+        void SaatTeplok() => Bantu(teplokBeres, () =>
         {
             teplokBeres = true;
             cahayaTeplok.SetActive(true);
             teplok.UbahPrompt("Teplok sudah menyala");
         });
 
-        void SaatSumur() => Bantu(airBeres, "Raka menimba air dan mengisi gentong Bu Sumi sampai penuh.", () =>
+        void SaatSumur() => Bantu(airBeres, () =>
         {
             airBeres = true;
             suaraTimba.Putar();
@@ -172,20 +171,20 @@ namespace TheSending.Runtime
         });
 
         // K23-A: dua pekerjaan sederhana; Kepercayaan +1 diberikan dialog terima kasih setelah keduanya selesai.
-        void Bantu(bool sudah, string teks, Action selesai)
+        void Bantu(bool sudah, Action selesai)
         {
             if (!berjalan || sibuk || sudah) return;
             var s = State;
             if (!TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi))
                 hud.Tampilkan("Aku harus bicara dulu dengan Bu Sumi [E].");
             else if (!s.AksiSumiDipakai[(int)AksiSumi.BantuLampuDanAir])
-                StartCoroutine(Kerja(teks, selesai));
+                StartCoroutine(Kerja(selesai));
         }
 
-        IEnumerator Kerja(string teks, Action selesai)
+        IEnumerator Kerja(Action selesai)
         {
             sibuk = true;
-            yield return kartu.StartCoroutine(kartu.Tampilkan("", teks, LamaKerja));
+            yield return kartu.StartCoroutine(kartu.Kedip(2f));
             selesai();
             if (teplokBeres && airBeres) hud.Tampilkan("Sudah beres. Kembali dan beri tahu Bu Sumi [E].");
             sibuk = false;

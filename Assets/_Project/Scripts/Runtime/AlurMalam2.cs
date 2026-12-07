@@ -285,8 +285,7 @@ namespace TheSending.Runtime
                 if (s.MenitGim < JamGim.Jam21)
                 {
                     JamGim.LompatAktivitas(s, JamGim.Jam21 - s.MenitGim);
-                    yield return kartu.StartCoroutine(kartu.Tampilkan(JamGim.Format(s.MenitGim),
-                        "Mbah Wiryo pergi. Laras mengurung diri di kamarnya.", 4f, true));
+                    yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
                 }
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
@@ -375,8 +374,7 @@ namespace TheSending.Runtime
             musikTegang.Hentikan();
             suaraDetak.Hentikan();
             suaraStinger.Putar();
-            yield return kartu.StartCoroutine(kartu.Tampilkan("", "Sosok itu menemukan Raka.", 2f));
-            yield return kartu.StartCoroutine(kartu.KeHitam());
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             gm.Tertangkap();
             // Jeda dilepas KameraAdegan.OnDisable saat scene dibongkar.
             gm.MuatScene(gm.SceneUntukState);

@@ -26,8 +26,7 @@ namespace TheSending.Runtime
             if (adegan != null) adegan.Mulai();
             if (kartu != null)
             {
-                yield return kartu.Tampilkan("", "Laras berlari menyusul, terengah-engah: \"Mas! Warga bawa obor ke rumah Bu Sumi!\"", 4f);
-                yield return kartu.KeHitam();
+                yield return kartu.Kedip(2f, true);
             }
             PetaScene.CatatAsal(gm.State, sceneIni);
             gm.SimpanCheckpoint();

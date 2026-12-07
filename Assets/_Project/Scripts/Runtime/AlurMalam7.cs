@@ -220,8 +220,7 @@ namespace TheSending.Runtime
             musikTegang.Hentikan();
             suaraDetak.Hentikan();
             suaraStinger.Putar();
-            yield return kartu.StartCoroutine(kartu.Tampilkan("", "Sosok itu menemukan Raka.", 2f));
-            yield return kartu.StartCoroutine(kartu.KeHitam());
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             gm.Tertangkap();
             // Jeda dilepas KameraAdegan.OnDisable saat scene dibongkar.
             gm.MuatScene(gm.SceneUntukState);

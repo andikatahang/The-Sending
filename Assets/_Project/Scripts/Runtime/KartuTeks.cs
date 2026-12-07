@@ -157,6 +157,28 @@ namespace TheSending.Runtime
             if (kartuAktif == kartu) LepasJeda();
         }
 
+        // Layar hitam tanpa teks (K64): memudar masuk, tahan `tahan` detik nyata, memudar keluar. Tidak menunggu Spasi.
+        // tetapHitam: layar tetap hitam sesudahnya (adegan berikutnya memanggil DariHitam atau memuat scene).
+        public IEnumerator Kedip(float tahan = 2f, bool tetapHitam = false)
+        {
+            while (Tampil) yield return null;
+            if (GameManager.Instance == null)
+            {
+                Debug.LogError("KartuTeks butuh GameManager di scene.", this);
+                yield break;
+            }
+            int kartu = ++nomorTerakhir;
+            kartuAktif = kartu;
+            Tampil = true;
+            GameManager.Instance.Jeda(true);
+            konten.style.opacity = 0f;
+            AturIsi("", "");
+            if (latar.style.opacity.value < 1f) yield return Pudar(latar.style.opacity.value, 1f, kartu);
+            for (float t = 0f; t < tahan && kartuAktif == kartu; t += Time.unscaledDeltaTime) yield return null;
+            if (kartuAktif == kartu && !tetapHitam) yield return Pudar(1f, 0f, kartu);
+            if (kartuAktif == kartu) LepasJeda();
+        }
+
         void Opasitas(float a)
         {
             latar.style.opacity = a;

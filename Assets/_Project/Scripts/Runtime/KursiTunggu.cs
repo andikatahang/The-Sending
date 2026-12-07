@@ -6,8 +6,6 @@ namespace TheSending.Runtime
     // K4 opsi B: duduk di kursi samping ranjang Ibu melompatkan jam ke kejadian Malam 1 berikutnya (JamGim.Tunggu).
     public class KursiTunggu : Interaktif
     {
-        const float LamaKartu = 2f;
-
         [SerializeField] KartuTeks kartu;
 
         // Malam 1, setelah foto paku: kursi menjadi tujuan IstirahatKursi (AlurMalam1 lalu menutup malam).
@@ -36,8 +34,8 @@ namespace TheSending.Runtime
             var s = GameManager.Instance.State;
             if (SiapIstirahat(s)) { TujuanMalam.Selesaikan(s, TujuanMalam.IstirahatKursi); return; }
             if (!JamGim.Tunggu(s)) return;
-            // Kartu menjeda gim sampai pudar, jadi pengingat obat atau cutscene 23.00 baru jalan setelahnya.
-            kartu.StartCoroutine(kartu.Tampilkan(JamGim.Format(s.MenitGim), "Raka duduk menunggu di samping Ibu.", LamaKartu));
+            // Layar hitam menjeda gim sampai pudar, jadi pengingat obat atau cutscene 23.00 baru jalan setelahnya.
+            kartu.StartCoroutine(kartu.Kedip(2f));
         }
     }
 }

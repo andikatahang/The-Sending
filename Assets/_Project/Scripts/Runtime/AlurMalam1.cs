@@ -9,7 +9,7 @@ namespace TheSending.Runtime
     // Obat (PemberiObat, JadwalObat) dan gembok (LemariAyah) berjalan sendiri.
     public class AlurMalam1 : MonoBehaviour
     {
-        const float LamaKejang = 2.5f, LamaKartuAktivitas = 3f;
+        const float LamaKejang = 2.5f;
         // Nama SignalAsset di Timeline Malam1_Cutscene23 (PembuatRumahKeluarga memakai konstanta yang sama).
         public const string SinyalKejang = "Kejang", SinyalPaku = "Paku";
 
@@ -156,19 +156,19 @@ namespace TheSending.Runtime
             saklar.Aktif = id == TujuanMalam.NyalakanListrik && padamSelesai;
         }
 
-        void SaatTas() => StartCoroutine(Aktivitas(TujuanMalam.TaruhTas, 5f, "Raka menaruh tasnya.",
+        void SaatTas() => StartCoroutine(Aktivitas(TujuanMalam.TaruhTas, 5f,
             "Kamarku masih sama seperti waktu aku berangkat kuliah. Cuma lebih berdebu.",
             "Badanku lengket semua habis perjalanan. Mandi dulu."));
 
-        void SaatMandi() => StartCoroutine(Aktivitas(TujuanMalam.Mandi, 20f, "Raka mandi. Air sumurnya dingin sekali.",
+        void SaatMandi() => StartCoroutine(Aktivitas(TujuanMalam.Mandi, 20f,
             "Segar juga. Tapi kepalaku masih penuh soal Ibu.",
             "Perutku keroncongan. Dari siang belum makan. Laras pasti juga belum."));
 
-        void SaatMasak() => StartCoroutine(Aktivitas(null, 15f, "Raka memasak dua bungkus mi instan.",
+        void SaatMasak() => StartCoroutine(Aktivitas(null, 15f,
             "Mi sudah matang. Ajak Laras makan di ruang tengah."));
 
-        // Satu aktivitas: kartu transisi (judul = jam sesudah lompatan), jam maju, lalu monolog. id null = bagian masak.
-        IEnumerator Aktivitas(string id, float menit, string isiKartu, params string[] monolog)
+        // Satu aktivitas: layar hitam sebentar, jam maju, lalu monolog. id null = bagian masak.
+        IEnumerator Aktivitas(string id, float menit, params string[] monolog)
         {
             sibuk = true;
             var s = GameManager.Instance.State;
@@ -177,7 +177,7 @@ namespace TheSending.Runtime
             {
                 JamGim.LompatAktivitas(s, menit);
                 if (id != null) TujuanMalam.Selesaikan(s, id); else sudahMasak = true;
-                yield return kartu.StartCoroutine(kartu.Tampilkan(JamGim.Format(s.MenitGim), isiKartu, LamaKartuAktivitas));
+                yield return kartu.StartCoroutine(kartu.Kedip(2f));
             }
             finally { adegan.Selesai(); sibuk = false; }
             foreach (var m in monolog) hud.Tampilkan(m);
@@ -202,7 +202,7 @@ namespace TheSending.Runtime
                 yield return kartu.StartCoroutine(kartu.DariHitam());
                 yield return dialog.MulaiDanTunggu(dialogMakan);
                 JamGim.LompatAktivitas(s, 30f);
-                yield return kartu.StartCoroutine(kartu.Tampilkan(JamGim.Format(s.MenitGim), "Mereka makan dalam diam.", LamaKartuAktivitas, true));
+                yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
                 foreach (var m in mangkuk) m.SetActive(false);
                 larasDuduk.SetActive(false);
                 larasRuangTengah.SetActive(true);
@@ -233,7 +233,7 @@ namespace TheSending.Runtime
             {
                 TujuanMalam.Selesaikan(s, TujuanMalam.Tidur);
                 JamGim.TidurSampai23(s);
-                yield return kartu.StartCoroutine(kartu.Tampilkan(JamGim.Format(s.MenitGim), "Raka tertidur...", LamaKartuAktivitas, true));
+                yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
                 pemain.Pindah(titikBangun);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }

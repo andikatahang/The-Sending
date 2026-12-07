@@ -225,9 +225,7 @@ namespace TheSending.Runtime
             PenentuEnding.LolosDariWiryo(gm.State);
             if (gm.State.Ending != Ending.Belum) yield break;   // Balas Dendam: GameManager memuat epilog
             gm.SimpanCheckpoint();   // checkpoint setelah lolos (Lapor)
-            yield return kartu.StartCoroutine(kartu.Tampilkan("",
-                "Raka berlari pulang menembus sawah. Kendi induk dan buku catatan itu ia dekap erat.", 5f));
-            yield return kartu.StartCoroutine(kartu.KeHitam());
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             gm.MuatScene(gm.SceneUntukState);
         }
 
@@ -246,8 +244,7 @@ namespace TheSending.Runtime
             adegan.Mulai();
             musikKejar.Hentikan();
             suaraStinger.Putar();
-            yield return kartu.StartCoroutine(kartu.Tampilkan("", "Mbah Wiryo menangkap Raka.", 2f));
-            yield return kartu.StartCoroutine(kartu.KeHitam());
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             gm.Tertangkap();
             // Jeda dilepas KameraAdegan.OnDisable saat scene dibongkar.
             gm.MuatScene(gm.SceneUntukState);

@@ -134,8 +134,7 @@ namespace TheSending.Runtime
         {
             yield return timelineBerhasil.PutarDanTunggu();
             yield return dialog.MulaiDanTunggu(dialogBerhasil);
-            yield return kartu.StartCoroutine(kartu.Tampilkan("",
-                "Pak Joko akan melapor ke Bhabinkamtibmas besok pagi. Bu Sumi ikut ke rumah Raka.", 5f));
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));   // GantiMalam memuat scene dari layar hitam
         }
 
         IEnumerator Gagal()
@@ -146,8 +145,7 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.KeHitam());
             rumahSumi.Terapkan(true);
             buSumi.SetActive(false);
-            yield return kartu.StartCoroutine(kartu.Tampilkan("",
-                "Rumah Bu Sumi terbakar habis. Bu Sumi selamat dengan luka bakar. Kerabatnya dari desa lain membawanya pergi malam itu.", 6f));
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
         }
 
         // Akhir Malam 6: lanjut ke Malam 7 (kartu bab ditampilkan sutradara Malam 7), atau Epilog jika ending.
