@@ -17,7 +17,8 @@ namespace TheSending.EditorTools
 
         internal const string LingkaranGaram = "LingkaranGaram", RitualTerakhir = "RitualTerakhir",
             BukuCatatan = "BukuCatatan", KendiInduk = "KendiInduk", Lontar = "Lontar",
-            WiryoMemergoki = "WiryoMemergoki", SesajiDilihat = "SesajiDilihat";
+            WiryoMemergoki = "WiryoMemergoki", SesajiDilihat = "SesajiDilihat",
+            EpilogFitnahPakde = "EpilogFitnahPakde";
 
         [MenuItem("The Sending/Buat Data Fase 7")]
         public static void Buat()
@@ -62,9 +63,14 @@ namespace TheSending.EditorTools
                 B("Raka", "Bapak pernah menulis: lilin sesaji dipadamkan menurut urutan pasaran, mulai dari pasaran malam ini. Salah urutan, Mbah Wiryo bisa terbangun."),
                 B("Raka", "Malam ini Selasa Kliwon. Jadi aku padamkan berurutan: Kliwon, Legi, Pahing, Pon, Wage."));
 
+            // Epilog Fitnah (butir 34): Pakde di pemakaman, gaya telepon Prolog (teks putih tanpa panel).
+            Simpan(EpilogFitnahPakde,
+                B("Pakde Darmo", "Sudah, Le. Ikhlaskan. Urusan tanah biar Pakde yang bantu."),   // dikutip
+                B("Raka", "..."));
+
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 7 dibuat: 7 dialog di {Folder}, Halaman 8.");
+            Debug.Log($"Data Fase 7 dibuat: 8 dialog di {Folder}, Halaman 8.");
         }
 
         internal static DataDialog Muat(string nama) =>

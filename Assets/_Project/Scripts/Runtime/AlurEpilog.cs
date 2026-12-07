@@ -7,6 +7,7 @@ using UnityEngine.Playables;
 namespace TheSending.Runtime
 {
     // Satu bidikan epilog: kartu teks (layar hitam) lalu set kecil dengan kamera bergerak (Timeline).
+    // Dengan dialog: tanpa kartu; dialog gaya telepon (teks putih tanpa panel) di atas set selama kamera bergerak.
     [Serializable]
     public class BidikanEpilog
     {
@@ -16,17 +17,18 @@ namespace TheSending.Runtime
         public string judul;
         [TextArea] public string teks;
         public float detik = 6f;
+        public DataDialog dialog;           // opsional
     }
 
     // Sutradara Scene_Epilog (K50-A): GameManager memuat scene ini begitu State.Ending terisi. Memutar bidikan ending itu,
-    // pesan penutup Game Story 9.2, lalu menghapus save (K52) dan kembali ke menu utama. Tidak ada pemain.
+    // lalu menghapus save (K52) dan kembali ke menu utama. Tidak ada pemain. Kartu pesan penutup dihapus (butir 35).
     public class AlurEpilog : MonoBehaviour
     {
-        public const string PesanPenutup = "Kepercayaan boleh dihormati, tetapi tuduhan harus dibuktikan. Jangan main hakim sendiri, dan jangan tinggalkan pengobatan medis.";   // dikutip
         static readonly Color KabutPagi = new Color32(0x9A, 0x9C, 0x98, 0xFF), AmbienPagi = new Color32(0x6A, 0x66, 0x5E, 0xFF);
 
         [SerializeField] BidikanEpilog[] sejati, fitnah, balas, terlambat;
         [SerializeField] KartuTeks kartu;
+        [SerializeField] PanelDialog panelDialog;
         [SerializeField] Suara musik;
         [SerializeField] Camera kamera;
         [SerializeField] Light cahayaPagi;
@@ -81,7 +83,19 @@ namespace TheSending.Runtime
                     sudahDitangkap = true;
                     TangkapGambar(ending);
                 }
-                if (b.timeline != null)
+                if (b.dialog != null && panelDialog != null)
+                {
+                    // Kamera bergerak (Timeline unscaled) selama dialog menjeda; lalu tunggu timeline selesai.
+                    var putar = b.timeline != null ? StartCoroutine(b.timeline.PutarDanTunggu()) : null;
+                    yield return panelDialog.MulaiDanTunggu(b.dialog, telepon: true);
+                    if (putar != null)
+                    {
+                        yield return putar;
+                        director.time = director.duration;
+                        director.Evaluate();
+                    }
+                }
+                else if (b.timeline != null)
                 {
                     yield return b.timeline.PutarDanTunggu();
                     director.time = director.duration;   // tahan pose akhir kamera selama memudar ke hitam
@@ -90,9 +104,6 @@ namespace TheSending.Runtime
                 yield return kartu.KeHitam();
                 if (director != null) director.Stop();
             }
-            Siapkan(new BidikanEpilog());
-            yield return kartu.Tampilkan("", PesanPenutup, 8f);
-            yield return kartu.KeHitam();
             gm.HapusSave();
             gm.MulaiBaru();
             gm.MuatScene(GameManager.SceneMenuUtama);

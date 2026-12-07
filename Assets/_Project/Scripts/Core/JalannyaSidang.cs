@@ -47,15 +47,62 @@ namespace TheSending.Core
             TujuanMalam.Selesaikan(s, TujuanMalam.SidangWarga);
         }
 
-        // Isi panel sidang: Bukti Kunci yang dimiliki (urut B1..B8), lalu Katanya yang diketahui (urut K1..K4).
-        public static List<ItemPapan> PilihanJawaban(GameState s)
+        // Satu pilihan di dialog sidang; dipetakan ke Jawab, Diam, atau IkutMenuduh.
+        public bool Pilih(PilihanSidang p)
         {
-            var daftar = new List<ItemPapan>();
-            for (int b = 0; b < Kode.JumlahBukti; b++)
-                if (s.BuktiKunci[b]) daftar.Add(ItemPapan.Bukti(b));
-            for (int k = 0; k < Kode.JumlahKatanya; k++)
-                if (s.KatanyaDiketahui[k]) daftar.Add(ItemPapan.Katanya(k));
-            return daftar;
+            switch (p.Jenis)
+            {
+                case JenisPilihanSidang.Tunjukkan: return Jawab(p.Item);
+                case JenisPilihanSidang.Diam: Diam(); return false;
+                case JenisPilihanSidang.IkutMenuduh: IkutMenuduh(); return false;
+                default: return Jawab(ItemPapan.Katanya(0));   // "Tidak punya bukti" = jawaban salah
+            }
         }
+
+        // Butir 32: pilihan dialog per tuduhan (maks 4, PanelDialog.MaksPilihan): bukti valid yang dimiliki (maks 2),
+        // satu item lain yang dimiliki (Katanya lebih dulu, lalu bukti tak relevan) atau "Tidak punya bukti" jika
+        // tidak ada apa pun, digeser tetap per tuduhan supaya bukti valid tidak selalu pertama; "Ikut menuduh" hanya
+        // di tuduhan pertama bila slot tersisa; "Diam saja" selalu terakhir.
+        public static List<PilihanSidang> PilihanDialog(GameState s, int tuduhan)
+        {
+            if (tuduhan < 0 || tuduhan >= SidangWarga.JumlahTuduhan) throw new ArgumentOutOfRangeException(nameof(tuduhan));
+            var bukti = new List<PilihanSidang>();
+            for (int b = 0; b < Kode.JumlahBukti && bukti.Count < 2; b++)
+                if (SidangWarga.JawabanBenar(s, tuduhan, ItemPapan.Bukti(b))) bukti.Add(PilihanSidang.Tunjukkan(ItemPapan.Bukti(b)));
+
+            ItemPapan? lain = null;
+            for (int k = 0; k < Kode.JumlahKatanya && lain == null; k++)
+                if (s.KatanyaDiketahui[k]) lain = ItemPapan.Katanya(k);
+            for (int b = 0; b < Kode.JumlahBukti && lain == null; b++)
+                if (s.BuktiKunci[b] && !SidangWarga.JawabanBenar(s, tuduhan, ItemPapan.Bukti(b))) lain = ItemPapan.Bukti(b);
+            if (lain != null) bukti.Add(PilihanSidang.Tunjukkan(lain.Value));
+            else if (bukti.Count == 0) bukti.Add(PilihanSidang.TanpaBukti);
+
+            int geser = (tuduhan + 1) % bukti.Count;
+            var hasil = bukti.GetRange(geser, bukti.Count - geser);
+            hasil.AddRange(bukti.GetRange(0, geser));
+            if (tuduhan == 0 && hasil.Count < 3) hasil.Add(PilihanSidang.IkutMenuduh);
+            hasil.Add(PilihanSidang.Diam);
+            return hasil;
+        }
+    }
+
+    public enum JenisPilihanSidang { Tunjukkan, TanpaBukti, IkutMenuduh, Diam }
+
+    public readonly struct PilihanSidang
+    {
+        public readonly JenisPilihanSidang Jenis;
+        public readonly ItemPapan Item;   // hanya untuk Tunjukkan
+
+        PilihanSidang(JenisPilihanSidang jenis, ItemPapan item)
+        {
+            Jenis = jenis;
+            Item = item;
+        }
+
+        public static PilihanSidang Tunjukkan(ItemPapan item) => new PilihanSidang(JenisPilihanSidang.Tunjukkan, item);
+        public static readonly PilihanSidang TanpaBukti = new PilihanSidang(JenisPilihanSidang.TanpaBukti, default);
+        public static readonly PilihanSidang IkutMenuduh = new PilihanSidang(JenisPilihanSidang.IkutMenuduh, default);
+        public static readonly PilihanSidang Diam = new PilihanSidang(JenisPilihanSidang.Diam, default);
     }
 }

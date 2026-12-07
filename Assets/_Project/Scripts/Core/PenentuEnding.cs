@@ -34,6 +34,16 @@ namespace TheSending.Core
             return e;
         }
 
+        // Butir 33: sidang gagal (Gagal, Diam, Menuduh) langsung berakhir Fitnah; dipanggil sutradara Malam 6 setelah
+        // adegan api, tanpa ke Malam 7. Save lama yang sudah di jalur Fitnah Malam 7 tetap memakai cabang di Hitung.
+        public static void SidangGagal(GameState s)
+        {
+            if (!s.JalurFitnah) throw new InvalidOperationException("Sidang Warga tidak gagal.");
+            if (s.Ending != Ending.Belum) return;
+            s.Ending = Ending.Fitnah;
+            s.Umumkan(Perubahan.Ending);
+        }
+
         // Malam 7: pilihan terakhir di sanggar Mbah Wiryo (Lapor atau Balas). Hanya sekali.
         public static void Pilih(GameState s, PilihanAkhir pilihan)
         {

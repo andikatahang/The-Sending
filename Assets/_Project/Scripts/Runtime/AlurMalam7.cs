@@ -78,6 +78,7 @@ namespace TheSending.Runtime
             buSumi.gameObject.SetActive(!s.JalurFitnah);
             laras.SetActive(!s.JalurFitnah);
             lingkaranGaram.SetActive(false);
+            // Sejak butir 33 sidang gagal langsung ending Fitnah di Malam 6; jalur ini hanya untuk save lama di Malam 7.
             if (s.JalurFitnah)
             {
                 pintuDepan.UbahPrompt("Pintu depan");

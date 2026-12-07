@@ -4375,6 +4375,50 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4459098037028978009, guid: 764a2cbb461344e6fadd7ae50edaa382, type: 3}
   m_PrefabInstance: {fileID: 501202586}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &521581550
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 521581552}
+  - component: {fileID: 521581551}
+  m_Layer: 0
+  m_Name: Dialog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &521581551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 521581550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3093cad35463a4f5e8c444951ba3da6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.PanelDialog
+--- !u!4 &521581552
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 521581550}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &538642437
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6972,67 +7016,64 @@ MonoBehaviour:
     judul: 'Ending Sejati: Terang'
     teks: Kendi induk terbakar dan Sosok Santet menjerit lalu lenyap menjadi asap. Pagi harinya, Ibu membuka mata untuk pertama kali dalam beberapa hari dan meminta air.
     detik: 10
+    dialog: {fileID: 0}
   - set: {fileID: 1444965877}
     timeline: {fileID: 1588120110}
     pagi: 1
     judul: 
     teks: Bidan Wulan datang dan Ibu akhirnya bersedia dirujuk ke rumah sakit. Pak Joko datang bersama Bripka Anton.
     detik: 8.24
+    dialog: {fileID: 0}
   - set: {fileID: 1444965877}
     timeline: {fileID: 2030239215}
     pagi: 1
     judul: Bripka Anton
     teks: Sekarang ada pasal dalam KUHP baru tentang orang yang mengaku punya kekuatan gaib dan menawarkan jasa untuk mencelakai orang. Yang dibuktikan perbuatannya, bukan gaibnya. Catatan pesanan ini sangat membantu, Mas.
     detik: 10
+    dialog: {fileID: 0}
   - set: {fileID: 541215705}
     timeline: {fileID: 841185127}
     pagi: 1
     judul: 
     teks: Nama baik Bu Sumi dipulihkan di depan warga. Raka datang ke rumahnya, meminta maaf atas nama keluarga, dan menawarkan bantuan.
     detik: 9.04
+    dialog: {fileID: 0}
   - set: {fileID: 0}
     timeline: {fileID: 0}
     pagi: 0
     judul: Raka
     teks: Yang membunuh Bapak bukan cuma ilmu hitam. Tapi juga keserakahan, diam, dan orang-orang yang lebih percaya gosip daripada bukti.
     detik: 9.12
-  - set: {fileID: 0}
-    timeline: {fileID: 0}
-    pagi: 0
-    judul: Pesan
-    teks: Mencari kebenaran dengan bukti dan menempuh jalur hukum adalah cara yang benar untuk melawan kejahatan.
-    detik: 8.12
+    dialog: {fileID: 0}
   fitnah:
   - set: {fileID: 845100714}
     timeline: {fileID: 842230868}
     pagi: 1
     judul: 'Ending Fitnah: Api'
-    teks: Ibu meninggal tepat tengah malam. Beberapa hari kemudian, pemakaman berlangsung di bawah gerimis.
+    teks: Ibu meninggal malam itu juga. Beberapa hari kemudian, pemakaman berlangsung di bawah gerimis.
     detik: 7.88
+    dialog: {fileID: 0}
   - set: {fileID: 845100714}
     timeline: {fileID: 88176658}
     pagi: 1
-    judul: Pakde Darmo
-    teks: Sudah, Le. Ikhlaskan. Urusan tanah biar Pakde yang bantu.
+    judul: 
+    teks: 
     detik: 6.28
+    dialog: {fileID: 11400000, guid: 2b0a55869ec835c4bb038a4f9e87b257, type: 2}
   - set: {fileID: 845100714}
     timeline: {fileID: 749071471}
     pagi: 1
     judul: 
     teks: Di barisan pelayat paling belakang, Mbah Wiryo berdiri sambil mengusap cincin akiknya.
     detik: 7.44
+    dialog: {fileID: 0}
   - set: {fileID: 1058348481}
     timeline: {fileID: 1439370265}
     pagi: 1
     judul: 
     teks: Bu Sumi tidak pernah kembali ke desa. Rumahnya tinggal puing hitam. Raka menatap rumah Bu Sumi yang hangus dan akhirnya sadar siapa yang sebenarnya bersalah, tetapi semuanya sudah terlambat.
     detik: 10
-  - set: {fileID: 0}
-    timeline: {fileID: 0}
-    pagi: 0
-    judul: Pesan
-    teks: Menghakimi tanpa bukti tidak hanya melukai orang yang tidak bersalah, tetapi juga membiarkan pelaku sebenarnya lolos.
-    detik: 8.68
+    dialog: {fileID: 0}
   balas:
   - set: {fileID: 0}
     timeline: {fileID: 0}
@@ -7040,12 +7081,14 @@ MonoBehaviour:
     judul: 'Ending Balas Dendam: Santet Balik'
     teks: Raka membacakan mantra pambalik. Ibu perlahan pulih. Tiga hari kemudian, Pakde Darmo ditemukan meninggal di rumahnya dengan mulut penuh paku. Warga mulai berbisik tentang Raka.
     detik: 10
+    dialog: {fileID: 0}
   - set: {fileID: 188112236}
     timeline: {fileID: 1921436177}
     pagi: 0
     judul: 
     teks: Malam itu, Raka bercermin di kamar mandi. Hidungnya berdarah. Di cermin, Sosok Santet berdiri tepat di belakangnya.
     detik: 8.6
+    dialog: {fileID: 0}
   - set: {fileID: 188112236}
     timeline: {fileID: 685839686}
     pagi: 0
@@ -7054,12 +7097,7 @@ MonoBehaviour:
 
       (Yang sudah meminjam, harus membayar, Nak.)'
     detik: 7.08
-  - set: {fileID: 0}
-    timeline: {fileID: 0}
-    pagi: 0
-    judul: Pesan
-    teks: Membalas kejahatan dengan kejahatan hanya membuat kita menjadi pelaku berikutnya.
-    detik: 7.24
+    dialog: {fileID: 0}
   terlambat:
   - set: {fileID: 439944358}
     timeline: {fileID: 1789530225}
@@ -7067,25 +7105,23 @@ MonoBehaviour:
     judul: 'Ending Terlambat: Malam Ketujuh'
     teks: Ibu mengembuskan napas terakhir. Raka terduduk memegang media santet yang belum sempat dinetralkan.
     detik: 7.96
+    dialog: {fileID: 0}
   - set: {fileID: 937746564}
     timeline: {fileID: 2102970753}
     pagi: 1
     judul: 
     teks: Pagi harinya, terdengar suara Laras terbatuk keras dari kamarnya. Saat Raka membuka pintu, Laras memuntahkan segumpal rambut.
     detik: 9
+    dialog: {fileID: 0}
   - set: {fileID: 0}
     timeline: {fileID: 0}
     pagi: 0
     judul: Santet belum selesai.
     teks: 
     detik: 4
-  - set: {fileID: 0}
-    timeline: {fileID: 0}
-    pagi: 0
-    judul: Pesan
-    teks: Setiap keputusan dan setiap waktu yang terbuang punya akibat.
-    detik: 6.44
+    dialog: {fileID: 0}
   kartu: {fileID: 1715489689}
+  panelDialog: {fileID: 521581551}
   musik: {fileID: 613081928}
   kamera: {fileID: 354618574}
   cahayaPagi: {fileID: 1088443046}
@@ -9505,3 +9541,4 @@ SceneRoots:
   - {fileID: 937746565}
   - {fileID: 1789530227}
   - {fileID: 2102970755}
+  - {fileID: 521581552}

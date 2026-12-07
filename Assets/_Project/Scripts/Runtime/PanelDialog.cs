@@ -27,6 +27,8 @@ namespace TheSending.Runtime
         bool terjemahanTampil;
 
         public bool Terbuka => dialog != null;
+        // Nomor pilihan terakhir (0..) pada dialog yang sedang/terakhir berjalan; -1 = belum memilih (sidang Malam 6).
+        public int PilihanTerakhir { get; private set; } = -1;
 
         void Awake()
         {
@@ -102,6 +104,7 @@ namespace TheSending.Runtime
             }
             sumber = data;
             this.saatSelesai = saatSelesai;
+            PilihanTerakhir = -1;
             try
             {
                 dialog = new JalannyaDialog(gm.State, data.Baris);
@@ -140,6 +143,7 @@ namespace TheSending.Runtime
                     for (int i = 0; i < jumlah; i++)
                     {
                         if (!k.PilihanAngka[i].WasPressedThisFrame()) continue;
+                        PilihanTerakhir = i;
                         dialog.Pilih(i);
                         Maju();
                         return;

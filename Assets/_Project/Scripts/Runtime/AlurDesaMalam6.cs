@@ -5,7 +5,8 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Sutradara Sidang Warga di Scene_Desa pada Malam 6 (Game Story, Malam 6): warga berobor di depan rumah Bu Sumi,
-    // tiga tuduhan dijawab dengan Papan Bukti, lalu cabang berhasil (obor turun) atau gagal (rumah dibakar).
+    // tiga tuduhan dijawab lewat pilihan dialog (bukti Papan Bukti), lalu cabang berhasil (obor turun, Malam 7)
+    // atau gagal (rumah dibakar, langsung ending Fitnah).
     // Aturan di JalannyaSidang (Core); sutradara hanya mengurutkan. Gerbang desa Malam 6 diurus AlurDesaMalam5.
     public class AlurDesaMalam6 : MonoBehaviour
     {
@@ -22,7 +23,6 @@ namespace TheSending.Runtime
         [SerializeField] KameraAdegan adegan;
         [SerializeField] KartuTeks kartu;
         [SerializeField] PanelDialog dialog;
-        [SerializeField] PanelSidang panel;
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] DataJurnal jurnal;
@@ -108,26 +108,63 @@ namespace TheSending.Runtime
             for (int t = 0; t < SidangWarga.JumlahTuduhan; t++)
             {
                 yield return dialog.MulaiDanTunggu(dialogTuduhan[t]);
-                yield return panel.Tanya(Tuduhan[t], JalannyaSidang.PilihanJawaban(s), s, jurnal);
-                if (panel.Jawaban == JawabanSidang.Diam)
+                var pilihan = JalannyaSidang.PilihanDialog(s, t);
+                var d = DialogPilihan(pilihan);
+                yield return dialog.MulaiDanTunggu(d);
+                Destroy(d);
+                // Dialog gagal dimulai atau tidak ada pilihan terbaca: anggap diam (tidak boleh macet di tengah sidang).
+                var p = dialog.PilihanTerakhir >= 0 ? pilihan[dialog.PilihanTerakhir] : PilihanSidang.Diam;
+                if (p.Jenis == JenisPilihanSidang.Diam)
                 {
-                    j.Diam();
+                    j.Pilih(p);
                     yield return dialog.MulaiDanTunggu(dialogDiam);
                     break;
                 }
-                if (panel.Jawaban == JawabanSidang.Menuduh)
+                if (p.Jenis == JenisPilihanSidang.IkutMenuduh)
                 {
-                    j.IkutMenuduh();
+                    j.Pilih(p);
                     yield return dialog.MulaiDanTunggu(dialogMenuduh);
                     break;
                 }
-                bool benar = j.Jawab(panel.Item);
+                bool benar = j.Pilih(p);
                 yield return dialog.MulaiDanTunggu(benar ? dialogBenar[t] : dialogSalah[t]);
             }
 
-            if (s.HasilSidang == HasilSidang.Berhasil) yield return Berhasil();
-            else yield return Gagal();
-            yield return GantiMalam(s);
+            if (s.HasilSidang == HasilSidang.Berhasil)
+            {
+                yield return Berhasil();
+                yield return GantiMalam(s);
+            }
+            else
+            {
+                yield return Gagal();
+                // Butir 33: rumah Bu Sumi terbakar = ending Fitnah; GameManager memuat Epilog (tanpa Malam 7, tanpa checkpoint Malam 7).
+                PenentuEnding.SidangGagal(s);
+            }
+        }
+
+        DataDialog DialogPilihan(System.Collections.Generic.List<PilihanSidang> pilihan)
+        {
+            var d = ScriptableObject.CreateInstance<DataDialog>();
+            var isi = new PilihanDialog[pilihan.Count];
+            for (int i = 0; i < pilihan.Count; i++) isi[i] = new PilihanDialog { Teks = Label(pilihan[i]) };
+            d.Baris = new[] { new BarisDialog { Pembicara = "Raka", Teks = "Apa yang kutunjukkan?", Pilihan = isi } };
+            return d;
+        }
+
+        string Label(PilihanSidang p)
+        {
+            switch (p.Jenis)
+            {
+                case JenisPilihanSidang.Diam: return "Diam saja";
+                case JenisPilihanSidang.IkutMenuduh: return "Ikut menuduh";
+                case JenisPilihanSidang.TanpaBukti: return "Tidak punya bukti";
+            }
+            var entri = jurnal == null ? null : p.Item.IsKatanya ? jurnal.Katanya : jurnal.Bukti;
+            string judul = entri != null && p.Item.Indeks < entri.Length && entri[p.Item.Indeks] != null
+                && !string.IsNullOrEmpty(entri[p.Item.Indeks].Judul) ? entri[p.Item.Indeks].Judul
+                : (p.Item.IsKatanya ? "K" : "B") + (p.Item.Indeks + 1);
+            return "Tunjukkan: " + judul;
         }
 
         IEnumerator Berhasil()
