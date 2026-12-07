@@ -52,7 +52,7 @@ namespace TheSending.Runtime
             pemain.Pindah(asal == PetaScene.RumahBuSumi ? titikDepanBuSumi
                 : asal == PetaScene.RumahPakde ? titikDepanPakde
                 : titikDepanRumah);
-            StartCoroutine(Tiba(asal == PetaScene.RumahKeluarga || string.IsNullOrEmpty(asal)));
+            StartCoroutine(Tiba(asal == PetaScene.Desa || string.IsNullOrEmpty(asal)));
         }
 
         IEnumerator Tiba(bool dariRumah)
@@ -106,7 +106,7 @@ namespace TheSending.Runtime
 
         void SaatPintuRumah()
         {
-            if (Siap) StartCoroutine(Pindah(PetaScene.RumahKeluarga, suaraPintu));
+            if (Siap) StartCoroutine(Pindah(PetaScene.Desa, suaraPintu));
         }
 
         IEnumerator Pindah(string scene, Suara suara)

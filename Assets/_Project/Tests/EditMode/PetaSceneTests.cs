@@ -18,8 +18,8 @@ namespace TheSending.Tests
             var s = new GameState { MalamKe = 7, PilihanAkhir = PilihanAkhir.Lapor };
             Assert.AreEqual("Scene_Watuireng", PetaScene.Untuk(s));
             s.LolosKejaranWiryo = true;
-            Assert.AreEqual("Scene_RumahKeluarga", PetaScene.Untuk(s));
-            Assert.AreEqual("Scene_RumahKeluarga", PetaScene.Untuk(new GameState { MalamKe = 7 }));
+            Assert.AreEqual("Scene_Desa", PetaScene.Untuk(s));
+            Assert.AreEqual("Scene_Desa", PetaScene.Untuk(new GameState { MalamKe = 7 }));
         }
 
         [Test]
@@ -33,7 +33,7 @@ namespace TheSending.Tests
         {
             var s = new GameState();
             TujuanMalam.Selesaikan(s, TujuanMalam.TibaDiRumah);
-            Assert.AreEqual("Scene_RumahKeluarga", PetaScene.Untuk(s));
+            Assert.AreEqual("Scene_Desa", PetaScene.Untuk(s));
         }
 
         [TestCase(1)]
@@ -43,7 +43,7 @@ namespace TheSending.Tests
         [TestCase(7)]
         public void SetiapMalamDimulaiDiRumahKeluarga(int malam)
         {
-            Assert.AreEqual(PetaScene.RumahKeluarga, PetaScene.Untuk(new GameState { MalamKe = malam }));
+            Assert.AreEqual(PetaScene.Desa, PetaScene.Untuk(new GameState { MalamKe = malam }));
         }
 
         // Desa dan rumah Bu Sumi tidak punya checkpoint, jadi "Lanjutkan" tetap dari rumah keluarga.
@@ -52,7 +52,7 @@ namespace TheSending.Tests
         {
             var s = new GameState { MalamKe = 3 };
             TujuanMalam.Selesaikan(s, TujuanMalam.KunjungiSumi);
-            Assert.AreEqual(PetaScene.RumahKeluarga, PetaScene.Untuk(s));
+            Assert.AreEqual(PetaScene.Desa, PetaScene.Untuk(s));
             Assert.AreEqual("Scene_RumahBuSumi", PetaScene.RumahBuSumi);
         }
 
@@ -80,7 +80,7 @@ namespace TheSending.Tests
             Assert.AreEqual("", s.SceneAsal);
             PetaScene.CatatAsal(s, PetaScene.RumahPakde);
             Assert.AreEqual(PetaScene.RumahPakde, s.SceneAsal);
-            Assert.AreEqual(PetaScene.RumahKeluarga, PetaScene.Untuk(s));
+            Assert.AreEqual(PetaScene.Desa, PetaScene.Untuk(s));
         }
 
         // Makam kini bagian Scene_Desa: save lama yang mencatat asal "Scene_Makam" tetap dilanjutkan dari rumah keluarga.
@@ -89,7 +89,23 @@ namespace TheSending.Tests
         {
             var s = new GameState { MalamKe = 5 };
             PetaScene.CatatAsal(s, "Scene_Makam");
-            Assert.AreEqual(PetaScene.RumahKeluarga, PetaScene.Untuk(s));
+            Assert.AreEqual(PetaScene.Desa, PetaScene.Untuk(s));
+        }
+
+        [Test]
+        public void DiLuarRumahSaatKembaliDariBuSumiAtauPakde()
+        {
+            var s = new GameState { MalamKe = 5 };
+            PetaScene.CatatAsal(s, PetaScene.RumahBuSumi);
+            Assert.IsTrue(PetaScene.DiLuarRumah(s));
+            PetaScene.CatatAsal(s, PetaScene.RumahPakde);
+            Assert.IsTrue(PetaScene.DiLuarRumah(s));
+            PetaScene.CatatAsal(s, "");
+            Assert.IsFalse(PetaScene.DiLuarRumah(s));
+            PetaScene.CatatAsal(s, "Scene_RumahKeluarga");
+            Assert.IsFalse(PetaScene.DiLuarRumah(s));
+            PetaScene.CatatAsal(s, PetaScene.Desa);
+            Assert.IsFalse(PetaScene.DiLuarRumah(s));
         }
     }
 }

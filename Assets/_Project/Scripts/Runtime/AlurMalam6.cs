@@ -151,7 +151,7 @@ namespace TheSending.Runtime
             adegan.Mulai();
             suaraPintuDepan.Putar();
             yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(State, PetaScene.RumahKeluarga);
+            PetaScene.CatatAsal(State, PetaScene.Desa);
             GameManager.Instance.MuatScene(PetaScene.Desa);
         }
 
@@ -168,7 +168,7 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(s.ObatSudahDiberikan ? dialogLarasMasuk : dialogLarasMasukTanpaObat);
             }
             yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(s, PetaScene.RumahKeluarga);
+            PetaScene.CatatAsal(s, PetaScene.Desa);
             gm.SimpanCheckpoint();   // K43-A
             gm.MuatScene(PetaScene.Desa);
         }

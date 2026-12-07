@@ -3,7 +3,7 @@ namespace TheSending.Core
     // Scene yang dimuat "Mulai Baru" dan "Lanjutkan" untuk sebuah GameState (desain 2.7).
     public static class PetaScene
     {
-        public const string Desa = "Scene_Desa", RumahKeluarga = "Scene_RumahKeluarga";
+        public const string Desa = "Scene_Desa";
         // Malam 3 (K17-B): dimuat dari pintu rumah Bu Sumi di Scene_Desa. Desa dan rumah Bu Sumi tidak punya checkpoint,
         // jadi Untuk() tidak pernah memilih keduanya di Malam 3.
         public const string RumahBuSumi = "Scene_RumahBuSumi";
@@ -19,7 +19,10 @@ namespace TheSending.Core
         // Titik muncul di Scene_Desa pada Malam 3: depan rumah Bu Sumi setelah berkunjung, selain itu depan rumah keluarga.
         public static bool DiDepanRumahBuSumi(GameState s) => s.MalamKe == 3 && TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi);
 
-        // Prolog dimulai di jalan desa sampai Raka tiba di rumah. Sesudah itu setiap malam dimulai di rumah keluarga.
+        // Raka baru dimuat kembali ke desa dari rumah Bu Sumi atau rumah Pakde (bukan awal malam di rumah keluarga).
+        public static bool DiLuarRumah(GameState s) => s.SceneAsal == RumahBuSumi || s.SceneAsal == RumahPakde;
+
+        // Prolog dimulai di jalan desa sampai Raka tiba di rumah. Sesudah itu setiap malam dimulai di rumah keluarga (di dalam Scene_Desa).
         public static string Untuk(GameState s)
         {
             if (s.Ending != Ending.Belum) return Epilog;
@@ -27,7 +30,7 @@ namespace TheSending.Core
             return Awal(s);
         }
 
-        static string Awal(GameState s) =>
-            s.MalamKe == 0 && !TujuanMalam.Sudah(s, TujuanMalam.TibaDiRumah) ? Desa : RumahKeluarga;
+        // Rumah keluarga kini bagian Scene_Desa, jadi semua awal malam dan Prolog memuat desa.
+        static string Awal(GameState s) => Desa;
     }
 }

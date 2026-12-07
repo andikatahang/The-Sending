@@ -78,7 +78,7 @@ namespace TheSending.Runtime
             if (!TujuanMalam.Sudah(State, TujuanMalam.KunjungiSumi))
                 hud.Pikir("Aku harus menemui Bu Sumi dulu. Rumahnya di selatan, kanan jalan.");
             else
-                StartCoroutine(Pindah(PetaScene.RumahKeluarga, suaraPintu));
+                StartCoroutine(Pindah(PetaScene.Desa, suaraPintu));
         }
 
         IEnumerator Pindah(string scene, Suara suara)

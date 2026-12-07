@@ -162,7 +162,7 @@ namespace TheSending.Runtime
             adegan.Mulai();
             suaraPintuDepan.Putar();
             yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(State, PetaScene.RumahKeluarga);
+            PetaScene.CatatAsal(State, PetaScene.Desa);
             GameManager.Instance.MuatScene(PetaScene.Desa);
         }
 

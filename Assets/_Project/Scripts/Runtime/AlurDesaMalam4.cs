@@ -94,7 +94,7 @@ namespace TheSending.Runtime
             adegan.Mulai();
             suaraPintu.Putar();
             yield return kartu.StartCoroutine(kartu.KeHitam());
-            GameManager.Instance.MuatScene(PetaScene.RumahKeluarga);   // jeda dilepas KameraAdegan.OnDisable saat scene dibongkar
+            GameManager.Instance.MuatScene(PetaScene.Desa);   // jeda dilepas KameraAdegan.OnDisable saat scene dibongkar
         }
     }
 }
