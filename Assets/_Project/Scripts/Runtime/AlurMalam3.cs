@@ -27,13 +27,13 @@ namespace TheSending.Runtime
         [SerializeField] Transform ibu;   // visual Ibu di ranjang; diguncang saat menjerit
         [SerializeField] GameObject pakde, laras, buahTangan, dempul, pakuSaka;
         [SerializeField] PakuDiSaka[] paku = new PakuDiSaka[0];
-        [SerializeField] InteraktifAlur pintuDepan;
+        [SerializeField] ZonaRumah zona;   // pintu depan (aturan di ZonaRumah/PintuDepanRumah) dan pulang dari desa tanpa muat
         [SerializeField] PintuKamar pintuBelakang;   // pintu belakang dapur, ada di semua malam
         [SerializeField] SosokSantet sosok;
-        [SerializeField] Suara suaraMotorDatang, suaraMotorPergi, suaraKetuk, suaraDentang, suaraJerit, suaraCabut, suaraPintuDepan;
+        [SerializeField] Suara suaraMotorDatang, suaraMotorPergi, suaraKetuk, suaraDentang, suaraJerit, suaraCabut;
         [SerializeField] Suara suaraStinger, suaraDetak, musikTegang;
 
-        bool berjalan, sibuk, petunjukKalender, jeritanPertama, petunjukBuSumi, petunjukObat, gantiDimulai, sosokBerjalan, detakBerbunyi;
+        bool berjalan, sibuk, diLuar, petunjukKalender, jeritanPertama, petunjukBuSumi, petunjukObat, gantiDimulai, sosokBerjalan, detakBerbunyi;
         float menitTerakhir, sisaSosok;
 
         static GameState State => GameManager.Instance.State;
@@ -41,7 +41,8 @@ namespace TheSending.Runtime
         void OnEnable()
         {
             foreach (var p in paku) p.Dicabut += SaatPakuDicabut;
-            pintuDepan.Ditekan += SaatPintuDepan;
+            zona.Masuk += SaatMasukRumah;
+            zona.Keluar += SaatKeluarRumah;
             sosok.Menangkap += SaatTertangkap;
             if (GameManager.Instance != null) GameManager.Instance.Berubah += SaatBerubah;
         }
@@ -49,7 +50,8 @@ namespace TheSending.Runtime
         void OnDisable()
         {
             foreach (var p in paku) p.Dicabut -= SaatPakuDicabut;
-            pintuDepan.Ditekan -= SaatPintuDepan;
+            zona.Masuk -= SaatMasukRumah;
+            zona.Keluar -= SaatKeluarRumah;
             sosok.Menangkap -= SaatTertangkap;
             if (GameManager.Instance != null) GameManager.Instance.Berubah -= SaatBerubah;
         }
@@ -69,11 +71,16 @@ namespace TheSending.Runtime
             if (s.MalamKe != 3) return;
             berjalan = true;
             PakuDiSaka.PeringatanTampil = false;
-            kartu.HitamSeketika();
             KeadaanSesuaiState(s);
+            if (PetaScene.DiLuarRumah(s))   // kembali dari rumah Bu Sumi: AlurDesaMalam3 menaruh Raka di desa
+            {
+                diLuar = true;
+                return;
+            }
+            kartu.HitamSeketika();
             if (s.BaruTertangkapMalam3) { s.BaruTertangkapMalam3 = false; StartCoroutine(DiGudang()); }
             else if (!TujuanMalam.Sudah(s, TujuanMalam.PakdeDatang)) StartCoroutine(Pembuka());
-            else if (TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi)) StartCoroutine(Pulang(s));
+            else if (TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi)) StartCoroutine(Pulang(s, true));
             else StartCoroutine(Lanjut());
         }
 
@@ -88,7 +95,6 @@ namespace TheSending.Runtime
             petunjukBuSumi = TujuanMalam.Sudah(s, TujuanMalam.CabutPaku);
             sosok.gameObject.SetActive(false);
             menitTerakhir = s.MenitGim;
-            PerbaruiPromptPintu(s);
         }
 
         void TampilkanPaku(bool ditemukan)
@@ -96,10 +102,6 @@ namespace TheSending.Runtime
             dempul.SetActive(!ditemukan);
             pakuSaka.SetActive(ditemukan);
         }
-
-        void PerbaruiPromptPintu(GameState s) =>
-            pintuDepan.UbahPrompt(TujuanMalam.Sudah(s, TujuanMalam.CabutPaku) && !TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi)
-                ? "Pergi ke rumah Bu Sumi" : null);
 
         void SaatBerubah(Perubahan p)
         {
@@ -118,7 +120,6 @@ namespace TheSending.Runtime
                 petunjukKalender = true;
                 hud.Pikir("Urutannya ikut hari. Aku cek kalender di dapur dulu, hari apa sekarang.");
             }
-            if (p == Perubahan.Tujuan) PerbaruiPromptPintu(s);
         }
 
         IEnumerator Pembuka()
@@ -190,13 +191,26 @@ namespace TheSending.Runtime
             sibuk = false;
         }
 
-        // Kembali dari jalan desa setelah berkunjung ke Bu Sumi (K17-B; desa dan rumah Bu Sumi tidak punya checkpoint).
-        IEnumerator Pulang(GameState s)
+        void SaatKeluarRumah() => diLuar = true;
+
+        // Melangkah masuk lewat pintu depan (ZonaRumah sudah mengosongkan SceneAsal).
+        void SaatMasukRumah()
+        {
+            if (!berjalan || !diLuar) return;
+            diLuar = false;
+            if (TujuanMalam.Sudah(State, TujuanMalam.KunjungiSumi)) StartCoroutine(Pulang(State, false));
+        }
+
+        // Kembali setelah berkunjung ke Bu Sumi (K17-B; desa dan rumah Bu Sumi tidak punya checkpoint), atau "Lanjutkan" sesudahnya.
+        IEnumerator Pulang(GameState s, bool pindah)
         {
             sibuk = true;
             GameManager.Instance.SimpanCheckpoint(); // hasil kunjungan (kepercayaan, bahan, pintu tertutup) tidak hilang saat keluar gim
-            pemain.Pindah(titikPulang);
-            yield return kartu.StartCoroutine(kartu.DariHitam());
+            if (pindah)
+            {
+                pemain.Pindah(titikPulang);
+                yield return kartu.StartCoroutine(kartu.DariHitam());
+            }
             if (!s.RitualDiketahui) yield return hud.PikirDanTunggu("Aku belum tahu cara menetralkan paku ini. Aku cari halaman buku harian Bapak di gudang.");
             else if (!RitualPenangkal.BahanLengkap(s)) yield return hud.PikirDanTunggu("Bahan ritualnya belum lengkap. Tempatnya tertulis di Halaman 4 buku harian Bapak.");
             else yield return hud.PikirDanTunggu("Bahan ritualnya sudah lengkap. Di anglo dapur, aku pegang medianya lalu bahannya satu per satu sesuai Halaman 4.");
@@ -206,7 +220,7 @@ namespace TheSending.Runtime
         void Update()
         {
             var gm = GameManager.Instance;
-            if (!berjalan || sibuk || gm == null || gm.Dijeda) return;
+            if (!berjalan || sibuk || gm == null || gm.Dijeda || !zona.RakaDiDalam) return;   // di desa: seperti dulu, sutradara rumah diam
             var s = gm.State;
             if (s.MalamKe != 3 || s.Ending != Ending.Belum) return;
             if (sosokBerjalan) AturSosok();
@@ -334,30 +348,6 @@ namespace TheSending.Runtime
             gm.Tertangkap();
             // Jeda dilepas KameraAdegan.OnDisable saat scene dibongkar.
             gm.MuatScene(gm.SceneUntukState);
-        }
-
-        // Game Story Malam 3 butir 7: Raka pergi ke rumah Bu Sumi (K17-B: berjalan lewat Scene_Desa).
-        void SaatPintuDepan()
-        {
-            if (!berjalan || sibuk) return;
-            var s = State;
-            if (!TujuanMalam.Sudah(s, TujuanMalam.CabutPaku))
-                hud.Pikir("Aku tak bisa pergi selama Ibu menjerit. Aku cabut dulu paku di tiang kayu.");
-            else if (TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi))
-                hud.Pikir("Sudah larut. Aku tidak keluar lagi malam ini.");
-            else if (sosokBerjalan)
-                hud.Pikir("Gemerincing paku masih terdengar. Aku jangan keluar sekarang.");
-            else
-                StartCoroutine(KeRumahBuSumi());
-        }
-
-        IEnumerator KeRumahBuSumi()
-        {
-            sibuk = true;
-            adegan.Mulai();
-            suaraPintuDepan.Putar();
-            yield return kartu.StartCoroutine(kartu.KeHitam());
-            GameManager.Instance.MuatScene(PetaScene.Desa);   // AlurDesaMalam3 menaruh Raka di depan rumah keluarga
         }
 
         // Ending: muat Epilog (PetaScene.Untuk memilihnya saat Ending terisi).

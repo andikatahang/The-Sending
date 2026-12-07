@@ -21,15 +21,15 @@ namespace TheSending.Runtime
         [SerializeField] PanelDialog dialog;
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
-        [SerializeField] Transform titikMulai, titikPulang, bidikRanjang, bidikPintuDepan;
+        [SerializeField] Transform titikMulai, bidikRanjang, bidikPintuDepan;
         [SerializeField] Transform ibu;
         [SerializeField] Light[] lampuKamar;
-        [SerializeField] InteraktifAlur pintuDepan;
+        [SerializeField] ZonaRumah zona;   // 21.00 di dalam rumah: Laras berlari masuk; di luar: AlurDesaMalam6 langsung
         [SerializeField] PakaiAlat kainKafan;
         [SerializeField] PemutarTimeline timelineLarasMasuk;
         [SerializeField] GameObject larasMasuk;
         [SerializeField] DataDialog dialogKerasukan, dialogLarasMasuk, dialogLarasMasukTanpaObat;
-        [SerializeField] Suara suaraPintuDepan, suaraGeram, suaraLangkahLari;
+        [SerializeField] Suara suaraGeram, suaraLangkahLari;
 
         bool berjalan, sibuk, sidangDimulai;
 
@@ -37,14 +37,12 @@ namespace TheSending.Runtime
 
         void OnEnable()
         {
-            pintuDepan.Ditekan += SaatPintuDepan;
             kainKafan.Dipakai += SaatKainKafan;
             timelineLarasMasuk.Sinyal += SaatSinyal;
         }
 
         void OnDisable()
         {
-            pintuDepan.Ditekan -= SaatPintuDepan;
             kainKafan.Dipakai -= SaatKainKafan;
             timelineLarasMasuk.Sinyal -= SaatSinyal;
         }
@@ -61,12 +59,12 @@ namespace TheSending.Runtime
             var s = gm.State;
             if (s.MalamKe != 6) return;
             berjalan = true;
-            kartu.HitamSeketika();
             larasMasuk.SetActive(false);
-            pintuDepan.UbahPrompt("Keluar ke desa");
-            if (SidangWarga.SaatnyaSidang(s)) StartCoroutine(KeSidang(false));   // lanjut dari checkpoint 21.00
-            else if (string.IsNullOrEmpty(s.SceneAsal)) StartCoroutine(Pembuka());
-            else StartCoroutine(Pulang());
+            // Sudah 21.00 (checkpoint, atau muat ulang dari KeSidang/PemanggilSidang): AlurDesaMalam6 yang menjalankan sidang.
+            if (SidangWarga.SaatnyaSidang(s)) { sidangDimulai = true; return; }
+            if (PetaScene.DiLuarRumah(s)) return;   // kembali dari rumah Pakde: AlurDesaMalam5 menaruh Raka di desa
+            kartu.HitamSeketika();
+            StartCoroutine(Pembuka());   // Malam 6 tidak punya checkpoint lain selain awal malam dan 21.00
         }
 
         IEnumerator Pembuka()
@@ -111,20 +109,11 @@ namespace TheSending.Runtime
             foreach (var l in lampuKamar) l.enabled = true;
         }
 
-        // Kembali dari desa, "Lanjutkan", atau muat ulang.
-        IEnumerator Pulang()
-        {
-            sibuk = true;
-            pemain.Pindah(titikPulang);
-            yield return kartu.StartCoroutine(kartu.DariHitam());
-            sibuk = false;
-        }
-
         void Update()
         {
             var gm = GameManager.Instance;
             if (!berjalan || gm == null || gm.Dijeda || sibuk) return;
-            if (!sidangDimulai && SidangWarga.SaatnyaSidang(gm.State)) StartCoroutine(KeSidang(true));
+            if (!sidangDimulai && zona.RakaDiDalam && SidangWarga.SaatnyaSidang(gm.State)) StartCoroutine(KeSidang());
         }
 
         // M6 dicatat efek dialog kainKafan (media:M6).
@@ -139,34 +128,17 @@ namespace TheSending.Runtime
             if (nama == SinyalLangkahLaras) suaraLangkahLari.Putar();
         }
 
-        void SaatPintuDepan()
-        {
-            if (!berjalan || sibuk) return;
-            StartCoroutine(KeDesa());
-        }
-
-        IEnumerator KeDesa()
-        {
-            sibuk = true;
-            adegan.Mulai();
-            suaraPintuDepan.Putar();
-            yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(State, PetaScene.Desa);
-            GameManager.Instance.MuatScene(PetaScene.Desa);
-        }
-
-        IEnumerator KeSidang(bool adeganLaras)
+        // Pukul 21.00 dan Raka di rumah: Laras berlari masuk, lalu scene dimuat ulang (AlurDesaMalam6.Start memulai sidang).
+        IEnumerator KeSidang()
         {
             sidangDimulai = sibuk = true;
             var gm = GameManager.Instance;
             var s = gm.State;
             adegan.Mulai(bidikPintuDepan);
-            if (adeganLaras)
-            {
-                larasMasuk.SetActive(true);
-                yield return timelineLarasMasuk.PutarDanTunggu();
-                yield return dialog.MulaiDanTunggu(s.ObatSudahDiberikan ? dialogLarasMasuk : dialogLarasMasukTanpaObat);
-            }
+            zona.PintuDepan.AturLangsung(true);   // Laras masuk lewat pintu depan
+            larasMasuk.SetActive(true);
+            yield return timelineLarasMasuk.PutarDanTunggu();
+            yield return dialog.MulaiDanTunggu(s.ObatSudahDiberikan ? dialogLarasMasuk : dialogLarasMasukTanpaObat);
             yield return kartu.StartCoroutine(kartu.KeHitam());
             PetaScene.CatatAsal(s, PetaScene.Desa);
             gm.SimpanCheckpoint();   // K43-A

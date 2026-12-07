@@ -4,36 +4,33 @@ using UnityEngine;
 
 namespace TheSending.Runtime
 {
-    // Sutradara Scene_Desa pada Malam 4 (K26-A): pos ronda (pinjam tali, gosip K1/K2, bela atau diam), pulang lewat pintu rumah.
-    // Efek (barang, katanya, kepercayaan, bukti) ada di DataDialog; sutradara hanya memilih dialog dan memindah scene.
+    // Sutradara Scene_Desa pada Malam 4 (K26-A): pos ronda (pinjam tali, gosip K1/K2, bela atau diam). Keluar-masuk rumah
+    // lewat pintu depan tanpa muat; pikiran kedatangan saat ZonaRumah.Keluar pertama. Efek ada di DataDialog.
     public class AlurDesaMalam4 : MonoBehaviour
     {
-        [SerializeField] KartuTeks kartu;
-        [SerializeField] KameraAdegan adegan;
         [SerializeField] Hud hud;
-        [SerializeField] PemainGerak pemain;
         [SerializeField] PanelDialog panel;
-        [SerializeField] InteraktifAlur pintuRumah, pakJoko, warga;
-        [SerializeField] Transform titikDepanRumah;
-        [SerializeField] Suara suaraPintu, suasana;
+        [SerializeField] InteraktifAlur pakJoko, warga;
+        [SerializeField] Suara suasana;   // volumenya diatur ZonaRumah (hanya terdengar di luar)
+        [SerializeField] ZonaRumah zona;
         [SerializeField] DataDialog dialogPakJoko;   // pinjam tali + pengait
         [SerializeField] DataDialog dialogGosip;     // K1/K2 + pilihan bela/diam
         [SerializeField] DataDialog dialogB2;        // ayam cemani, hanya jika M4 sudah ditemukan
 
-        bool berjalan, sibuk, sudahJoko, sudahGosip;
+        bool berjalan, sibuk, sudahJoko, sudahGosip, sudahTiba;
 
         static GameState State => GameManager.Instance.State;
 
         void OnEnable()
         {
-            pintuRumah.Ditekan += SaatPintuRumah;
+            zona.Keluar += SaatKeluarRumah;
             pakJoko.Ditekan += SaatPakJoko;
             warga.Ditekan += SaatWarga;
         }
 
         void OnDisable()
         {
-            pintuRumah.Ditekan -= SaatPintuRumah;
+            zona.Keluar -= SaatKeluarRumah;
             pakJoko.Ditekan -= SaatPakJoko;
             warga.Ditekan -= SaatWarga;
         }
@@ -44,15 +41,18 @@ namespace TheSending.Runtime
             if (gm == null || gm.State.MalamKe != 4) return;
             berjalan = true;
             suasana.Putar();
-            kartu.HitamSeketika();
-            pemain.Pindah(titikDepanRumah);
+        }
+
+        void SaatKeluarRumah()
+        {
+            if (!berjalan || sudahTiba) return;
+            sudahTiba = true;
             StartCoroutine(Tiba());
         }
 
         IEnumerator Tiba()
         {
             sibuk = true;
-            yield return kartu.StartCoroutine(kartu.DariHitam());
             yield return hud.PikirDanTunggu("Kentongan terdengar dari pos ronda di ujung jalan. Ada yang ronda malam ini.",
                 "Aku minta tolong pinjam tali dan pengait di pos ronda.");
             sibuk = false;
@@ -80,21 +80,6 @@ namespace TheSending.Runtime
             if (!panel.Mulai(data, () => sibuk = false)) return false;
             sibuk = true;
             return true;
-        }
-
-        void SaatPintuRumah()
-        {
-            if (!berjalan || sibuk) return;
-            StartCoroutine(Pulang());
-        }
-
-        IEnumerator Pulang()
-        {
-            sibuk = true;
-            adegan.Mulai();
-            suaraPintu.Putar();
-            yield return kartu.StartCoroutine(kartu.KeHitam());
-            GameManager.Instance.MuatScene(PetaScene.Desa);   // jeda dilepas KameraAdegan.OnDisable saat scene dibongkar
         }
     }
 }

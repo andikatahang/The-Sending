@@ -5992,6 +5992,77 @@ Transform:
   m_Children: []
   m_Father: {fileID: 505692327}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &228995424
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 228995425}
+  - component: {fileID: 228995427}
+  - component: {fileID: 228995426}
+  m_Layer: 2
+  m_Name: ZonaRumah
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &228995425
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228995424}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.75, y: 2.98, z: 10.550003}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 505692327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &228995426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228995424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56777e0c4b7ed48439691403e422e1e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.ZonaRumah
+  pemain: {fileID: 416959313}
+  pintuDepan: {fileID: 1710338067}
+  suasanaLuar:
+  - {fileID: 306781582}
+  - {fileID: 629174048}
+--- !u!65 &228995427
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228995424}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 15.9, y: 8, z: 20.9}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &229666408
 GameObject:
   m_ObjectHideFlags: 0
@@ -12442,73 +12513,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4403822247377353863, guid: dc588b3ec1a0c49cf96c8d702f25ce51, type: 3}
   m_PrefabInstance: {fileID: 437327704}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &437924874
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 437924877}
-  - component: {fileID: 437924876}
-  - component: {fileID: 437924875}
-  m_Layer: 0
-  m_Name: PintuDepanMalam5
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &437924875
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437924874}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1f9ca52406984c45a38ec5c440d55cd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.InteraktifAlur
-  prompt: Keluar ke desa
---- !u!65 &437924876
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437924874}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.2, y: 2.1, z: 0.10000001}
-  m_Center: {x: 0, y: 1.05, z: 0}
---- !u!4 &437924877
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437924874}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.12}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 505692327}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &440108818
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13441,6 +13445,7 @@ MonoBehaviour:
   suaraTeriak: {fileID: 1411123707}
   suaraApi: {fileID: 557430811}
   musik: {fileID: 970378140}
+  zona: {fileID: 228995426}
 --- !u!4 &470841770
 Transform:
   m_ObjectHideFlags: 0
@@ -14618,7 +14623,6 @@ Transform:
   - {fileID: 1169218568}
   - {fileID: 1533120251}
   - {fileID: 1669314055}
-  - {fileID: 943833556}
   - {fileID: 1626801371}
   - {fileID: 370672645}
   - {fileID: 88851931}
@@ -14655,7 +14659,6 @@ Transform:
   - {fileID: 1237800906}
   - {fileID: 1234800228}
   - {fileID: 659294004}
-  - {fileID: 1749034299}
   - {fileID: 1458226844}
   - {fileID: 885743138}
   - {fileID: 1264616578}
@@ -14676,7 +14679,6 @@ Transform:
   - {fileID: 1424485656}
   - {fileID: 1008739370}
   - {fileID: 1303011108}
-  - {fileID: 437924877}
   - {fileID: 1267231215}
   - {fileID: 1140216234}
   - {fileID: 912009062}
@@ -14685,7 +14687,6 @@ Transform:
   - {fileID: 1654845355}
   - {fileID: 1012196745}
   - {fileID: 1418664897}
-  - {fileID: 820669768}
   - {fileID: 2076491154}
   - {fileID: 227321855}
   - {fileID: 1137816960}
@@ -14705,7 +14706,6 @@ Transform:
   - {fileID: 1327657458}
   - {fileID: 2111704643}
   - {fileID: 1172342152}
-  - {fileID: 717989894}
   - {fileID: 1790643897}
   - {fileID: 1940485633}
   - {fileID: 1088807974}
@@ -14730,6 +14730,7 @@ Transform:
   - {fileID: 1167355990}
   - {fileID: 1345545758}
   - {fileID: 207324825}
+  - {fileID: 228995425}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &506184553
@@ -20036,73 +20037,6 @@ Transform:
   - {fileID: 2029910843}
   m_Father: {fileID: 505692327}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &717989891
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 717989894}
-  - component: {fileID: 717989893}
-  - component: {fileID: 717989892}
-  m_Layer: 0
-  m_Name: PintuDepanMalam7
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &717989892
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 717989891}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1f9ca52406984c45a38ec5c440d55cd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.InteraktifAlur
-  prompt: Berangkat ke Watuireng
---- !u!65 &717989893
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 717989891}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.2, y: 2.1, z: 0.10000001}
-  m_Center: {x: 0, y: 1.05, z: 0}
---- !u!4 &717989894
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 717989891}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.12}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 505692327}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &718483299
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22651,73 +22585,6 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 505692327}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &820669765
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 820669768}
-  - component: {fileID: 820669767}
-  - component: {fileID: 820669766}
-  m_Layer: 0
-  m_Name: PintuDepanMalam6
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &820669766
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 820669765}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1f9ca52406984c45a38ec5c440d55cd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.InteraktifAlur
-  prompt: Keluar ke desa
---- !u!65 &820669767
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 820669765}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.2, y: 2.1, z: 0.10000001}
-  m_Center: {x: 0, y: 1.05, z: 0}
---- !u!4 &820669768
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 820669765}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25763,73 +25630,6 @@ Transform:
   - {fileID: 126390111}
   m_Father: {fileID: 505692327}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &943833553
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 943833556}
-  - component: {fileID: 943833555}
-  - component: {fileID: 943833554}
-  m_Layer: 0
-  m_Name: PintuDepanMalam3
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &943833554
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 943833553}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1f9ca52406984c45a38ec5c440d55cd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.InteraktifAlur
-  prompt: Pintu depan
---- !u!65 &943833555
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 943833553}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.2, y: 2.1, z: 0.10000001}
-  m_Center: {x: 0, y: 1.05, z: 0}
---- !u!4 &943833556
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 943833553}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.12}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 505692327}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &945701798
 GameObject:
   m_ObjectHideFlags: 0
@@ -28471,17 +28271,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42bd4886541a849018b34107f1e3db6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.AlurDesaMalam4
-  kartu: {fileID: 1508458710}
-  adegan: {fileID: 1508458711}
   hud: {fileID: 1508458708}
-  pemain: {fileID: 416959313}
   panel: {fileID: 1508458709}
-  pintuRumah: {fileID: 2108210697}
   pakJoko: {fileID: 2010406316}
   warga: {fileID: 1780273093}
-  titikDepanRumah: {fileID: 1692559002}
-  suaraPintu: {fileID: 1765742272}
   suasana: {fileID: 306781581}
+  zona: {fileID: 228995426}
   dialogPakJoko: {fileID: 11400000, guid: 79cb50388a0ff4bffbf982f8b5756bd7, type: 2}
   dialogGosip: {fileID: 11400000, guid: 37d661933a25143e4a867d744868bacd, type: 2}
   dialogB2: {fileID: 11400000, guid: 6e5a98ece77c440bfa700725e6bdc5b5, type: 2}
@@ -30535,12 +30330,10 @@ MonoBehaviour:
   kartu: {fileID: 1508458710}
   hud: {fileID: 1508458708}
   pemain: {fileID: 416959313}
-  pintuRumah: {fileID: 2108210697}
   pintuBuSumi: {fileID: 1689584872}
-  titikDepanRumah: {fileID: 1730091766}
   titikDepanBuSumi: {fileID: 846411805}
-  suaraPintu: {fileID: 1765742272}
   suaraKetuk: {fileID: 272530978}
+  zona: {fileID: 228995426}
 --- !u!4 &1118270770
 Transform:
   m_ObjectHideFlags: 0
@@ -30646,17 +30439,16 @@ MonoBehaviour:
   adegan: {fileID: 1508458711}
   hud: {fileID: 1508458708}
   pemain: {fileID: 416959313}
-  pintuRumah: {fileID: 2108210697}
   gerbangMakam: {fileID: 1125675566}
   pintuBuSumi: {fileID: 1122728763}
   pagarPakde: {fileID: 123944334}
-  titikDepanRumah: {fileID: 1541911356}
   titikDepanBuSumi: {fileID: 1009965619}
   titikDepanPakde: {fileID: 2138338696}
   palangMakam: {fileID: 1073886593}
   suaraPintu: {fileID: 1765742272}
   suaraKetuk: {fileID: 999399799}
   suasana: {fileID: 629174047}
+  zona: {fileID: 228995426}
 --- !u!4 &1122164820
 Transform:
   m_ObjectHideFlags: 0
@@ -34964,20 +34756,18 @@ MonoBehaviour:
   hud: {fileID: 1508458708}
   pemain: {fileID: 416959313}
   titikMulai: {fileID: 1140216234}
-  titikPulang: {fileID: 912009062}
   bidikRanjang: {fileID: 759140242}
   bidikPintuDepan: {fileID: 29435645}
   ibu: {fileID: 440108819}
   lampuKamar:
   - {fileID: 1036274782}
-  pintuDepan: {fileID: 820669766}
+  zona: {fileID: 228995426}
   kainKafan: {fileID: 900115834}
   timelineLarasMasuk: {fileID: 248338824}
   larasMasuk: {fileID: 1137816958}
   dialogKerasukan: {fileID: 11400000, guid: 26a9b7237ee8a4998981e8147dd72a15, type: 2}
   dialogLarasMasuk: {fileID: 11400000, guid: 05bb712e4cae1439ab87deaf60ac6768, type: 2}
   dialogLarasMasukTanpaObat: {fileID: 11400000, guid: 5378e605b7ef14487926f3a88d7c5fb0, type: 2}
-  suaraPintuDepan: {fileID: 1654845353}
   suaraGeram: {fileID: 1012196743}
   suaraLangkahLari: {fileID: 1418664895}
 --- !u!4 &1267231215
@@ -37990,13 +37780,11 @@ GameObject:
   - component: {fileID: 1408558499}
   - component: {fileID: 1408558498}
   - component: {fileID: 1408558497}
-  - component: {fileID: 1408558496}
   - component: {fileID: 1408558476}
   - component: {fileID: 1408558495}
   - component: {fileID: 1408558494}
   - component: {fileID: 1408558493}
   - component: {fileID: 1408558492}
-  - component: {fileID: 1408558491}
   - component: {fileID: 1408558490}
   - component: {fileID: 1408558489}
   - component: {fileID: 1408558488}
@@ -38007,10 +37795,7 @@ GameObject:
   - component: {fileID: 1408558483}
   - component: {fileID: 1408558482}
   - component: {fileID: 1408558481}
-  - component: {fileID: 1408558480}
-  - component: {fileID: 1408558479}
   - component: {fileID: 1408558478}
-  - component: {fileID: 1408558477}
   m_Layer: 0
   m_Name: Sutradara
   m_TagString: Untagged
@@ -38050,32 +37835,15 @@ MonoBehaviour:
   titikSumur: {fileID: 257474725}
   warga: {fileID: 1234800227}
   kerekan: {fileID: 728589551}
-  pintuDepan: {fileID: 1749034297}
+  zona: {fileID: 228995426}
   pintuBelakang: {fileID: 1654279310}
   daunPintuBelakang: {fileID: 584319004}
   sosok: {fileID: 647115757}
   cutsceneKejar: {fileID: 1237800904}
-  suaraPintuDepan: {fileID: 1458226842}
   suaraStinger: {fileID: 885743136}
   suaraDetak: {fileID: 1264616576}
   musikTegang: {fileID: 1505551634}
   suaraKetuk: {fileID: 88851929}
---- !u!114 &1408558477
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1408558475}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cabffc8096fba40d481bbc62d9d4bacf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.AktifDiMalam
-  dari: 7
-  sampai: 7
-  sasaran:
-  - {fileID: 717989891}
 --- !u!114 &1408558478
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38093,38 +37861,6 @@ MonoBehaviour:
   sasaran:
   - {fileID: 1656603082}
   - {fileID: 1707079064}
---- !u!114 &1408558479
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1408558475}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cabffc8096fba40d481bbc62d9d4bacf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.AktifDiMalam
-  dari: 6
-  sampai: 6
-  sasaran:
-  - {fileID: 820669765}
---- !u!114 &1408558480
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1408558475}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cabffc8096fba40d481bbc62d9d4bacf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.AktifDiMalam
-  dari: 5
-  sampai: 5
-  sasaran:
-  - {fileID: 437924874}
 --- !u!114 &1408558481
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38288,32 +38024,15 @@ MonoBehaviour:
   pemain: {fileID: 416959313}
   titikMulai: {fileID: 145579475}
   titikPulang: {fileID: 967368588}
-  pintuDepan: {fileID: 437924875}
   pintuLaras: {fileID: 1424485654}
+  zona: {fileID: 228995426}
   galiKendi: {fileID: 1609167909}
   kainKafan: {fileID: 900115834}
   dialogLaras: {fileID: 11400000, guid: 2bfe49817be41446fa4b949e5c806f2c, type: 2}
   dialogLarasTerkunci: {fileID: 11400000, guid: aab4b4c04d51a49549ba27da89630400, type: 2}
   dialogLarasTeh: {fileID: 11400000, guid: 8a4ea46aa5f62490387f11ece316908b, type: 2}
-  suaraPintuDepan: {fileID: 2024627310}
   suaraGali: {fileID: 969736624}
   suaraGelas: {fileID: 1140738382}
---- !u!114 &1408558491
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1408558475}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cabffc8096fba40d481bbc62d9d4bacf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.AktifDiMalam
-  dari: 4
-  sampai: 4
-  sasaran:
-  - {fileID: 1749034296}
 --- !u!114 &1408558492
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38378,22 +38097,6 @@ MonoBehaviour:
   sampai: 4
   sasaran:
   - {fileID: 350877740}
---- !u!114 &1408558496
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1408558475}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cabffc8096fba40d481bbc62d9d4bacf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.AktifDiMalam
-  dari: 3
-  sampai: 3
-  sasaran:
-  - {fileID: 943833553}
 --- !u!114 &1408558497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38532,7 +38235,7 @@ MonoBehaviour:
   - {fileID: 1239201720}
   - {fileID: 1318214148}
   - {fileID: 1861228659}
-  pintuDepan: {fileID: 943833554}
+  zona: {fileID: 228995426}
   pintuBelakang: {fileID: 584319004}
   sosok: {fileID: 647115757}
   suaraMotorDatang: {fileID: 1626801369}
@@ -38541,7 +38244,6 @@ MonoBehaviour:
   suaraDentang: {fileID: 1095968689}
   suaraJerit: {fileID: 1522895747}
   suaraCabut: {fileID: 1808732659}
-  suaraPintuDepan: {fileID: 485168885}
   suaraStinger: {fileID: 1658792513}
   suaraDetak: {fileID: 1159627942}
   musikTegang: {fileID: 518862797}
@@ -38806,6 +38508,7 @@ MonoBehaviour:
   panel: {fileID: 1508458709}
   teguranLaras: {fileID: 11400000, guid: 99cee25ebb76542c7a4cf9ad220df41c, type: 2}
   dentang: {fileID: 572573358}
+  zona: {fileID: 228995426}
 --- !u!114 &1408558519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43496,7 +43199,6 @@ MonoBehaviour:
   bidikRanjang: {fileID: 2007613026}
   bidikAnglo: {fileID: 945701799}
   titikBuSumiDapur: {fileID: 657684649}
-  pintuDepan: {fileID: 717989892}
   buSumi: {fileID: 1656603083}
   laras: {fileID: 1707079064}
   lingkaranGaram: {fileID: 1962055907}
@@ -43505,6 +43207,7 @@ MonoBehaviour:
   sosokJendela: {fileID: 272567381}
   pintuBelakang: {fileID: 584319004}
   sosok: {fileID: 647115757}
+  zona: {fileID: 228995426}
   timelineRitual: {fileID: 1172342150}
   dialogLingkaranGaram: {fileID: 11400000, guid: adea28b6bc47d1c4fa811c14850dbc52, type: 2}
   dialogRitualTerakhir: {fileID: 11400000, guid: 07bd0df3d277f7942b8b300baec82036, type: 2}
@@ -47329,7 +47032,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 5831175808789460572, guid: 8292b839c8102468384ed98def806e3d, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: e0fe56e503a274628957eb4cc377662b, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
@@ -49086,73 +48789,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 505692327}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1749034296
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1749034299}
-  - component: {fileID: 1749034298}
-  - component: {fileID: 1749034297}
-  m_Layer: 0
-  m_Name: PintuDepanMalam4
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1749034297
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1749034296}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1f9ca52406984c45a38ec5c440d55cd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.InteraktifAlur
-  prompt: Pintu depan
---- !u!65 &1749034298
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1749034296}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.2, y: 2.1, z: 0.10000001}
-  m_Center: {x: 0, y: 1.05, z: 0}
---- !u!4 &1749034299
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1749034296}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.12}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 505692327}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1753668477
 GameObject:
   m_ObjectHideFlags: 0
@@ -50510,7 +50146,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 0
+    m_Type: 1
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -59923,6 +59559,7 @@ MonoBehaviour:
   zonaAzan: {fileID: 1973576247}
   zonaBuSumi: {fileID: 1780315536}
   pintuRumah: {fileID: 2108210697}
+  prologRumah: {fileID: 1408558522}
   siluetBuSumi: {fileID: 907782479}
   tiraiJendela: {fileID: 512202761}
   lampuJendela: {fileID: 120328575}

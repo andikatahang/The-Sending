@@ -35,6 +35,7 @@ namespace TheSending.Runtime
         [SerializeField] DataDialog dialogPembuka, dialogBerhasil, dialogGagal, dialogDiam, dialogMenuduh;
         [SerializeField] DataDialog[] dialogTuduhan = new DataDialog[3], dialogBenar = new DataDialog[3], dialogSalah = new DataDialog[3];
         [SerializeField] Suara suaraKerumunan, suaraTeriak, suaraApi, musik;
+        [SerializeField] ZonaRumah zona;   // Raka di dalam rumah pukul 21.00: AlurMalam6 (Laras berlari masuk) lalu muat ulang
 
         bool berjalan, mulai;
 
@@ -69,7 +70,7 @@ namespace TheSending.Runtime
         void Update()
         {
             var gm = GameManager.Instance;
-            if (berjalan && !mulai && gm != null && !gm.Dijeda && SidangWarga.SaatnyaSidang(gm.State))
+            if (berjalan && !mulai && gm != null && !gm.Dijeda && !zona.RakaDiDalam && SidangWarga.SaatnyaSidang(gm.State))
                 StartCoroutine(Sidang(false));   // Raka sudah di desa saat 21.00
         }
 

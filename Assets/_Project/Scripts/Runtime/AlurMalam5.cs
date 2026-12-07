@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Sutradara Malam 5 di rumah keluarga (Game Story, Malam 5): gali kendi di pohon asem (M5), kain kafan (M6),
-    // bicara dengan Laras (teh jika ia mengunci diri), pintu depan ke desa (makam, rumah Pakde), lalu obat dan
+    // bicara dengan Laras (teh jika ia mengunci diri), keluar lewat pintu depan ke desa tanpa muat (makam, rumah Pakde), lalu obat dan
     // pergantian malam. Media dan tujuan dicatat lewat efek dialog; sutradara hanya mengurutkan.
     public class AlurMalam5 : MonoBehaviour
     {
@@ -20,10 +20,11 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] Transform titikMulai, titikPulang;
-        [SerializeField] InteraktifAlur pintuDepan, pintuLaras;
+        [SerializeField] InteraktifAlur pintuLaras;
+        [SerializeField] ZonaRumah zona;
         [SerializeField] PakaiAlat galiKendi, kainKafan;
         [SerializeField] DataDialog dialogLaras, dialogLarasTerkunci, dialogLarasTeh;
-        [SerializeField] Suara suaraPintuDepan, suaraGali, suaraGelas;
+        [SerializeField] Suara suaraGali, suaraGelas;
 
         bool berjalan, sibuk, petunjukObat, gantiDimulai;
 
@@ -31,7 +32,6 @@ namespace TheSending.Runtime
 
         void OnEnable()
         {
-            pintuDepan.Ditekan += SaatPintuDepan;
             pintuLaras.Ditekan += SaatPintuLaras;
             galiKendi.Dipakai += SaatGaliKendi;
             kainKafan.Dipakai += SaatKainKafan;
@@ -39,7 +39,6 @@ namespace TheSending.Runtime
 
         void OnDisable()
         {
-            pintuDepan.Ditekan -= SaatPintuDepan;
             pintuLaras.Ditekan -= SaatPintuLaras;
             galiKendi.Dipakai -= SaatGaliKendi;
             kainKafan.Dipakai -= SaatKainKafan;
@@ -57,9 +56,9 @@ namespace TheSending.Runtime
             var s = gm.State;
             if (s.MalamKe != 5) return;
             berjalan = true;
+            if (PetaScene.DiLuarRumah(s)) return;   // kembali dari rumah Bu Sumi/Pakde: AlurDesaMalam5 menaruh Raka di desa
             kartu.HitamSeketika();
-            pintuDepan.UbahPrompt("Keluar ke desa");
-            if (string.IsNullOrEmpty(s.SceneAsal) && !TujuanMalam.Sudah(s, TujuanMalam.GaliKendi)) StartCoroutine(Pembuka());
+            if (!TujuanMalam.Sudah(s, TujuanMalam.GaliKendi)) StartCoroutine(Pembuka());
             else StartCoroutine(Pulang());
         }
 
@@ -74,7 +73,7 @@ namespace TheSending.Runtime
             sibuk = false;
         }
 
-        // Kembali dari desa, "Lanjutkan", atau muat ulang.
+        // "Lanjutkan" atau muat ulang setelah kendi digali.
         IEnumerator Pulang()
         {
             sibuk = true;
@@ -88,7 +87,7 @@ namespace TheSending.Runtime
             var gm = GameManager.Instance;
             if (!berjalan || gm == null || gm.Dijeda) return;
             var s = gm.State;
-            if (sibuk || s.MalamKe != 5 || s.Ending != Ending.Belum || !TujuanMalam.MalamSelesai(s)) return;
+            if (sibuk || s.MalamKe != 5 || s.Ending != Ending.Belum || !TujuanMalam.MalamSelesai(s) || !zona.RakaDiDalam) return;
             if (!JamGim.ObatSelesai(s))
             {
                 if (!petunjukObat)
@@ -148,22 +147,6 @@ namespace TheSending.Runtime
             if (s.LarasMengunciDiri) yield return hud.PikirDanTunggu("Laras menangis dan mengunci pintu kamarnya. Aku terlalu keras padanya.",
                 "Mungkin teh hangat dari dapur bisa menenangkannya.");
             sibuk = false;
-        }
-
-        void SaatPintuDepan()
-        {
-            if (!berjalan || sibuk) return;
-            StartCoroutine(KeDesa());
-        }
-
-        IEnumerator KeDesa()
-        {
-            sibuk = true;
-            adegan.Mulai();
-            suaraPintuDepan.Putar();
-            yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(State, PetaScene.Desa);
-            GameManager.Instance.MuatScene(PetaScene.Desa);
         }
 
         bool KeEpilogJikaEnding(GameManager gm)

@@ -43,12 +43,17 @@ namespace TheSending.Runtime
                 enabled = false;
                 return;
             }
-            if (gm.State.MalamKe != 0) return;   // Malam 1 dan seterusnya diurus sutradara malam
-            pintuIbu.AturLangsung(true);   // Bidan Wulan berdiri di ambang pintu kamar Ibu
-            // Scene di-Play langsung dari editor dengan state baru: anggap Raka baru tiba.
-            TujuanMalam.Selesaikan(gm.State, TujuanMalam.TibaDiRumah);
-            pemain.Pindah(titikMulai);
+            // Malam 1 dan seterusnya diurus sutradara malam; sebelum tiba di rumah AlurProlog yang jalan (lalu memanggil Masuk).
+            if (gm.State.MalamKe != 0 || !TujuanMalam.Sudah(gm.State, TujuanMalam.TibaDiRumah)) return;
             kartu.HitamSeketika();
+            Masuk();   // "Lanjutkan" dari checkpoint Prolog di rumah
+        }
+
+        // Dipanggil AlurProlog di pintu rumah saat layar sudah hitam.
+        public void Masuk()
+        {
+            pintuIbu.AturLangsung(true);   // Bidan Wulan berdiri di ambang pintu kamar Ibu
+            pemain.Pindah(titikMulai);
             StartCoroutine(Sambutan());
         }
 

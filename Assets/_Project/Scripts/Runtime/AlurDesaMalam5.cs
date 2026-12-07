@@ -5,25 +5,27 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Sutradara Scene_Desa pada Malam 5 (K32-A): gerbang makam (makam ada di scene ini), rumah Bu Sumi, rumah Pakde, dan pulang.
-    // Titik muncul dari GameState.SceneAsal. Tidak ada checkpoint di desa.
+    // Rumah keluarga ada di scene ini (keluar tanpa muat, pikiran saat ZonaRumah.Keluar pertama). Kembali dari rumah
+    // Bu Sumi/Pakde: titik muncul dari GameState.SceneAsal. Tidak ada checkpoint di desa.
     public class AlurDesaMalam5 : MonoBehaviour
     {
         [SerializeField] KartuTeks kartu;
         [SerializeField] KameraAdegan adegan;
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
-        [SerializeField] InteraktifAlur pintuRumah, gerbangMakam, pintuBuSumi, pagarPakde;
-        [SerializeField] Transform titikDepanRumah, titikDepanBuSumi, titikDepanPakde;
+        [SerializeField] InteraktifAlur gerbangMakam, pintuBuSumi, pagarPakde;
+        [SerializeField] Transform titikDepanBuSumi, titikDepanPakde;
         [SerializeField] GameObject palangMakam;   // collider di celah gerbang makam; dimatikan saat makam terbuka
-        [SerializeField] Suara suaraPintu, suaraKetuk, suasana;
+        [SerializeField] Suara suaraPintu, suaraKetuk, suasana;   // suasana: volumenya diatur ZonaRumah
+        [SerializeField] ZonaRumah zona;
 
-        bool berjalan, sibuk, pesanPakde;
+        bool berjalan, sibuk, pesanPakde, sudahTiba;
 
         static GameState State => GameManager.Instance.State;
 
         void OnEnable()
         {
-            pintuRumah.Ditekan += SaatPintuRumah;
+            zona.Keluar += SaatKeluarRumah;
             gerbangMakam.Ditekan += SaatGerbangMakam;
             pintuBuSumi.Ditekan += SaatPintuBuSumi;
             pagarPakde.Ditekan += SaatPagarPakde;
@@ -31,7 +33,7 @@ namespace TheSending.Runtime
 
         void OnDisable()
         {
-            pintuRumah.Ditekan -= SaatPintuRumah;
+            zona.Keluar -= SaatKeluarRumah;
             gerbangMakam.Ditekan -= SaatGerbangMakam;
             pintuBuSumi.Ditekan -= SaatPintuBuSumi;
             pagarPakde.Ditekan -= SaatPagarPakde;
@@ -42,27 +44,38 @@ namespace TheSending.Runtime
             var gm = GameManager.Instance;
             if (gm == null || (gm.State.MalamKe != 5 && gm.State.MalamKe != 6) || SidangWarga.SaatnyaSidang(gm.State)) return;   // sidang diurus AlurDesaMalam6
             berjalan = true;
-            // Gerbang makam terbuka untuk dilewati hanya di Malam 5 setelah kendi digali.
-            bool makamTerbuka = gm.State.MalamKe == 5 && TujuanMalam.Sudah(gm.State, TujuanMalam.GaliKendi);
-            palangMakam.SetActive(!makamTerbuka);
-            gerbangMakam.gameObject.SetActive(!makamTerbuka);
+            AturGerbangMakam();
             suasana.Putar();
+            if (!PetaScene.DiLuarRumah(gm.State)) return;   // di rumah: AlurMalam5/6 yang bertindak
+            sudahTiba = true;
             kartu.HitamSeketika();
-            var asal = gm.State.SceneAsal;
-            pemain.Pindah(asal == PetaScene.RumahBuSumi ? titikDepanBuSumi
-                : asal == PetaScene.RumahPakde ? titikDepanPakde
-                : titikDepanRumah);
-            StartCoroutine(Tiba(asal == PetaScene.Desa || string.IsNullOrEmpty(asal)));
+            pemain.Pindah(gm.State.SceneAsal == PetaScene.RumahBuSumi ? titikDepanBuSumi : titikDepanPakde);
+            kartu.StartCoroutine(kartu.DariHitam());
         }
 
-        IEnumerator Tiba(bool dariRumah)
+        // Gerbang makam terbuka untuk dilewati hanya di Malam 5 setelah kendi digali (dicek lagi setiap keluar rumah).
+        void AturGerbangMakam()
+        {
+            bool makamTerbuka = State.MalamKe == 5 && TujuanMalam.Sudah(State, TujuanMalam.GaliKendi);
+            palangMakam.SetActive(!makamTerbuka);
+            gerbangMakam.gameObject.SetActive(!makamTerbuka);
+        }
+
+        void SaatKeluarRumah()
+        {
+            if (berjalan) AturGerbangMakam();
+            if (!berjalan || sudahTiba || SidangWarga.SaatnyaSidang(State)) return;
+            sudahTiba = true;
+            StartCoroutine(Tiba());
+        }
+
+        IEnumerator Tiba()
         {
             sibuk = true;
-            yield return kartu.StartCoroutine(kartu.DariHitam());
-            if (dariRumah && State.MalamKe == 6)
+            if (State.MalamKe == 6)
                 yield return hud.PikirDanTunggu("Jalan desa sepi. Dari arah balai dusun terdengar orang ramai.",
                     "Pakde ikut berkumpul di sana. Kalau masih butuh bukti, rumahnya ada di seberang rumah Bu Sumi.");
-            else if (dariRumah)
+            else
                 yield return hud.PikirDanTunggu("Makam desa di ujung utara jalan. Rumah Bu Sumi di selatan, rumah Pakde di seberangnya.");
             sibuk = false;
         }
@@ -104,18 +117,12 @@ namespace TheSending.Runtime
             yield return Pindah(PetaScene.RumahPakde, suaraPintu);
         }
 
-        void SaatPintuRumah()
-        {
-            if (Siap) StartCoroutine(Pindah(PetaScene.Desa, suaraPintu));
-        }
-
         IEnumerator Pindah(string scene, Suara suara)
         {
             sibuk = true;
             adegan.Mulai();
             suara.Putar();
             yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(State, PetaScene.Desa);
             GameManager.Instance.MuatScene(scene);   // jeda dilepas KameraAdegan.OnDisable saat scene dibongkar
         }
     }

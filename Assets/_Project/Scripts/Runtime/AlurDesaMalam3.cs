@@ -5,30 +5,32 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Sutradara Scene_Desa pada Malam 3 (K17-B): jalan malam dari rumah keluarga ke rumah Bu Sumi dan kembali.
-    // Raka muncul di depan rumah keluarga (berangkat) atau di depan rumah Bu Sumi (keluar dari sana). Prolog diurus AlurProlog.
+    // Rumah keluarga ada di scene ini: keluar lewat pintu depan tanpa muat (pikiran kedatangan saat ZonaRumah.Keluar pertama).
+    // Kembali dari Scene_RumahBuSumi: Raka dipindah ke depan rumah Bu Sumi. Prolog diurus AlurProlog.
     public class AlurDesaMalam3 : MonoBehaviour
     {
         [SerializeField] KameraAdegan adegan;
         [SerializeField] KartuTeks kartu;
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
-        [SerializeField] InteraktifAlur pintuRumah, pintuBuSumi;
-        [SerializeField] Transform titikDepanRumah, titikDepanBuSumi;
-        [SerializeField] Suara suaraPintu, suaraKetuk;
+        [SerializeField] InteraktifAlur pintuBuSumi;
+        [SerializeField] Transform titikDepanBuSumi;
+        [SerializeField] Suara suaraKetuk;
+        [SerializeField] ZonaRumah zona;
 
-        bool berjalan, sibuk;
+        bool berjalan, sibuk, sudahTiba;
 
         static GameState State => GameManager.Instance.State;
 
         void OnEnable()
         {
-            pintuRumah.Ditekan += SaatPintuRumah;
+            zona.Keluar += SaatKeluarRumah;
             pintuBuSumi.Ditekan += SaatPintuBuSumi;
         }
 
         void OnDisable()
         {
-            pintuRumah.Ditekan -= SaatPintuRumah;
+            zona.Keluar -= SaatKeluarRumah;
             pintuBuSumi.Ditekan -= SaatPintuBuSumi;
         }
 
@@ -38,17 +40,26 @@ namespace TheSending.Runtime
             if (gm == null || gm.State.MalamKe != 3) return;
             var s = gm.State;
             berjalan = true;
-            kartu.HitamSeketika();
             bool dariBuSumi = PetaScene.DiDepanRumahBuSumi(s);
-            pemain.Pindah(dariBuSumi ? titikDepanBuSumi : titikDepanRumah);
             pintuBuSumi.UbahPrompt(dariBuSumi ? "Pintu rumah Bu Sumi" : null);
-            StartCoroutine(Tiba(s, dariBuSumi));
+            if (!PetaScene.DiLuarRumah(s)) return;   // awal malam di rumah: AlurMalam3 yang bertindak
+            sudahTiba = true;
+            kartu.HitamSeketika();
+            pemain.Pindah(titikDepanBuSumi);
+            StartCoroutine(Tiba(s, dariBuSumi, true));
         }
 
-        IEnumerator Tiba(GameState s, bool dariBuSumi)
+        void SaatKeluarRumah()
+        {
+            if (!berjalan || sudahTiba) return;
+            sudahTiba = true;
+            StartCoroutine(Tiba(State, PetaScene.DiDepanRumahBuSumi(State), false));
+        }
+
+        IEnumerator Tiba(GameState s, bool dariBuSumi, bool dariHitam)
         {
             sibuk = true;
-            yield return kartu.StartCoroutine(kartu.DariHitam());
+            if (dariHitam) yield return kartu.StartCoroutine(kartu.DariHitam());
             if (!dariBuSumi)
             {
                 yield return hud.PikirDanTunggu("Kabutnya tebal sekali. Desa ini sepi kalau malam.",
@@ -70,15 +81,6 @@ namespace TheSending.Runtime
                 hud.Pikir("Sudah larut. Bu Sumi tidak akan membuka pintunya lagi malam ini.");
             else
                 StartCoroutine(Pindah(PetaScene.RumahBuSumi, suaraKetuk));
-        }
-
-        void SaatPintuRumah()
-        {
-            if (!berjalan || sibuk) return;
-            if (!TujuanMalam.Sudah(State, TujuanMalam.KunjungiSumi))
-                hud.Pikir("Aku harus menemui Bu Sumi dulu. Rumahnya di selatan, kanan jalan.");
-            else
-                StartCoroutine(Pindah(PetaScene.Desa, suaraPintu));
         }
 
         IEnumerator Pindah(string scene, Suara suara)

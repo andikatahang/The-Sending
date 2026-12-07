@@ -23,7 +23,8 @@ namespace TheSending.Runtime
         [SerializeField] Transform bidikGapura, bidikJendela, ojek;
         [SerializeField] PemutarTimeline timelineOjek, timelineBuSumi;
         [SerializeField] ZonaPemicu zonaSenter, zonaAzan, zonaBuSumi;
-        [SerializeField] InteraktifAlur pintuRumah;
+        [SerializeField] InteraktifAlur pintuRumah;   // hanya hidup di Prolog; malam lain pintu depan PintuKamar
+        [SerializeField] AlurPrologRumah prologRumah;
         [SerializeField] GameObject siluetBuSumi, tiraiJendela;
         [SerializeField] Light lampuJendela;
         [SerializeField] Suara suaraMotor, suaraAzan, suaraPintu, suaraDering;   // suara tokoh ditunda: percakapan telepon hanya teks
@@ -31,6 +32,7 @@ namespace TheSending.Runtime
         float kabutAkhir;
         bool sudahSenter, sudahAzan, sudahBuSumi, sedangMasuk;
         bool[] sudahMonolog;
+        Coroutine kabutTurun;
         System.Action[] pemicuMonolog;
 
         void OnEnable()
@@ -89,6 +91,7 @@ namespace TheSending.Runtime
                 enabled = false;
                 return;
             }
+            pintuRumah.gameObject.SetActive(true);
             kabutAkhir = RenderSettings.fogDensity;
             RenderSettings.fogDensity = KabutSebelumMagrib;
             kartu.HitamSeketika();
@@ -137,7 +140,7 @@ namespace TheSending.Runtime
             sudahAzan = true;
             suaraAzan.Putar();
             StartCoroutine(AzanSingkat());
-            StartCoroutine(KabutTurun());
+            kabutTurun = StartCoroutine(KabutTurun());
             hud.Pikir("Azan magrib. Sudah magrib rupanya.", "Kabutnya cepat sekali turun. Semoga Ibu baik-baik saja. Aku harus bergegas.");
         }
 
@@ -192,22 +195,25 @@ namespace TheSending.Runtime
             if (!sedangMasuk) StartCoroutine(MasukRumah());
         }
 
+        // Rumah ada di scene ini: tanpa muat scene. Layar tetap hitam; AlurPrologRumah.Masuk membukanya lagi.
         IEnumerator MasukRumah()
         {
             sedangMasuk = true;
             var gm = GameManager.Instance;
-            bool dimuat = false;
             adegan.Mulai();
             try
             {
                 suaraPintu.Putar();
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 TujuanMalam.Selesaikan(gm.State, TujuanMalam.TibaDiRumah);
-                gm.SimpanCheckpoint();              // "Lanjutkan" sesudah ini dimuat di rumah (PetaScene)
-                gm.MuatScene(gm.SceneUntukState);   // jeda adegan dilepas KameraAdegan.OnDisable saat scene dibongkar
-                dimuat = true;
+                gm.SimpanCheckpoint();              // "Lanjutkan" sesudah ini mulai di dalam rumah (AlurPrologRumah)
+                if (kabutTurun != null) StopCoroutine(kabutTurun);
+                RenderSettings.fogDensity = kabutAkhir;   // kabut kembali ke nilai awal scene
             }
-            finally { if (!dimuat) adegan.Selesai(); }   // gagal sebelum pindah scene: jangan biarkan gim terjeda
+            finally { adegan.Selesai(); }
+            pintuRumah.gameObject.SetActive(false);
+            prologRumah.Masuk();
+            enabled = false;   // sutradara Prolog desa selesai
         }
     }
 }
