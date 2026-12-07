@@ -32,6 +32,7 @@ namespace TheSending.Runtime
         PuzzleUrutan<Pasaran> puzzle = LilinSesaji.Buat(7);
         bool berjalan, sibuk, kejarBerjalan, obatTercatat;
         float kokokBerikut;
+        bool kokokPernah;   // pikiran hanya pada kokok pertama per kunjungan
 
         static GameState State => GameManager.Instance.State;
 
@@ -117,7 +118,9 @@ namespace TheSending.Runtime
             kokokBerikut = Time.time + KokokCemani.JedaDetik;
             suaraKokok.Putar();
             JamGim.Majukan(s, KokokCemani.Menit);
-            hud.Pikir("Ayam cemani berkokok ribut! Mbah Wiryo bergerak dalam semadinya. Aku harus menjauhi kandang.");
+            if (kokokPernah) hud.Tampilkan("Ayam cemani berkokok. Waktu berjalan lebih cepat.");
+            else hud.Pikir("Ayam cemani berkokok ribut! Mbah Wiryo bergerak dalam semadinya. Aku harus menjauhi kandang.");
+            kokokPernah = true;
         }
 
         void SaatLilin(LilinPasaran l)
