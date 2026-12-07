@@ -263,7 +263,7 @@ namespace TheSending.Runtime
             kartu = FindAnyObjectByType<KartuTeks>();
         }
 
-        // Pikiran Raka (K62): dialog "Raka" yang menjeda, lanjut dengan E. Diantre sampai tidak ada dialog, kartu, adegan, atau
+        // Pikiran Raka (K62): dialog "Raka" tanpa jeda (pemain tetap bisa bergerak), lanjut dengan E. Diantre sampai tidak ada dialog, kartu, adegan, atau
         // panel lain yang menjeda. Pikiran kembar berurutan cukup tampil sekali.
         public void Pikir(params string[] baris)
         {
@@ -291,7 +291,10 @@ namespace TheSending.Runtime
             if (panel == null) { foreach (var b in baris) Tampilkan(b); yield break; }
             var d = BuatPikiran(baris);
             while (panel.Terbuka || (kartu != null && kartu.Tampil)) yield return null;
-            while (!panel.Mulai(d, () => Destroy(d)))
+            // Di tengah adegan (gim sudah terjeda) pikiran ikut menjeda; selain itu pemain tetap bisa bergerak.
+            var gm = GameManager.Instance;
+            bool jeda = gm != null && (gm.Dijeda || gm.Sinematik);
+            while (!panel.Mulai(d, () => Destroy(d), jeda: jeda))
             {
                 if (d == null) yield break;   // data salah: PanelDialog sudah mencatat dan memanggil callback
                 yield return null;
@@ -332,7 +335,7 @@ namespace TheSending.Runtime
             }
             var d = BuatPikiran(antreanPikir.Dequeue());
             // Callback menghancurkan d, juga saat Mulai gagal karena data salah; tanpa Destroy kedua di sini.
-            panel.Mulai(d, () =>
+            panel.Mulai(d, jeda: false, saatSelesai: () =>
             {
                 Destroy(d);
                 if (antreanPikir.Count == 0) pikirTerakhir = null;   // pikiran yang sama boleh tampil lagi nanti

@@ -11,6 +11,7 @@ namespace TheSending.Runtime
 
         public Interaktif Sasaran { get; private set; }
         PemainGerak gerak;
+        PanelDialog panel;
 
         void Awake()
         {
@@ -29,6 +30,8 @@ namespace TheSending.Runtime
             var gm = GameManager.Instance;
             if (gm == null || gm.Dijeda || gm.State.Ending != Ending.Belum) return;
             if (gerak != null && gerak.Bersembunyi) return;   // TempatSembunyi sendiri yang membaca E untuk keluar
+            if (panel == null) panel = FindAnyObjectByType<PanelDialog>();
+            if (panel != null && panel.TerbukaTanpaJeda) return;   // E sedang melanjutkan pikiran Raka
 
             // Trigger (zona pemicu) tidak pernah menghalangi E; benda Interaktif wajib memakai collider biasa.
             if (Physics.Raycast(kamera.position, kamera.forward, out var hit, Jangkauan, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

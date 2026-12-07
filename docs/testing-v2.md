@@ -131,7 +131,8 @@ Penguji: ____________  Tanggal: ____________  Mesin: Mac / Windows
 |---|---|---|---|
 | 54 | HUD dekat tepi layar (sekitar 24 px): Keadaan Ibu dan hitung mundur kiri atas, jam dan nama malam tengah atas, tujuan kanan atas, senter dan kompas kanan bawah; tidak terpotong | | |
 | 55 | Kiri bawah: tiga baris petunjuk tombol kecil selama bermain; notifikasi tampil di atasnya, tidak bertumpuk, hilang sendiri | | |
-| 56 | Pikiran Raka di panel dialog (nama Raka, efek ketik, E lanjut, gim terjeda); saat dikejar jadi notifikasi | | |
+| 56 | Pikiran Raka di panel dialog (nama Raka, efek ketik, E lanjut); Raka tetap bisa berjalan WASD selama pikiran tampil, E tidak memicu benda di depannya; saat dikejar jadi notifikasi | | |
+| 56a | Setiap teks yang diketik (dialog, pikiran, telepon Prolog) berbunyi ketik pelan (FastTyping), berhenti saat teks penuh atau E ditekan | | |
 | 57 | Hotbar 5 kotak bawah tengah, nomor 1–5, kotak 1 bergambar tangan; tombol 1–5 memilih, bingkai putih; roda mouse juga menggulir | | |
 | 58 | Hotbar penuh: notifikasi "Kotak barang penuh. Buka [I] lalu seret ... ke kotak 2-5."; seret di [I] bekerja; menjawab pilihan dialog dengan angka tidak mengganti barang | | |
 | 59 | Tangan kanan memegang barang terpilih (ukuran wajar: mangkuk, garam, kelor, korek, bambu, abu, media); HP di tangan kiri saat senter menyala | | |
@@ -190,7 +191,8 @@ Nomor sama dengan "Feedback dan perbaikan" di `docs/testing-v1.md`. Isi OK bila 
 
 Tulis bernomor: apa yang ingin diubah dan di mana.
 
-1. 
+1. setiap teks beranimasi typewriting diberikan sfx FastTyping (baru ditambahkan) dengan volume yang kecil (**SUDAH DIPERBAIKI**)
+2. Subtitle dialog isi pikiran raka yang baru saja diubah itu mengganggu ketika pemain sedang menggerakkan karakter, sehingga solusinya karakter tetap bisa bergerak WASD dan subtitle tetap berjalan dengan menekan [E] (**SUDAH DIPERBAIKI**)
 
 ## Suntingan teks
 
