@@ -334,10 +334,9 @@ namespace TheSending.Runtime
             larasMalam2.SetActive(false);
             pemain.Pindah(titikKamarLaras);
             if (!dariCheckpoint) gm.SimpanCheckpoint();   // K12-A: checkpoint sebelum sekuens bersembunyi
-            string teks = dariCheckpoint
-                ? "Gemerincing paku terdengar dari ruang tengah."
-                : "Laras masuk ke kamarnya. Raka menemaninya sampai Laras tenang.\n\nLalu terdengar gemerincing paku dari ruang tengah.";
-            yield return kartu.StartCoroutine(kartu.Tampilkan(KalenderJawa.NamaMalam(2), teks, 5f));
+            if (dariCheckpoint) yield return kartu.StartCoroutine(kartu.Kedip(2f));   // K64: muat ulang = layar hitam tanpa teks
+            else yield return kartu.StartCoroutine(kartu.Tampilkan(KalenderJawa.NamaMalam(2),
+                "Laras masuk ke kamarnya. Raka menemaninya sampai Laras tenang.\n\nLalu terdengar gemerincing paku dari ruang tengah.", 5f));
             sembunyiBerjalan = true;
             sosok.gameObject.SetActive(true);
             musikTegang.Putar();

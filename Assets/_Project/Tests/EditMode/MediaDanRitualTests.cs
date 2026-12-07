@@ -215,5 +215,37 @@ namespace TheSending.Tests
             Assert.IsFalse(Inventaris.Punya(s, Inventaris.Abu));
             Assert.IsTrue(RitualPenangkal.BahanLengkap(s));
         }
+
+        // Malam 3: hotbar biasanya penuh (kunci gudang, linggis, tang, paku); bahan menggantikan barang yang tak dipakai lagi.
+        [Test]
+        public void BahanMenggantikanKunciGudangLaluLinggisSaatHotbarPenuh()
+        {
+            var s = new GameState { MalamKe = 3 };
+            foreach (var id in new[] { Inventaris.KunciGudang, Inventaris.Linggis, Inventaris.Tang }) Inventaris.Tambah(s, id);
+            MediaSantet.Temukan(s, Kode.M2);
+            RitualPenangkal.AmbilBahan(s, BahanRitual.Garam);   // garam + korek
+            CollectionAssert.AreEqual(new[] { Inventaris.Garam, Inventaris.KorekApi, Inventaris.Tang, Inventaris.MediaM2 }, s.Hotbar);
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.KunciGudang));   // tetap di inventaris
+            RitualPenangkal.AmbilBahan(s, BahanRitual.Kelor);   // tidak ada lagi yang bisa diganti: tang dan media tetap
+            CollectionAssert.AreEqual(new[] { Inventaris.Garam, Inventaris.KorekApi, Inventaris.Tang, Inventaris.MediaM2 }, s.Hotbar);
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.DaunKelor));
+        }
+
+        [Test]
+        public void BambuKembaliKeKotakAbuSetelahDikubur()
+        {
+            var s = new GameState { MalamKe = 3, KondisiIbu = 40 };
+            Inventaris.Tambah(s, Inventaris.Tang);
+            MediaSantet.Temukan(s, Kode.M1);
+            RitualPenangkal.Pelajari(s, dariBuSumi: true);   // hotbar: tang, boneka, garam, korek
+            Genggaman.Tukar(s, 4, Inventaris.BambuKuning);
+            var r = new RitualPenangkal(s, Kode.M1);
+            for (int i = 0; i < 5; i++) r.Lakukan(UrutanBenar[i]);
+            Inventaris.Tambah(s, Inventaris.Abu, Inventaris.BambuKuning);   // kelor masih di luar hotbar, sebelum bambu
+            int kotak = Array.IndexOf(s.Hotbar, Inventaris.Abu);
+            Assert.GreaterOrEqual(kotak, 0);
+            r.Lakukan(LangkahRitual.KuburAbu);
+            Assert.AreEqual(Inventaris.BambuKuning, s.Hotbar[kotak]);
+        }
     }
 }

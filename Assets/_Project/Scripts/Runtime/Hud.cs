@@ -40,8 +40,8 @@ namespace TheSending.Runtime
         KartuTeks kartu;
         readonly Queue<string[]> antreanPikir = new Queue<string[]>();
         string pikirTerakhir;
-        int jumlahBarang;
-        readonly HashSet<string> penuhDiumumkan = new HashSet<string>();
+        // Barang yang sudah dilihat HUD. Inventaris.Hapus tidak mengumumkan, jadi diselaraskan di setiap perubahan.
+        readonly HashSet<string> barangLama = new HashSet<string>();
 
         public void TampilkanBarIbu() => barIbuDipanggil = true;
         // Barang di tangan kanan Raka (kotak hotbar terpilih); null = tangan kosong atau scene tanpa tangan.
@@ -349,7 +349,8 @@ namespace TheSending.Runtime
             }
             gm.Berubah += SaatBerubah;
             gm.StateDiganti += SaatStateDiganti;
-            jumlahBarang = gm.State.Barang.Count;
+            barangLama.Clear();
+            barangLama.UnionWith(gm.State.Barang);
             PerbaruiTujuan();
         }
 
@@ -370,7 +371,8 @@ namespace TheSending.Runtime
             AturNotifikasi("");
             sisaNotifikasi = 0f;
             pesanTerakhir = null;
-            jumlahBarang = GameManager.Instance.State.Barang.Count;
+            barangLama.Clear();
+            barangLama.UnionWith(GameManager.Instance.State.Barang);
             PerbaruiTujuan();
         }
 
@@ -393,6 +395,7 @@ namespace TheSending.Runtime
 
         void SaatBerubah(Perubahan p)
         {
+            barangLama.IntersectWith(GameManager.Instance.State.Barang);   // barang dihapus (abu dikubur) = baru lagi bila didapat lagi
             if (p == Perubahan.Jam) { if (JamGim.ObatSelesai(GameManager.Instance.State) != obatSelesaiTerakhir) PerbaruiTujuan(); }
             else PerbaruiTujuan();
             switch (p)
@@ -421,12 +424,9 @@ namespace TheSending.Runtime
         // diberi tahu sekali per barang. Semua barang sejak perubahan terakhir diperiksa (garam + korek sekaligus).
         void HotbarPenuh(GameState s)
         {
-            int lama = jumlahBarang;
-            jumlahBarang = s.Barang.Count;
-            for (int i = System.Math.Max(lama, 0); i < s.Barang.Count; i++)   // berkurang (teh ke Laras) = tidak ada yang baru
+            foreach (string id in s.Barang)
             {
-                string id = s.Barang[i];
-                if (Genggaman.BisaDipegang(id) && System.Array.IndexOf(s.Hotbar, id) < 0 && penuhDiumumkan.Add(id))
+                if (barangLama.Add(id) && Genggaman.BisaDipegang(id) && System.Array.IndexOf(s.Hotbar, id) < 0)
                     Tampilkan($"Kotak barang penuh. Buka [I] lalu seret {Inventaris.Nama(id)} ke kotak 2-5.");
             }
         }

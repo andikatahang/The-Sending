@@ -186,7 +186,7 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             pemain.Pindah(titikRuangTengah);
-            yield return kartu.StartCoroutine(kartu.Tampilkan(KalenderJawa.NamaMalam(3), TujuanBab, 3f));
+            yield return kartu.StartCoroutine(kartu.Kedip(2f));   // K64: tanpa teks; tujuan tetap di HUD
             sibuk = false;
         }
 

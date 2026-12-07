@@ -32,7 +32,10 @@ namespace TheSending.Core
             if (Selesai)
             {
                 MediaSantet.Netralkan(s, media);
+                int kotakAbu = Array.IndexOf(s.Hotbar, Inventaris.Abu);
                 Inventaris.Hapus(s, Inventaris.Abu);   // abu sudah dikubur; bahan lain tidak habis
+                if (kotakAbu >= 0 && Array.IndexOf(s.Hotbar, Inventaris.BambuKuning) < 0)
+                    Genggaman.Tukar(s, kotakAbu + 1, Inventaris.BambuKuning);   // bambu kembali ke kotak abu (ditolak bila tak dipunya)
                 if (s.MalamKe == 3) TujuanMalam.Selesaikan(s, TujuanMalam.RitualPertama);   // tutorial Malam 3 (K20)
             }
             return benar;
@@ -57,8 +60,15 @@ namespace TheSending.Core
         internal static void BeriBahan(GameState s, BahanRitual bahan)
         {
             s.BahanRitual[(int)bahan] = true;
-            foreach (var id in BarangBahan(bahan)) Inventaris.Tambah(s, id);
+            foreach (var id in BarangBahan(bahan)) Inventaris.Tambah(s, id, TakDipakaiLagi(s));
         }
+
+        // Hotbar penuh: bahan mengambil kotak barang yang tidak dipakai lagi (gudang sudah terbuka, papan sudah dibongkar).
+        // Tang, media, dan bahan lain tidak pernah diganti.
+        static string TakDipakaiLagi(GameState s) =>
+            Array.IndexOf(s.Hotbar, Inventaris.KunciGudang) >= 0 ? Inventaris.KunciGudang
+            : Array.IndexOf(s.Hotbar, Inventaris.Linggis) >= 0 ? Inventaris.Linggis
+            : null;
 
         static string[] BarangBahan(BahanRitual bahan) =>
             bahan == BahanRitual.Garam ? new[] { Inventaris.Garam, Inventaris.KorekApi }
