@@ -137,41 +137,77 @@ Penguji: ____________  Tanggal: ____________  Mesin: Mac / Windows
 Tulis bernomor: apa yang ingin diubah dan di mana.
 
 1. Placeholder taruh tas Raka pada malam pertama dibuat transparant, jadi pemain tau interaksi di situ untuk menyimpan tas.
+   → Sudah diperbaiki (Finishing 2): tempat tas berupa tas transparan (`TempatTaruh`). Cek ulang.
 2. Isi pikiran raka seperti "Ibu terlihat kurus..." dikategorikan sebagai dialog juga dan ikut diposisikan di tengah dialog. 
+   → Sudah diperbaiki (Finishing 2): pikiran Raka tampil di panel dialog (`Hud.Pikir`), lanjut dengan E. Saat Sosok memburu, pikiran tetap notifikasi supaya gim tidak terjeda. Cek ulang.
 3. Teks instruksi seperti "[i] Untuk Inventaris" dan lainnya dituliskan di pojok kiri bawah dengan font yang kecil, dan muncul selama permainan.
+   → Sudah diperbaiki (Finishing 2): petunjuk tombol kecil di pojok kiri bawah, tampil selama bermain. Cek ulang.
 4. Padding dari HUD dibuat lebih kecil, agar tidak terlalu tengah.
+   → Sudah diperbaiki (Finishing 2): jarak tepi HUD dari 58 menjadi 24 px. Cek ulang.
 5. Pada sisi pintu Kamar mandi (yang tidak ada tekstur dinding kamar mandi) saya ingin ditambahkan tekstur kamar mandi
+   → Sudah diperbaiki (Finishing 2): dinding barat kamar mandi (sisi pintu) kini berubin. Cek ulang.
 6. Cutscene Raka mandi pada malam pertama dibuat black fade in (jeda 2 detik) fade out, tanpa trigger spasi untuk lanjut. 
+   → Sudah diperbaiki (Finishing 2): layar hitam, tahan 2 detik, terang lagi, tanpa Spasi (`KartuTeks.Kedip`). Cek ulang.
 7. Cutscene Membuat mie dibuat sama seperti cutscene raka mandi. Saya juga mau setelah cutscene muncul 2 mangkok, kemudian raka angkat satu persatu dari dapur menuju meja ruang tengah. tempat mangkoknya disimpan dibuat objek mangkok juga tapi lebih transparant, sama seperti tas tadi.
+   → Sudah diperbaiki (Finishing 2): masak mi memakai layar hitam yang sama; dua mangkuk dibawa satu per satu dari dapur ke meja ruang tengah, tempatnya berupa mangkuk transparan. Cek ulang.
 8. Cutscene mereka makan dalam keadaan diam juga dibuat hitam fade in (jeda 2 detik) fade out
+   → Sudah diperbaiki (Finishing 2): makan memakai layar hitam 2 detik. Cek ulang.
 9. Setelah makan, mangkok mereka berdua dipindahkan raka (pemain) satu persatu dari meja ruang tengah ke dapur dekat kompor.
+   → Sudah diperbaiki (Finishing 2): setelah makan, dua mangkuk dibawa satu per satu kembali ke meja dapur dekat kompor (tujuan baru `BereskanMangkuk`). Cek ulang.
 10. Cutscene raka tertidur juga dibuat fade in > jeda > fade out. 
+   → Sudah diperbaiki (Finishing 2): tidur memakai layar hitam 2 detik. Cek ulang.
 11. Hanya cutscene pergantian malam yang ada teks nya
+   → Sudah diperbaiki (Finishing 2): kartu bertulisan hanya judul Prolog, kartu Malam N, dan epilog/ending (K64). Kartu lain, termasuk tertangkap, menjadi layar hitam tanpa teks. Cek ulang.
 12. kata Teplok di malam pertama setelah ibu muntah itu diganti jadi lilin aja.
+   → Sudah diperbaiki (Finishing 2): Laras kini berkata "aku nyalakan lilin saja". Cek ulang.
 13. dialog isi pikiran raka kan disatukan di dialog percakapan, jadi kalo misal "Lantai ini kopong, butuh linggis untuk membukanya" diubah jadi seperti ngomong dengan diri sendiri "Lantai ini kopong, aku butuh..."
+   → Sudah diperbaiki (Finishing 2): pikiran ditulis orang pertama ("Aku butuh linggis...") di Prolog sampai Malam 7. Cek ulang.
 14. Items yang ada di panel HUD tengah bawah bisa diganti dengan tombol 1-5, 1 itu default (tangan kosong). Kalo dapat item baru, nanti boxnya nambah
+   → Sudah diperbaiki (Finishing 2), berbeda sedikit: hotbar selalu 5 kotak tetap (1 = tangan kosong, 2–5 barang), tombol 1–5. Kotak tidak bertambah; barang baru mengisi kotak kosong, dan jika penuh bisa diseret di panel [I]. Cek ulang.
 15. SFX cutscene pocong lewat waktu baru buka gudang diganti jadi musik mencekam
+   → Sudah diperbaiki (Finishing 2): musik tegang saat sosok lewat di celah gudang, memudar sesudahnya. Cek ulang.
 16. ![gambar Scene Mbah wiryo datang](image.png) Dari scene ini, terlihat laras menghadap ke yang  salah
+   → Sudah diperbaiki (Finishing 2): Laras diputar menghadap Mbah Wiryo (sedikit ke kamera). Cek ulang.
 17. Di dialog raka dan laras setelah bertemu mbah wiryo, jangan ada pose yang ditulis ke dialog seperti "memeluk lutut", kalo memang posenya itu, mending dibuat cutscene singkat kemudian Laras berganti pose
+   → Sudah diperbaiki (Finishing 2): arahan pose dihapus dari semua dialog; Laras berganti pose duduk di ranjangnya lewat layar hitam singkat. Cek ulang.
 18. Nah isi pikiran raka dituliskan dalam dialog seperti saat raka menemukan kotak sepatu bapak pada malam 3
+   → Sudah diperbaiki (Finishing 2): sama dengan butir 2 dan 13. Cek ulang.
 19. Setiap pintu defaultnya tertutup.
+   → Sudah diperbaiki (Finishing 2): semua pintu kamar mulai tertutup. Pintu belakang rumah keluarga terkunci di Malam 1–2. Cek ulang.
 20. Dialog dengan ibu Sumi yang opsi 3 harus ke belakang rumah bu sumi, tapi pintunya dihalangi objek. Tambahkan pintu yang bisa buka tutup pada belakang rumah bu sumi dan belakang rumah ibu raka.
+   → Sudah diperbaiki (Finishing 2): rak botol yang menghalangi dipindah ke dinding timur; pintu belakang buka-tutup di rumah Bu Sumi dan rumah keluarga. Cek ulang.
 21. Objek yang sudah dikumpulkan raka seperti Garam, daun kelor, media santet, korek api, bilah bambu itu ditampilkan dalam item, pemain mengganti ganti item itu sesuai urutan menggunakan panel box inventaris di tengah bawah (input 1-5). Pemain juga bisa mengganti box inventaris yang dipegang dengan membuka panel inventaris [i] dan drag item yang ingin diganti
+   → Sudah diperbaiki (Finishing 2), berbeda sedikit: ritual dikerjakan dengan memegang barang di hotbar lalu E di anglo (media, garam, daun kelor, korek, bambu). Benda di meja ritual tidak bisa diklik lagi. Cek ulang.
 22. Setelah raka mengaduk menggunaka bilah bambu untuk netralkan santet, tambahkan interaksi pada anglo untuk mengambil abu. kemudian raka berdialog sendiri untuk membuang abu itu ke belakang rumah
+   → Sudah diperbaiki (Finishing 2): setelah mengaduk, E di anglo "Ambil abu", lalu pikiran Raka menyuruh mengubur abu di pekarangan belakang. Cek ulang.
 23. Cutscene nunggu di kursi samping ibu dibuat fade in > jeda > fade out. kecuali cutscene pergantian malam
+   → Sudah diperbaiki (Finishing 2): kursi tunggu memakai layar hitam 2 detik. Cek ulang.
 24. Malam ke-4 terasa aneh karena tiba tiba pemain diminta ke sumur belakang tanpa ada dialog dengan orang rumah seperti laras atau ibu, kurang hidup storynya
+   → Sudah diperbaiki (Finishing 2): Malam 4 dibuka dialog Laras (air sumur bau, Ibu muntah, pinjam tali di pos ronda). Cek ulang.
 25. Malam 4 ini banyak yang tidak masuk logika, seperti tiba tiba ada warga yang di belakang rumah setelah puzzle tarik sumur
+   → Sudah diperbaiki (Finishing 2): warga kini mengetuk pintu depan karena mendengar ribut, lalu menuduh Bu Sumi saat melihat rambut (K63). Cek ulang.
 26. Alur dan petunjuknya tidak terlihat mengalir, panel Tab juga akan membigungkan pemain karena memang susah dipahami dan tidak jelas buat apa saja tulisa tulisan itu. aku pengen dibuat lebih mudah dipahami aja, jangan terlalu banyak informasi agar pemain tidak frustasi dan malam memainkan game. Buat sederhana aja gamestorynya yang penting mencapai ending dan masuk logika cerita
+   → Sudah diperbaiki (Finishing 2): Jurnal tinggal Papan Bukti dan Buku Harian dengan teks ringkas; pikiran Raka menyebut langkah berikutnya. Cek ulang.
 27. Petunjuk gali kendi juga kurang jelas, pemain susah jika menebak dan membuat frustasi
+   → Sudah diperbaiki (Finishing 2): pikiran Raka menyebut kompas menunjuk pohon asem dan pacul di gudang; pesan alat kurang ditulis ulang. Cek ulang.
 28. Makam di desa dibuat satu scene utama saja, sehingga tidak ada cutscene untuk menuju maknm
+   → Sudah diperbaiki (Finishing 2): makam kini bagian dari `Scene_Desa` (gerbang terbuka di Malam 5 setelah gali kendi); `Scene_Makam` dihapus. Cek ulang.
 29. Di petunjuk disuruh bandingkan tanah, tapi tidak jelas. saya pengen petunjuk gini diperjelas dengan dialog raka berbicara sendiri agar memudahkan pemain apa yang harus dilakukan. Lakukan yang sama untuk yang lainnya agar mudah dimainkan
+   → Sudah diperbaiki (Finishing 2): pikiran Raka menjelaskan bandingkan tanah dan langkah lain di Malam 4–7. Cek ulang.
 30. Catatan catatan yang tidak jelas dan tidak termasuk dari puzzle game dihilangin aja biar ga bingungin pemain
+   → Sudah diperbaiki (Finishing 2): tab Catatan dihapus; Buku Harian hanya halaman puzzle (K61). Cek ulang.
 31. Setiap pemain diberikan animasi berjalan ketika mereka berjalan agar tidak kaku jalannya. Kalau anda bisa buatkan, buatkan saja
+   → Sudah diperbaiki (Finishing 2): semua tokoh NPC berjalan dengan animasi (`GerakTokoh`); kerumunan Malam 6 dan Laras yang berlari masuk di Malam 6 sebelumnya diam kaku. Raka orang pertama tanpa tubuh, jadi hanya tangannya yang mengayun. Cek ulang.
 32. Puzzle pada malam 6 yang warga demo ke rumah bu sumi, itu tidak jelas cara mainnya dan kurang informatif. aku pengen dibuat dialog saja seperti dialog yang bisa memilih opsi 1..n gitu.
+   → Sudah diperbaiki (Finishing 2): sidang kini dialog dengan pilihan 1–4 per tuduhan (`PanelSidang` dihapus). Cek ulang.
 33. Malam 7 setelah rumah bu sumi terbakar tidak jelas tujuannya ke mana, membuat pemain bingung. Tambahkan dialog agar pemain tau tujuannya ngapain. Saya pengen setelah rumah sumi terbakar, langsung aja ending Fitnah daripada malam 7 tidak ada apa apa selain dikejar pocong.
+   → Sudah diperbaiki (Finishing 2): sidang gagal langsung ke ending Fitnah setelah rumah Bu Sumi terbakar; Malam 7 jalur Fitnah hanya tersisa untuk save lama. Cek ulang.
 34. Saat ending fitnah, dialog pakde darmo setelah pemakaman ibu dibuat seperti percakapan pada prolog awal. 
+   → Sudah diperbaiki (Finishing 2): Pakde bicara lewat dialog bergaya telepon Prolog (teks putih di tengah). Cek ulang.
 35. Cutscene kepercayaan boleh dihomati, tapi tuduhan harus dibuktikan.... itu dihilangkan saja, terlalu aneh
+   → Sudah diperbaiki (Finishing 2): pesan penutup dan kartu "Pesan" tiap ending dihapus. Cek ulang.
 36. Aku pengen jika daftar ending pemain belum penuh, maka bisa melanjutkan permainan dan mulai dari hari ending tersebut terjadi. Misal malam 6 itu endingnya fitnah, maka pemain bisa melanjutkan permainan yang dimulai dari awal malam tersebut (malam 6) sehingga tidak mengulang dari 0.
+   → Sudah diperbaiki (Finishing 2), berbeda sedikit: selama Daftar Ending belum 4/4, "Lanjutkan" memulai dari awal malam tempat ending terjadi (K66). Setelah ending Terlambat, Kondisi Ibu dinaikkan ke minimal 25 supaya tidak langsung kalah lagi. Cek ulang.
 
 ## Suntingan teks
 
