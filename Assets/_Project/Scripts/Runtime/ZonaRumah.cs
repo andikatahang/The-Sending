@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TheSending.Core;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace TheSending.Runtime
     // Kotak (collider trigger) yang menutup seluruh interior rumah keluarga dan pekarangan belakang, tanpa emper.
     // RakaDiDalam dihitung dari posisi pemain; Masuk/Keluar dipicu saat pemain melewati batas (bukan saat awal scene,
     // supaya Pindah di Start sutradara tidak terhitung). Saat masuk, SceneAsal dikosongkan (checkpoint berikutnya = di rumah).
-    // Juga memegang aturan pintu depan (PintuDepanRumah, hanya dari dalam) dan memudarkan suasana desa saat masuk.
+    // Juga memegang aturan pintu depan (PintuDepanRumah dari dalam dan dari emper), penantian tamu, dan memudarkan suasana desa saat masuk.
     [RequireComponent(typeof(BoxCollider))]
     public class ZonaRumah : MonoBehaviour
     {
@@ -31,10 +32,37 @@ namespace TheSending.Runtime
             kotak = GetComponent<BoxCollider>();
             volumeLuar = Volume(suasanaLuar);
             pintuDepan.AlasanTerkunci = () =>
-                RakaDiDalam && GameManager.Instance != null
-                    ? PintuDepanRumah.AlasanTerkunci(GameManager.Instance.State,
-                        FindAnyObjectByType<SosokSantet>() != null)
-                    : null;
+                adaTamu || GameManager.Instance == null ? null
+                : RakaDiDalam ? PintuDepanRumah.AlasanTerkunci(GameManager.Instance.State, FindAnyObjectByType<SosokSantet>() != null)
+                : PintuDepanRumah.AlasanTerkunciDariLuar(GameManager.Instance.State);
+        }
+
+        bool adaTamu;
+
+        // Tamu mengetuk (Malam 2-4): pintu depan berprompt "Buka pintu", juga saat aturan malam menguncinya; jam dan
+        // pemain tetap jalan sampai E, lalu daun terbuka. Sutradara memanggil TamuPergi di akhir adegan.
+        public IEnumerator TungguTamuDibukakan()
+        {
+            adaTamu = true;
+            bool dibuka = false;
+            void Saat() => dibuka = true;
+            pintuDepan.Atur(false);   // Malam 4: pintu yang dibiarkan terbuka ditutup dulu
+            pintuDepan.PromptAlih = () => "Buka pintu";
+            pintuDepan.Dialihkan += Saat;
+            try { while (!dibuka) yield return null; }
+            finally
+            {
+                pintuDepan.Dialihkan -= Saat;
+                pintuDepan.PromptAlih = null;
+            }
+            pintuDepan.Atur(true);           // bunyi pintu
+            pintuDepan.AturLangsung(true);   // adegan menjeda ayunan, jadi daun langsung terbuka
+        }
+
+        public void TamuPergi()
+        {
+            pintuDepan.AturLangsung(false);
+            adaTamu = false;
         }
 
         static float[] Volume(AudioSource[] a)

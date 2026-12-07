@@ -28,6 +28,7 @@ namespace TheSending.Runtime
         [SerializeField] Transform titikMulai, titikTamu, titikLarasTamu, titikKamarLaras, bidikWiryo, bidikLaras, bidikCelah;
         [SerializeField] PemutarTimeline timelineCelah;
         [SerializeField] PintuKamar pintuGudang;
+        [SerializeField] ZonaRumah zona;   // pintu depan: Wiryo menunggu di emper sampai Raka membukakan
         [SerializeField] InteraktifAlur bacaBoneka, bicaraLaras;
         [SerializeField] PapanLantai papan;
         [SerializeField] ZonaPemicu zonaPapan, zonaGudang, zonaKamarRaka;
@@ -249,25 +250,24 @@ namespace TheSending.Runtime
             sibuk = true;
             var gm = GameManager.Instance;
             suaraKetuk.Putar();
+            mbahWiryo.SetActive(true);   // sudah berdiri di emper, menghadap pintu depan
             yield return hud.PikirDanTunggu("Ada yang mengetuk pintu depan. Malam-malam begini, siapa yang bertamu?");
-            adegan.Mulai();
+            yield return zona.TungguTamuDibukakan();   // jam dan pemain tetap jalan sampai E di pintu depan
+            pemain.Pindah(titikTamu);
+            larasMalam2.SetActive(true);
+            larasMalam2.transform.SetPositionAndRotation(titikLarasTamu.position, titikLarasTamu.rotation);
+            adegan.Mulai(bidikWiryo);
             try
             {
-                yield return kartu.StartCoroutine(kartu.KeHitam());
-                pemain.Pindah(titikTamu);
-                larasMalam2.SetActive(true);
-                larasMalam2.transform.SetPositionAndRotation(titikLarasTamu.position, titikLarasTamu.rotation);
-                mbahWiryo.SetActive(true);
-                adegan.Bidik(bidikWiryo);
-                yield return kartu.StartCoroutine(kartu.DariHitam());
                 yield return dialog.MulaiDanTunggu(dialogWiryo);   // pilihan: serahkan (serahkan:M1) atau simpan
                 adegan.Bidik(bidikLaras);
                 yield return dialog.MulaiDanTunggu(dialogBisikan);
                 yield return Guncang.Posisi(larasVisual, LamaGemetar, 0.015f);
-                yield return kartu.StartCoroutine(kartu.KeHitam());
+                yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
                 mbahWiryo.SetActive(false);
                 larasMalam2.SetActive(false);
                 larasKamar.SetActive(true);   // Laras berlari ke kamarnya
+                zona.TamuPergi();
             }
             finally { adegan.Selesai(); }
             if (KeEpilogJikaEnding(gm)) yield break;   // menyerahkan boneka = Kondisi Ibu -8

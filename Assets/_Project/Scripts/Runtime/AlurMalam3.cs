@@ -24,6 +24,7 @@ namespace TheSending.Runtime
         [SerializeField] PemainGerak pemain;
         [SerializeField] DataDialog dialogPakde, dialogLarasSetelahPakde;
         [SerializeField] Transform titikMulai, titikTamu, titikKamarRaka, titikGudang, titikRuangTengah, titikPulang, titikMunculSosok, bidikPakde, bidikIbu;
+        [SerializeField] Transform titikLaras, bidikLaras;   // Laras di ruang tengah sesudah Pakde pergi (sama dengan Malam 4)
         [SerializeField] Transform ibu;   // visual Ibu di ranjang; diguncang saat menjerit
         [SerializeField] GameObject pakde, laras, buahTangan, dempul, pakuSaka;
         [SerializeField] PakuDiSaka[] paku = new PakuDiSaka[0];
@@ -137,24 +138,26 @@ namespace TheSending.Runtime
         IEnumerator PakdeDatang(GameState s)
         {
             suaraMotorDatang.Putar();
-            adegan.Mulai();
+            suaraKetuk.Putar();
+            pakde.SetActive(true);   // di emper, buah tangan di tangan
+            yield return hud.PikirDanTunggu("Ada motor berhenti di depan, lalu pintu depan diketuk. Siapa yang datang?");
+            yield return zona.TungguTamuDibukakan();
+            pemain.Pindah(titikTamu);
+            adegan.Mulai(bidikPakde);
             try
             {
-                suaraKetuk.Putar();
-                yield return kartu.StartCoroutine(kartu.KeHitam());
-                pemain.Pindah(titikTamu);
-                pakde.SetActive(true);
-                buahTangan.SetActive(true);
-                adegan.Bidik(bidikPakde);
-                yield return kartu.StartCoroutine(kartu.DariHitam());
                 yield return dialog.MulaiDanTunggu(dialogPakde);   // efek: katanya:K4, tujuan:PakdeDatang
                 yield return hud.PikirDanTunggu("\"Sudah ada pembeli\"... Pakde buru-buru sekali soal tanah itu.",
                     "Itu baru omongan Pakde, belum ada buktinya. Kucatat di Jurnal sebagai KATANYA.");
-                yield return kartu.StartCoroutine(kartu.KeHitam());
+                yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
                 pakde.SetActive(false);
+                zona.TamuPergi();
+                buahTangan.SetActive(true);   // buah tangan kini di meja ruang tengah
                 suaraMotorPergi.Putar();
-                // M3-2: Laras muncul sebentar di ruang tengah (tempat Pakde tadi berdiri).
+                // M3-2: Laras muncul sebentar di ruang tengah.
                 laras.SetActive(true);
+                pemain.Pindah(titikLaras);
+                adegan.Bidik(bidikLaras);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
                 yield return dialog.MulaiDanTunggu(dialogLarasSetelahPakde);
                 yield return kartu.StartCoroutine(kartu.KeHitam());
@@ -191,7 +194,12 @@ namespace TheSending.Runtime
             sibuk = false;
         }
 
-        void SaatKeluarRumah() => diLuar = true;
+        // Hanya keluar yang diizinkan aturan pintu (sebelum ke Bu Sumi) yang dihitung: melangkah ke emper sesudah
+        // berkunjung lalu masuk lagi tidak mengulang Pulang (checkpoint dan pikiran).
+        void SaatKeluarRumah()
+        {
+            if (berjalan && PintuDepanRumah.AlasanTerkunci(State, false) == null) diLuar = true;
+        }
 
         // Melangkah masuk lewat pintu depan (ZonaRumah sudah mengosongkan SceneAsal).
         void SaatMasukRumah()

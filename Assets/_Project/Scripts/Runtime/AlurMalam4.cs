@@ -22,14 +22,12 @@ namespace TheSending.Runtime
         [SerializeField] PemainGerak pemain;
         [SerializeField] DataDialog dialogWargaMenuduh;   // efek katanya:K3 (Task 7)
         [SerializeField] DataDialog dialogLaras;          // K63: Laras membuka malam
-        [SerializeField] Transform titikMulai, titikPulang, titikMunculSosok, titikWarga;   // titikWarga: bidikan pintu depan dari dalam
-        [SerializeField] Transform titikDepanPintu;       // Raka di dalam pintu depan saat warga datang
+        [SerializeField] Transform titikMulai, titikPulang, titikMunculSosok, titikWarga;   // titikWarga: bidikan dari samping emper
+        [SerializeField] Transform titikDepanPintu;       // Raka di ambang pintu depan saat warga datang
         [SerializeField] Transform titikLaras, bidikLaras;
         [SerializeField] GameObject laras;                // Laras di ruang tengah (objek yang sama dengan Malam 3)
-        [SerializeField] Renderer daunPintuDepan;         // disembunyikan selama warga di ambang (pintu terbuka)
-        [SerializeField] GameObject emperDepan;           // lantai 4 x 2 m di luar pintu depan, hanya selama adegan warga
         [SerializeField] Transform titikSumur;            // halaman belakang dekat sumur: awal ulang kejaran
-        [SerializeField] GameObject warga;                // dua warga di luar pintu depan; mati di luar adegan
+        [SerializeField] GameObject warga;                // dua warga di emper; hanya dari ketukan sampai adegan selesai
         [SerializeField] KerekanSumur kerekan;
         [SerializeField] ZonaRumah zona;
         [SerializeField] ZonaPemicu pintuBelakang;        // trigger di ambang pintu belakang dapur: lolos dari kejaran
@@ -228,25 +226,21 @@ namespace TheSending.Runtime
             sibuk = true;
             if (baruLolos) yield return hud.PikirDanTunggu("Aku lolos... Gemerincing paku itu sudah hilang.");
             suaraKetuk.Putar();
-            adegan.Mulai();
+            warga.SetActive(true);   // dua warga di emper, menghadap pintu depan
+            yield return hud.PikirDanTunggu("Ada yang mengetuk pintu depan. Pasti ada yang mendengar keributan tadi.");
+            yield return zona.TungguTamuDibukakan();
+            pemain.Pindah(titikDepanPintu);
+            adegan.Mulai(titikWarga);
             try
             {
-                yield return kartu.StartCoroutine(kartu.KeHitam());
-                warga.SetActive(true);
-                emperDepan.SetActive(true);
-                daunPintuDepan.enabled = false;   // Raka membukakan pintu depan
-                pemain.Pindah(titikDepanPintu);
-                adegan.Bidik(titikWarga);
-                yield return kartu.StartCoroutine(kartu.DariHitam());
                 if (dialogWargaMenuduh != null) yield return dialog.MulaiDanTunggu(dialogWargaMenuduh);
                 else Debug.LogError("AlurMalam4: dialogWargaMenuduh belum diisi.", this);
-                yield return kartu.StartCoroutine(kartu.KeHitam());
+                yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             }
             finally
             {
                 warga.SetActive(false);
-                emperDepan.SetActive(false);
-                daunPintuDepan.enabled = true;
+                zona.TamuPergi();
                 adegan.Selesai();
             }
             yield return kartu.StartCoroutine(kartu.DariHitam());

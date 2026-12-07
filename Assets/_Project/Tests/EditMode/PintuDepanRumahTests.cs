@@ -50,5 +50,15 @@ namespace TheSending.Tests
             s.LolosKejaranWiryo = true;
             Assert.AreEqual(PintuDepanRumah.PesanBuSumiMenunggu, PintuDepanRumah.AlasanTerkunci(s, false));
         }
+
+        [Test]
+        public void DariLuarTerkunciHanyaDiPrologSebelumTiba()
+        {
+            var s = new GameState { MalamKe = 0 };
+            Assert.AreEqual(PintuDepanRumah.PesanBelumTiba, PintuDepanRumah.AlasanTerkunciDariLuar(s));
+            TujuanMalam.Selesaikan(s, TujuanMalam.TibaDiRumah);
+            Assert.IsNull(PintuDepanRumah.AlasanTerkunciDariLuar(s));
+            Assert.IsNull(PintuDepanRumah.AlasanTerkunciDariLuar(new GameState { MalamKe = 3 }));
+        }
     }
 }
