@@ -343,6 +343,7 @@ namespace TheSending.Runtime
         void Mulai()
         {
             var gm = GameManager.Instance;
+            gm.HapusSave();          // termasuk snapshot awal malam
             gm.MulaiBaru();
             gm.SimpanCheckpoint();   // langsung menimpa save lama, supaya Lanjutkan tidak memuat permainan sebelumnya
             gm.MuatScene(gm.SceneUntukState);

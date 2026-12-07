@@ -306,7 +306,7 @@ namespace TheSending.Runtime
                     dimuat = true;
                     yield break;
                 }
-                gm.SimpanCheckpoint();            // checkpoint awal Malam 5
+                gm.SimpanAwalMalam();             // checkpoint awal Malam 5
                 gm.MuatScene(gm.SceneUntukState);
                 dimuat = true;
             }

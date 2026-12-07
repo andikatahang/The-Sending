@@ -116,7 +116,7 @@ namespace TheSending.Runtime
             }
             finally { adegan.Selesai(); }
             PergantianMalam.Lanjut(s);   // Prolog -> Malam 1: jam dan Kondisi Ibu tidak berubah
-            gm.SimpanCheckpoint();       // checkpoint awal Malam 1
+            gm.SimpanAwalMalam();        // checkpoint awal Malam 1
             malam1.Mulai();
         }
     }

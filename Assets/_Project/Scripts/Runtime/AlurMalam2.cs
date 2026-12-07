@@ -414,7 +414,7 @@ namespace TheSending.Runtime
                     dimuat = true;
                     yield break;
                 }
-                gm.SimpanCheckpoint();            // checkpoint awal Malam 3
+                gm.SimpanAwalMalam();             // checkpoint awal Malam 3
                 gm.MuatScene(gm.SceneUntukState); // AlurMalam3 menampilkan kartu Malam 3 dan Pakde datang
                 dimuat = true;
             }

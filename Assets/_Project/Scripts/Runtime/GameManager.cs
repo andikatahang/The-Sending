@@ -107,7 +107,9 @@ namespace TheSending.Runtime
         }
 
         public bool SimpanCheckpoint() => Checkpoint.Simpan(Folder, State);
+        public bool SimpanAwalMalam() => Checkpoint.SimpanAwalMalam(Folder, State);   // K66: hanya saat malam baru dimulai
         public void HapusSave() => BerkasSave.Hapus(Folder);
+        public void SetelahEnding() => Checkpoint.SetelahEnding(Folder, PenyimpanEnding.Muat());
 
         // Desain 4.2. Posisi pemain dikembalikan oleh scene malam (titik mulai checkpoint), bukan di sini.
         public void Tertangkap()

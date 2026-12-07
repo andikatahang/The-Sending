@@ -384,7 +384,7 @@ namespace TheSending.Runtime
                     dimuat = true;
                     yield break;
                 }
-                gm.SimpanCheckpoint();            // checkpoint awal Malam 4
+                gm.SimpanAwalMalam();             // checkpoint awal Malam 4
                 gm.MuatScene(gm.SceneUntukState);   // AlurMalam4 memulai Malam 4
                 dimuat = true;
             }

@@ -21,7 +21,7 @@ namespace TheSending.Runtime
     }
 
     // Sutradara Scene_Epilog (K50-A): GameManager memuat scene ini begitu State.Ending terisi. Memutar bidikan ending itu,
-    // lalu menghapus save (K52) dan kembali ke menu utama. Tidak ada pemain. Kartu pesan penutup dihapus (butir 35).
+    // lalu save menjadi awal malam ending itu atau dihapus jika Daftar Ending penuh (K52, K66) dan kembali ke menu utama. Tidak ada pemain. Kartu pesan penutup dihapus (butir 35).
     public class AlurEpilog : MonoBehaviour
     {
         static readonly Color KabutPagi = new Color32(0x9A, 0x9C, 0x98, 0xFF), AmbienPagi = new Color32(0x6A, 0x66, 0x5E, 0xFF);
@@ -104,7 +104,7 @@ namespace TheSending.Runtime
                 yield return kartu.KeHitam();
                 if (director != null) director.Stop();
             }
-            gm.HapusSave();
+            gm.SetelahEnding();   // K66: daftar ending belum penuh = Lanjutkan dari awal malam ending ini
             gm.MulaiBaru();
             gm.MuatScene(GameManager.SceneMenuUtama);
         }

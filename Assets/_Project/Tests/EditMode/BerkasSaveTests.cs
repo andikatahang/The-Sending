@@ -102,5 +102,52 @@ namespace TheSending.Tests
             LogAssert.Expect(LogType.Warning, new Regex("Save rusak"));
             Assert.IsNull(Checkpoint.MuatSetelahTertangkap(folder));
         }
+
+        [Test]
+        public void SimpanAwalMalamMenulisSaveUtamaDanSnapshot()
+        {
+            Assert.IsTrue(Checkpoint.SimpanAwalMalam(folder, new GameState { MalamKe = 5, KondisiIbu = 30 }));
+            Assert.AreEqual(5, BerkasSave.Baca(folder).MalamKe);
+            Assert.IsTrue(File.Exists(BerkasSave.JalurAwalMalam(folder)));
+        }
+
+        [Test]
+        public void SetelahEndingBelumPenuh_SaveUtamaMenjadiAwalMalam()
+        {
+            Checkpoint.SimpanAwalMalam(folder, new GameState { MalamKe = 6, KondisiIbu = 30 });
+            Checkpoint.Simpan(folder, new GameState { MalamKe = 6, KondisiIbu = 12, Ending = Ending.Fitnah });
+            Checkpoint.SetelahEnding(folder, CatatanEnding.Tambah(0, Ending.Fitnah));
+            var s = BerkasSave.Baca(folder);
+            Assert.AreEqual(6, s.MalamKe);
+            Assert.AreEqual(30, s.KondisiIbu);
+            Assert.AreEqual(Ending.Belum, s.Ending);
+        }
+
+        [Test]
+        public void SetelahEndingPenuh_SemuaSaveDihapus()
+        {
+            Checkpoint.SimpanAwalMalam(folder, new GameState { MalamKe = 7 });
+            int penuh = 0;
+            foreach (var e in CatatanEnding.Urutan) penuh = CatatanEnding.Tambah(penuh, e);
+            Checkpoint.SetelahEnding(folder, penuh);
+            Assert.IsFalse(BerkasSave.Ada(folder));
+            Assert.IsFalse(File.Exists(BerkasSave.JalurAwalMalam(folder)));
+        }
+
+        [Test]
+        public void SetelahEndingTanpaSnapshot_SaveDihapus()
+        {
+            Checkpoint.Simpan(folder, new GameState { MalamKe = 3, Ending = Ending.Terlambat });
+            Checkpoint.SetelahEnding(folder, CatatanEnding.Tambah(0, Ending.Terlambat));
+            Assert.IsFalse(BerkasSave.Ada(folder));
+        }
+
+        [Test]
+        public void HapusJugaMenghapusSnapshot()
+        {
+            Checkpoint.SimpanAwalMalam(folder, new GameState { MalamKe = 2 });
+            BerkasSave.Hapus(folder);
+            Assert.IsFalse(File.Exists(BerkasSave.JalurAwalMalam(folder)));
+        }
     }
 }

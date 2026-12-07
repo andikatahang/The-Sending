@@ -4,19 +4,23 @@ using UnityEngine;
 
 namespace TheSending.Core
 {
-    // Satu slot save: <folder>/checkpoint.json.
+    // Satu slot save: <folder>/checkpoint.json, plus snapshot awal malam <folder>/awal-malam.json (K66).
     public static class BerkasSave
     {
         public const string NamaFile = "checkpoint.json";
+        public const string NamaFileAwalMalam = "awal-malam.json";
 
         public static string Jalur(string folder) => Path.Combine(folder, NamaFile);
+        public static string JalurAwalMalam(string folder) => Path.Combine(folder, NamaFileAwalMalam);
         public static bool Ada(string folder) => File.Exists(Jalur(folder));
 
         // Tulis ke .tmp dulu lalu ganti file lama, supaya save lama tidak rusak jika gim mati saat menulis.
-        public static void Tulis(string folder, GameState s)
+        public static void Tulis(string folder, GameState s) => TulisKe(folder, Jalur(folder), s);
+        public static void TulisAwalMalam(string folder, GameState s) => TulisKe(folder, JalurAwalMalam(folder), s);
+
+        static void TulisKe(string folder, string tujuan, GameState s)
         {
             Directory.CreateDirectory(folder);
-            string tujuan = Jalur(folder);
             string sementara = tujuan + ".tmp";
             File.WriteAllText(sementara, SaveData.KeJson(s));
             if (File.Exists(tujuan)) File.Replace(sementara, tujuan, null);
@@ -49,11 +53,23 @@ namespace TheSending.Core
             }
         }
 
+        // Save utama diganti snapshot awal malam. false jika belum ada snapshot (pemain lama).
+        public static bool PulihkanAwalMalam(string folder)
+        {
+            if (!File.Exists(JalurAwalMalam(folder))) return false;
+            File.Copy(JalurAwalMalam(folder), Jalur(folder), true);
+            return true;
+        }
+
+        // Menghapus save utama dan snapshot awal malam.
         public static void Hapus(string folder)
         {
             if (!Directory.Exists(folder)) return;
-            File.Delete(Jalur(folder));   // aman jika file tidak ada
-            File.Delete(Jalur(folder) + ".tmp");
+            foreach (var jalur in new[] { Jalur(folder), JalurAwalMalam(folder) })
+            {
+                File.Delete(jalur);   // aman jika file tidak ada
+                File.Delete(jalur + ".tmp");
+            }
         }
     }
 }

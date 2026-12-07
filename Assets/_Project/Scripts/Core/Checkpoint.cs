@@ -26,6 +26,40 @@ namespace TheSending.Core
             }
         }
 
+        // Checkpoint awal malam: save utama plus snapshot yang tidak ditimpa checkpoint tengah malam (K66).
+        public static bool SimpanAwalMalam(string folder, GameState s)
+        {
+            if (!Simpan(folder, s)) return false;
+            try
+            {
+                BerkasSave.TulisAwalMalam(folder, s);
+                return true;
+            }
+            catch (IOException e)
+            {
+                Debug.LogWarning($"Snapshot awal malam gagal disimpan: {e.Message}");
+                return false;
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                Debug.LogWarning($"Snapshot awal malam gagal disimpan: {e.Message}");
+                return false;
+            }
+        }
+
+        // Akhir epilog (K66): Daftar Ending belum penuh = "Lanjutkan" mulai dari awal malam tempat ending terjadi;
+        // penuh atau tanpa snapshot = semua save dihapus.
+        public static void SetelahEnding(string folder, int catatanEnding)
+        {
+            try
+            {
+                if (CatatanEnding.Jumlah(catatanEnding) < CatatanEnding.JumlahEnding && BerkasSave.PulihkanAwalMalam(folder)) return;
+            }
+            catch (IOException e) { Debug.LogWarning($"Snapshot awal malam gagal dipulihkan: {e.Message}"); }
+            catch (UnauthorizedAccessException e) { Debug.LogWarning($"Snapshot awal malam gagal dipulihkan: {e.Message}"); }
+            BerkasSave.Hapus(folder);
+        }
+
         // Desain 4.2: muat checkpoint, kurangi 5, lalu simpan ulang supaya penalti tidak hilang
         // saat pemain keluar gim. null jika belum ada checkpoint.
         public static GameState MuatSetelahTertangkap(string folder)

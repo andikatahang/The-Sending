@@ -492,7 +492,7 @@ namespace TheSending.Runtime
                     dimuat = true;
                     yield break;
                 }
-                gm.SimpanCheckpoint();            // checkpoint awal Malam 2
+                gm.SimpanAwalMalam();             // checkpoint awal Malam 2
                 // Rumah dimuat ulang untuk Malam 2: lampu menyala lagi, paku dan teplok hilang. Kartu bab ditampilkan AlurMalam2.
                 gm.MuatScene(gm.SceneUntukState);
                 dimuat = true;
