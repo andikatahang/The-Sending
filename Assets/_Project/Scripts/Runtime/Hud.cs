@@ -25,7 +25,7 @@ namespace TheSending.Runtime
 
         VisualElement hotbar;
         string hotbarTerakhir;
-        VisualElement blokIbu, jamBlok, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
+        VisualElement petunjukTombol, blokIbu, jamBlok, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
         VisualElement isiIbu, isiBaterai, isiNapas, isiTarik, penandaTempo;
         Label jam, malam, hitungMundur, tujuan, teksNotifikasi, teksPrompt;
         bool barIbuDipanggil;   // instance, bukan static: bar Ibu tampil di prolog sejak sambutan Laras
@@ -91,17 +91,17 @@ namespace TheSending.Runtime
             t.style.fontSize = 44;
 
             blokIbu = UiTk.Kotak(akar);
-            Pos(blokIbu, kiri: 58, atas: 54);
+            Pos(blokIbu, kiri: 24, atas: 24);
             blokIbu.style.width = 300;
             var lbl = UiTk.Teks(blokIbu, "Keadaan Ibu");
             lbl.style.fontSize = 22; lbl.style.color = Terang; lbl.style.marginBottom = 8; Bayang(lbl);
             Bar(blokIbu, out isiIbu, 8, Darah);
             hitungMundur = UiTk.Teks(akar, "");
-            Pos(hitungMundur, kiri: 58, atas: 112);
+            Pos(hitungMundur, kiri: 24, atas: 82);
             hitungMundur.style.fontSize = 20; hitungMundur.style.color = Redup; Bayang(hitungMundur);
 
             jamBlok = UiTk.Kotak(akar);
-            Pos(jamBlok, kiri: 0, kanan: 0, atas: 43);
+            Pos(jamBlok, kiri: 0, kanan: 0, atas: 13);
             jamBlok.style.alignItems = Align.Center;
             jam = UiTk.Teks(jamBlok, "");
             jam.style.fontSize = 36; jam.style.color = Terang; Bayang(jam);
@@ -109,14 +109,14 @@ namespace TheSending.Runtime
             malam.style.fontSize = 20; malam.style.color = Redup; Bayang(malam);
 
             tujuan = UiTk.Teks(akar, "");
-            Pos(tujuan, kanan: 58, atas: 54);
+            Pos(tujuan, kanan: 24, atas: 24);
             tujuan.style.width = 510;
             tujuan.style.fontSize = 22; tujuan.style.color = Terang; Bayang(tujuan);
             tujuan.style.whiteSpace = WhiteSpace.Normal;
             tujuan.style.unityTextAlign = TextAnchor.UpperRight;
 
             senterBaris = UiTk.Kotak(akar);
-            Pos(senterBaris, kanan: 58, bawah: 54);
+            Pos(senterBaris, kanan: 24, bawah: 24);
             senterBaris.style.flexDirection = FlexDirection.Row;
             senterBaris.style.alignItems = Align.Center;
             var sl = UiTk.Teks(senterBaris, "Senter");
@@ -130,7 +130,7 @@ namespace TheSending.Runtime
             teksPrompt.style.fontSize = 24; teksPrompt.style.color = Terang; Bayang(teksPrompt);
 
             notifikasi = UiTk.Kotak(akar);
-            Pos(notifikasi, kiri: 58, bawah: 124);   // di atas hotbar (bawah 24 + tinggi <= 84)
+            Pos(notifikasi, kiri: 24, bawah: 104);   // di atas label petunjuk tombol (bawah 24 + 3 baris sekitar 66 + jarak)
             notifikasi.style.maxWidth = Length.Percent(40);
             notifikasi.style.backgroundColor = Latar;
             notifikasi.style.paddingLeft = 14; notifikasi.style.paddingRight = 14;
@@ -177,6 +177,14 @@ namespace TheSending.Runtime
             var pk = UiTk.Teks(petunjuk, "[Tahan E] menarik kerekan");
             pk.style.fontSize = 22; pk.style.color = Terang; Bayang(pk);
             blokKerekan.style.display = DisplayStyle.None;
+
+            petunjukTombol = UiTk.Kotak(akar);
+            Pos(petunjukTombol, kiri: 24, bawah: 24);
+            foreach (var baris in new[] { "[WASD] jalan  [Shift] lari", "[E] interaksi  [F] senter  [Q] foto  [C] kompas", "[I] inventaris  [Tab] jurnal  [1-5] barang  [Esc] jeda" })
+            {
+                var pt = UiTk.Teks(petunjukTombol, baris);
+                pt.style.fontSize = 16; pt.style.color = new Color(1f, 1f, 1f, 0.7f);
+            }
 
             hotbar = UiTk.Kotak(akar);
             Pos(hotbar, kiri: 0, kanan: 0, bawah: 24);
@@ -397,6 +405,7 @@ namespace TheSending.Runtime
             bool barIbu = s.MalamKe >= 1 || barIbuDipanggil;
             blokIbu.style.display = barIbu ? tampil : DisplayStyle.None;
             titik.style.display = jamBlok.style.display = senterBaris.style.display = prompt.style.display = tampil;
+            petunjukTombol.style.display = gm.State.Ending == Ending.Belum ? tampil : DisplayStyle.None;
             tujuan.style.display = tujuan.text.Length == 0 ? DisplayStyle.None : tampil;
             PerbaruiHotbar(gm, tampil);
             PutarPikir(gm);
