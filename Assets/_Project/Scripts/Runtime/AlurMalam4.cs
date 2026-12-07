@@ -27,6 +27,7 @@ namespace TheSending.Runtime
         [SerializeField] Transform titikLaras, bidikLaras;
         [SerializeField] GameObject laras;                // Laras di ruang tengah (objek yang sama dengan Malam 3)
         [SerializeField] Renderer daunPintuDepan;         // disembunyikan selama warga di ambang (pintu terbuka)
+        [SerializeField] GameObject emperDepan;           // lantai 4 x 2 m di luar pintu depan, hanya selama adegan warga
         [SerializeField] Transform titikSumur;            // halaman belakang dekat sumur: awal ulang kejaran
         [SerializeField] GameObject warga;                // dua warga di luar pintu depan; mati di luar adegan
         [SerializeField] KerekanSumur kerekan;
@@ -222,6 +223,7 @@ namespace TheSending.Runtime
             {
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 warga.SetActive(true);
+                emperDepan.SetActive(true);
                 daunPintuDepan.enabled = false;   // Raka membukakan pintu depan
                 pemain.Pindah(titikDepanPintu);
                 adegan.Bidik(titikWarga);
@@ -233,6 +235,7 @@ namespace TheSending.Runtime
             finally
             {
                 warga.SetActive(false);
+                emperDepan.SetActive(false);
                 daunPintuDepan.enabled = true;
                 adegan.Selesai();
             }
