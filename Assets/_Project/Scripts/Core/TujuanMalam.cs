@@ -89,7 +89,7 @@ namespace TheSending.Core
                 case BukaLemari: return "Buka lemari Bapak di kamar Ibu";
                 case TaruhTas: return "Taruh tas di kamarmu";
                 case Mandi: return "Mandi dulu di kamar mandi";
-                case SajikanMakan: return "Bawa dua mangkuk mi ke meja ruang tengah";
+                case SajikanMakan: return "Masak mi di dapur, lalu bawa dua mangkuk ke meja ruang tengah";
                 case MakanBersama: return "Ajak Laras makan di ruang tengah";
                 case BereskanMangkuk: return "Bawa mangkuk kembali ke dapur";
                 case Tidur: return "Istirahat di kamarmu";

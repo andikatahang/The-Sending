@@ -66,7 +66,7 @@ namespace TheSending.Tests
         {
             var s = new GameState { MalamKe = 1, MenitGim = 19 * 60f };
             foreach (var id in new[] { "TaruhTas", "Mandi" }) s.TujuanSelesai.Add(id);
-            Assert.AreEqual("Bawa dua mangkuk mi ke meja ruang tengah", TujuanMalam.BarisHud(s));
+            Assert.AreEqual("Masak mi di dapur, lalu bawa dua mangkuk ke meja ruang tengah", TujuanMalam.BarisHud(s));
             s.TujuanSelesai.Add("SajikanMakan"); s.TujuanSelesai.Add("MakanBersama");
             Assert.AreEqual("Bawa mangkuk kembali ke dapur", TujuanMalam.BarisHud(s));
         }
