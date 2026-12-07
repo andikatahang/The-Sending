@@ -17,6 +17,7 @@ namespace TheSending.Runtime
         [SerializeField] Transform titikMulai, bidikIbu;
         [SerializeField] GameObject bidanWulan;
         [SerializeField] ZonaPemicu zonaKamarIbu;
+        [SerializeField] PintuKamar pintuIbu;
         [SerializeField] AlurMalam1 malam1;
 
         bool bidanPamit, masukKamar;
@@ -43,6 +44,7 @@ namespace TheSending.Runtime
                 return;
             }
             if (gm.State.MalamKe != 0) return;   // Malam 1 dan seterusnya diurus sutradara malam
+            pintuIbu.AturLangsung(true);   // Bidan Wulan berdiri di ambang pintu kamar Ibu
             // Scene di-Play langsung dari editor dengan state baru: anggap Raka baru tiba.
             TujuanMalam.Selesaikan(gm.State, TujuanMalam.TibaDiRumah);
             pemain.Pindah(titikMulai);

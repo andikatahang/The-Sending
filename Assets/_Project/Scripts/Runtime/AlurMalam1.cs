@@ -21,6 +21,7 @@ namespace TheSending.Runtime
         [SerializeField] DataDialog dialogPenutup;
         [SerializeField] Transform titikMulai, titikBangun, bidikAmbang, ibu;
         [SerializeField] ZonaPemicu zonaAmbang;
+        [SerializeField] PintuKamar pintuIbu;   // pintu kamar mulai tertutup; kamera adegan 23.00 berdiri di ambangnya
         [SerializeField] PemberiObat pemberiObat;
         [SerializeField] KursiTunggu kursi;
         [SerializeField] PemutarTimeline timeline23;
@@ -327,6 +328,7 @@ namespace TheSending.Runtime
             sibuk = true;
             cutsceneMulai = true;
             adegan.Mulai(bidikAmbang);
+            pintuIbu.AturLangsung(true);
             try
             {
                 larasRuangTengah.SetActive(false);

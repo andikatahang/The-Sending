@@ -30,6 +30,7 @@ namespace TheSending.Runtime
         [SerializeField] Transform titikMulai, titikPulang, bidikRanjang, bidikAnglo, titikBuSumiDapur;
         [SerializeField] InteraktifAlur pintuDepan, buSumi;   // buSumi: tokoh dengan collider, dipindah ke dapur saat pulang
         [SerializeField] GameObject laras, lingkaranGaram, kendiDiAnglo, apiInduk, sosokJendela;
+        [SerializeField] PintuKamar pintuBelakang;   // Sosok di pekarangan terlihat lewat pintu belakang dapur
         [SerializeField] SosokSantet sosok;                    // Sosok Malam 2 (jalur Fitnah)
         [SerializeField] PemutarTimeline timelineRitual;
         [SerializeField] DataDialog dialogLingkaranGaram, dialogRitualTerakhir;
@@ -143,6 +144,7 @@ namespace TheSending.Runtime
             // Catatan 0B: Bu Sumi melengkapi pengetahuan dan bahan ritual jika belum.
             if (!s.RitualDiketahui || !RitualPenangkal.BahanLengkap(s)) RitualPenangkal.Pelajari(s, dariBuSumi: true);
             adegan.Mulai(bidikAnglo);
+            pintuBelakang.AturLangsung(true);
             yield return dialog.MulaiDanTunggu(dialogRitualTerakhir);
             yield return timelineRitual.PutarDanTunggu();
             sosokJendela.SetActive(false);

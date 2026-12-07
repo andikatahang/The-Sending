@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Daun pintu kamar berengsel: objek ini = engsel (sumbu Y), daun dan collider padatnya anak/komponen di sini.
-    // E membuka/menutup. Mulai terbuka. Sosok Santet (juga anjing Pakde) dalam 1,5 m membuka pintu yang tertutup.
+    // E membuka/menutup. Keadaan awal dari mulaiTertutup (semua pintu kamar di scene mulai tertutup). Sosok Santet (juga anjing Pakde) dalam 1,5 m membuka pintu yang tertutup.
     // Collider pintu diabaikan LantaiNavMesh supaya NavMesh tidak terpotong di ambang.
     public class PintuKamar : Interaktif
     {

@@ -27,6 +27,7 @@ namespace TheSending.Runtime
         [SerializeField] KerekanSumur kerekan;
         [SerializeField] InteraktifAlur pintuDepan;
         [SerializeField] ZonaPemicu pintuBelakang;        // trigger di ambang pintu belakang dapur: lolos dari kejaran
+        [SerializeField] PintuKamar daunPintuBelakang;
         [SerializeField] SosokSantet sosok;
         [SerializeField] PemutarTimeline cutsceneKejar;   // boleh kosong: Sosok langsung muncul
         [SerializeField] Suara suaraPintuDepan, suaraStinger, suaraDetak, musikTegang;
@@ -147,6 +148,7 @@ namespace TheSending.Runtime
             if (dariCheckpoint)
             {
                 pemain.Pindah(titikSumur);   // ulang di sumur: titikPulang terlalu dekat zona Lolos
+                daunPintuBelakang.AturLangsung(true);   // terbuka seperti saat Raka keluar ke sumur
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
             else gm.SimpanCheckpoint();
@@ -195,6 +197,7 @@ namespace TheSending.Runtime
             {
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 warga.SetActive(true);
+                daunPintuBelakang.AturLangsung(true);   // warga terlihat lewat pintu belakang
                 adegan.Bidik(titikWarga);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
                 if (dialogWargaMenuduh != null) yield return dialog.MulaiDanTunggu(dialogWargaMenuduh);

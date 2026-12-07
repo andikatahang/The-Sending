@@ -28,6 +28,7 @@ namespace TheSending.Runtime
         [SerializeField] GameObject pakde, laras, buahTangan, dempul, pakuSaka;
         [SerializeField] PakuDiSaka[] paku = new PakuDiSaka[0];
         [SerializeField] InteraktifAlur pintuDepan;
+        [SerializeField] PintuKamar pintuBelakang;   // pintu belakang dapur, ada di semua malam
         [SerializeField] SosokSantet sosok;
         [SerializeField] Suara suaraMotorDatang, suaraMotorPergi, suaraKetuk, suaraDentang, suaraJerit, suaraCabut, suaraPintuDepan;
         [SerializeField] Suara suaraStinger, suaraDetak, musikTegang;
@@ -63,6 +64,8 @@ namespace TheSending.Runtime
                 return;
             }
             var s = gm.State;
+            // Terkunci sebelum Malam 3; mulai Malam 3 pekarangan dipakai ritual, sumur, dan kejaran.
+            pintuBelakang.SyaratBuka = () => GameManager.Instance.State.MalamKe >= 3;
             if (s.MalamKe != 3) return;
             berjalan = true;
             PakuDiSaka.PeringatanTampil = false;
