@@ -10,6 +10,7 @@ namespace TheSending.Runtime
     // Tombol 1-4 memilih bacaan suku yang ditandai. Esc menutup tanpa kehilangan kemajuan (dibuka lagi dari boneka).
     // Gambar aksara belum ada (tools/render-aksara.sh belum dijalankan): suku tampil sebagai bacaannya dalam kurung
     // siku dan tabel sebagai teks, supaya alur tetap bisa diuji.
+    [DefaultExecutionOrder(100)]   // setelah TanganPemain: angka jawaban terakhir tidak ikut memilih hotbar
     public class PanelAksara : MonoBehaviour
     {
         static readonly Color Tinta = new Color32(0x2A, 0x1D, 0x12, 255), Darah = new Color32(0x8A, 0x1A, 0x12, 255), Kayu = new Color32(0x7B, 0x5B, 0x3A, 255);
