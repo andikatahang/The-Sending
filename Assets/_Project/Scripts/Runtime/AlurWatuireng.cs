@@ -88,7 +88,8 @@ namespace TheSending.Runtime
             sibuk = true;
             pemain.Pindah(titikMulai);
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Jalan sawah ke Watuireng. Jangan sampai Mbah Wiryo tahu aku datang.");
+            yield return hud.PikirDanTunggu("Jalan sawah ke Watuireng. Jangan sampai Mbah Wiryo tahu aku datang.",
+                "Kendi induk pasti di sanggarnya. Aku jalan pelan dan menjauhi kandang ayam.");
             sibuk = false;
         }
 
@@ -116,7 +117,7 @@ namespace TheSending.Runtime
             kokokBerikut = Time.time + KokokCemani.JedaDetik;
             suaraKokok.Putar();
             JamGim.Majukan(s, KokokCemani.Menit);
-            hud.Tampilkan("Ayam cemani berkokok ribut! Mbah Wiryo bergerak dalam semadinya.");
+            hud.Pikir("Ayam cemani berkokok ribut! Mbah Wiryo bergerak dalam semadinya. Aku harus menjauhi kandang.");
         }
 
         void SaatLilin(LilinPasaran l)
@@ -126,20 +127,20 @@ namespace TheSending.Runtime
             {
                 l.Nyalakan(false);
                 suaraLilin.Putar();
-                if (puzzle.Selesai) hud.Tampilkan("Lilin terakhir padam. Kendi induk bisa diambil [E].");
+                if (puzzle.Selesai) hud.Pikir("Lilin terakhir padam. Sekarang aku ambil kendi induknya.");
                 return;
             }
             JamGim.Majukan(State, LilinSesaji.MenitSalah);
             foreach (var x in lilin) x.Nyalakan(true);
             puzzle = LilinSesaji.Buat(7);
             suaraStinger.Putar();
-            hud.Tampilkan("Salah urutan. Mbah Wiryo makin gelisah. Ulangi dari Kliwon.");
+            hud.Pikir("Salah urutan! Mbah Wiryo makin gelisah. Aku harus mulai lagi dari Kliwon.");
         }
 
         void SaatKendi()
         {
             if (!berjalan || sibuk || kejarBerjalan) return;
-            if (!puzzle.Selesai) hud.Tampilkan("Lilin sesaji masih menyala di sekeliling kendi. Padamkan dulu sesuai urutan pasaran.");
+            if (!puzzle.Selesai) hud.Pikir("Lilin sesaji masih menyala di sekeliling kendi. Aku padamkan dulu sesuai urutan pasaran: Kliwon, Legi, Pahing, Pon, Wage.");
             else StartCoroutine(AmbilKendi());
         }
 
@@ -148,14 +149,14 @@ namespace TheSending.Runtime
             sibuk = true;
             yield return dialog.MulaiDanTunggu(dialogKendi);   // efek media:M7 (terfoto otomatis)
             kendi.gameObject.SetActive(false);
-            hud.Tampilkan("Ada lontar di samping tempat kendi tadi [E].");
+            yield return hud.PikirDanTunggu("Ada lontar di samping tempat kendi tadi. Aku baca dulu.");
             sibuk = false;
         }
 
         void SaatLontar()
         {
             if (!berjalan || sibuk || kejarBerjalan || State.PilihanAkhir != PilihanAkhir.Belum) return;
-            if (!State.MediaDitemukan[Kode.M7]) hud.Tampilkan("Lontar tua bertulisan Jawa. Kendi induk dulu.");
+            if (!State.MediaDitemukan[Kode.M7]) hud.Pikir("Lontar tua bertulisan Jawa. Aku ambil kendi induknya dulu.");
             else StartCoroutine(BacaLontar());
         }
 
@@ -194,7 +195,7 @@ namespace TheSending.Runtime
             wiryo.KejarLangsung();
             musikKejar.Putar();
             kejarBerjalan = true;
-            hud.Tampilkan("Lari! Keluar lewat kebun ke gerbang!");
+            hud.Pikir("Lari! Aku harus keluar lewat kebun ke gerbang!");
             sibuk = false;
         }
 

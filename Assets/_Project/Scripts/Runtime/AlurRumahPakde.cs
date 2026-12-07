@@ -58,12 +58,13 @@ namespace TheSending.Runtime
             if (s.MalamKe != 5 && s.MalamKe != 6)
             {
                 anjing.gameObject.SetActive(false);
-                hud.Tampilkan("Rumah Pakde gelap. Tidak ada yang bisa dilakukan di sini malam ini.");
+                hud.Pikir("Rumah Pakde gelap. Tidak ada yang bisa kulakukan di sini malam ini.");
                 return;
             }
             anjing.gameObject.SetActive(!s.BuktiKunci[Kode.B6]);
-            hud.Tampilkan("Rumah Pakde. Aku harus pelan-pelan, jangan sampai anjingnya menggonggong.");
-            hud.Tampilkan("Anjing Pakde berpatroli di halaman. Kunci laci, kata Laras dulu, selalu Pakde selipkan di pot teras.");
+            if (s.BuktiKunci[Kode.B6]) hud.Pikir("Kuitansi Pakde sudah kubawa. Tidak ada lagi yang perlu kucari di sini.");
+            else hud.Pikir("Anjing Pakde berpatroli di halaman. Aku harus jalan pelan, jangan lari, supaya dia tidak menggonggong.",
+                "Kata Laras dulu, Pakde selalu menyelipkan kunci laci di pot teras. Aku cari kuncinya di sana.");
         }
 
         void SaatKetahuan()
@@ -96,13 +97,15 @@ namespace TheSending.Runtime
             agen.enabled = true;
             if (agen.Warp(anjing.transform.position)) agen.SetDestination(titikMangkuk.position);
             suaraMakan.Putar();
-            hud.Tampilkan("Anjing itu sibuk makan.");
+            hud.Pikir(Inventaris.Punya(State, Inventaris.KunciLaci)
+                ? "Anjingnya sibuk makan. Sekarang aku buka laci meja Pakde."
+                : "Anjingnya sibuk makan. Sekarang aku cari kunci laci di pot teras.");
         }
 
         void SaatLaci()
         {
-            hud.Tampilkan("Pakde... jadi Pakde sudah menerima uang dari mereka?");
-            hud.Tampilkan("Kuitansi uang muka dan catatan pembayaran untuk \"W\". Pakde menerima uang dari pembeli tanah.");
+            hud.Pikir("Kuitansi uang muka dan catatan pembayaran untuk \"W\"... Pakde sudah menerima uang dari pembeli tanah?",
+                "Ini bukti. Aku bawa pulang sebelum anjingnya kembali.");
         }
 
         void SaatKeluar()

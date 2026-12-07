@@ -69,8 +69,8 @@ namespace TheSending.Runtime
             pemain.Pindah(titikMulai);
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 5: Tanah Merah", KalenderJawa.NamaMalam(5) + "\n\n" + RingkasanMalam5 + "\n\n" + TujuanBab, 8f));
-            hud.Tampilkan("Malam kelima. Ibu makin lemah; aku harus cepat.");
-            hud.Tampilkan("Jarum kompas bergetar ke arah pohon asem di ujung pekarangan belakang. Pacul ada di gudang.");
+            yield return hud.PikirDanTunggu("Malam kelima. Ibu makin lemah; aku harus cepat.",
+                "Kompas berputar kencang ke arah pohon asem di ujung pekarangan belakang. Aku perlu pacul dari gudang untuk menggali di kakinya.");
             sibuk = false;
         }
 
@@ -94,7 +94,7 @@ namespace TheSending.Runtime
                 if (!petunjukObat)
                 {
                     petunjukObat = true;
-                    hud.Tampilkan($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(5))}. Duduk di kursi kamar Ibu [E] untuk menunggu.");
+                    hud.Pikir($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(5))}. Aku tunggu di kursi kamar Ibu saja.");
                 }
                 return;
             }
@@ -106,15 +106,15 @@ namespace TheSending.Runtime
         {
             if (!berjalan) return;
             suaraGali.Putar();
-            hud.Tampilkan("Kendi dikubur di bawah pohon asem kami sendiri...");
-            hud.Tampilkan("Tanah merah lengket. Tanah makam desa ini hitam berpasir, kata catatan Bapak. Bandingkan di makam (lewat pintu depan).");
+            hud.Pikir("Kendi dikubur di bawah pohon asem kami sendiri...",
+                "Tanah kendi ini merah dan lengket. Kalau benar dari makam desa, warnanya harus sama. Aku ambil contoh tanah di tiga titik makam di ujung utara desa.");
         }
 
         // M6 dicatat efek dialog kainKafan (media:M6).
         void SaatKainKafan()
         {
             if (!berjalan) return;
-            hud.Tampilkan("Kain kafan berajah. Netralkan di anglo dapur.");
+            hud.Pikir("Kain kafan berajah... ini media santet juga. Aku pegang kainnya, lalu netralkan di anglo dapur.");
         }
 
         void SaatPintuLaras()
@@ -128,14 +128,14 @@ namespace TheSending.Runtime
             var s = State;
             if (TujuanMalam.Sudah(s, TujuanMalam.BicaraLaras))
             {
-                hud.Tampilkan("Laras tertidur sambil memeluk lututnya.");
+                hud.Pikir("Laras sudah tertidur sambil memeluk lututnya. Biar dia istirahat.");
                 yield break;
             }
             sibuk = true;
             if (!KesaksianLaras.BisaBicara(s))
             {
                 yield return dialog.MulaiDanTunggu(dialogLarasTerkunci);
-                hud.Tampilkan("Mungkin teh hangat dari dapur bisa menenangkannya.");
+                yield return hud.PikirDanTunggu("Laras masih menangis. Mungkin teh hangat dari dapur bisa menenangkannya. Aku ambil dulu.");
                 sibuk = false;
                 yield break;
             }
@@ -145,7 +145,8 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogLarasTeh);
             }
             yield return dialog.MulaiDanTunggu(dialogLaras);
-            if (s.LarasMengunciDiri) hud.Tampilkan("Laras menangis dan mengunci pintu kamarnya.");
+            if (s.LarasMengunciDiri) yield return hud.PikirDanTunggu("Laras menangis dan mengunci pintu kamarnya. Aku terlalu keras padanya.",
+                "Mungkin teh hangat dari dapur bisa menenangkannya.");
             sibuk = false;
         }
 

@@ -55,8 +55,11 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            if (dariRumah && State.MalamKe == 6) hud.Tampilkan("Jalan desa sepi. Dari arah balai dusun terdengar orang ramai.");
-            else if (dariRumah) hud.Tampilkan("Makam desa di ujung utara jalan. Rumah Bu Sumi di selatan, rumah Pakde di seberangnya.");
+            if (dariRumah && State.MalamKe == 6)
+                yield return hud.PikirDanTunggu("Jalan desa sepi. Dari arah balai dusun terdengar orang ramai.",
+                    "Pakde ikut berkumpul di sana. Kalau masih butuh bukti, rumahnya ada di seberang rumah Bu Sumi.");
+            else if (dariRumah)
+                yield return hud.PikirDanTunggu("Makam desa di ujung utara jalan. Rumah Bu Sumi di selatan, rumah Pakde di seberangnya.");
             sibuk = false;
         }
 
@@ -65,30 +68,38 @@ namespace TheSending.Runtime
         void SaatGerbangMakam()
         {
             if (!Siap) return;
-            if (State.MalamKe == 6) hud.Tampilkan("Tidak ada lagi yang perlu kulakukan di makam.");
-            else if (!TujuanMalam.Sudah(State, TujuanMalam.GaliKendi)) hud.Tampilkan("Belum ada yang perlu kubandingkan di makam.");
+            if (State.MalamKe == 6) hud.Pikir("Tidak ada lagi yang perlu kulakukan di makam.");
+            else if (!TujuanMalam.Sudah(State, TujuanMalam.GaliKendi))
+                hud.Pikir("Belum ada yang perlu kubandingkan di makam. Kompas tadi menunjuk pohon asem di pekarangan rumah; aku gali di sana dulu.");
             else StartCoroutine(Pindah(PetaScene.Makam, suaraPintu));
         }
 
         void SaatPintuBuSumi()
         {
             if (!Siap) return;
-            if (State.MalamKe == 6) hud.Tampilkan("Dari balik pintu terdengar Bu Sumi menangis. Ia tidak membukakan pintu.");
-            else if (!KepercayaanSumi.PintuTerbuka(State)) hud.Tampilkan("Pintu Bu Sumi tertutup rapat. Tidak ada jawaban.");
+            if (State.MalamKe == 6) hud.Pikir("Dari balik pintu terdengar Bu Sumi menangis. Dia tidak mau membukakan pintu.");
+            else if (!KepercayaanSumi.PintuTerbuka(State)) hud.Pikir("Pintu Bu Sumi tertutup rapat. Tidak ada jawaban. Mungkin dia masih marah padaku.");
             else StartCoroutine(Pindah(PetaScene.RumahBuSumi, suaraKetuk));
         }
 
         void SaatPagarPakde()
         {
             if (!Siap) return;
+            StartCoroutine(KeRumahPakde());
+        }
+
+        // Pikiran ditunggu dulu: pikiran yang diantre hilang saat scene berganti.
+        IEnumerator KeRumahPakde()
+        {
+            sibuk = true;
             if (!pesanPakde)
             {
                 pesanPakde = true;
-                hud.Tampilkan(State.MalamKe == 6
-                    ? "Pakde ikut berkumpul di balai dusun. Rumahnya kosong, hanya anjingnya."
-                    : "Pakde sedang di pos ronda. Rumahnya kosong, hanya anjingnya.");
+                yield return hud.PikirDanTunggu(State.MalamKe == 6
+                    ? "Pakde ikut berkumpul di balai dusun. Rumahnya kosong, hanya ada anjingnya."
+                    : "Pakde sedang di pos ronda. Rumahnya kosong, hanya ada anjingnya.");
             }
-            StartCoroutine(Pindah(PetaScene.RumahPakde, suaraPintu));
+            yield return Pindah(PetaScene.RumahPakde, suaraPintu);
         }
 
         void SaatPintuRumah()

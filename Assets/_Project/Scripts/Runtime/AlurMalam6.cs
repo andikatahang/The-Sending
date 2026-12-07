@@ -76,8 +76,8 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 6: Obor", KalenderJawa.NamaMalam(6) + "\n\n" + RingkasanMalam6 + "\n\n" + TujuanBab, 8f));
             yield return Kerasukan();
-            hud.Tampilkan("Ibu sudah tenang lagi. Pukul 21.00 warga berkumpul. Aku harus menyiapkan bukti (Jurnal [Tab]).");
-            hud.Tampilkan("Rumah Pakde masih bisa kudatangi lewat pintu depan.");
+            yield return hud.PikirDanTunggu("Ibu sudah tenang lagi. Pukul 21.00 nanti warga berkumpul, dan nama Bu Sumi disebut-sebut.",
+                "Aku harus menyiapkan bukti, bukan omongan. Kalau masih kurang, rumah Pakde bisa kudatangi lewat pintu depan.");
             sibuk = false;
         }
 
@@ -131,7 +131,7 @@ namespace TheSending.Runtime
         void SaatKainKafan()
         {
             if (!berjalan) return;
-            hud.Tampilkan("Kain kafan berajah. Netralkan di anglo dapur.");
+            hud.Pikir("Kain kafan berajah... ini media santet juga. Aku pegang kainnya, lalu netralkan di anglo dapur.");
         }
 
         void SaatSinyal(string nama)

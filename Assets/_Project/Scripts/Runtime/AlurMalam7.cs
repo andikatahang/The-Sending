@@ -109,7 +109,7 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogLingkaranGaram);
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Berangkat ke Watuireng lewat pintu depan.");
+            yield return hud.PikirDanTunggu("Kendi induk ada di rumah Mbah Wiryo di Watuireng. Aku berangkat lewat pintu depan, sebelum tengah malam.");
             sibuk = false;
         }
 
@@ -123,7 +123,7 @@ namespace TheSending.Runtime
             buSumi.UbahPrompt("Bakar kendi induk bersama Bu Sumi");
             pemain.Pindah(titikPulang);
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Bu Sumi menunggu di dapur. Kendi induk harus dibakar sebelum tengah malam.");
+            yield return hud.PikirDanTunggu("Bu Sumi menunggu di dapur. Aku harus membakar kendi induk bersamanya sebelum tengah malam.");
             sibuk = false;
         }
 
@@ -131,7 +131,7 @@ namespace TheSending.Runtime
         {
             if (!berjalan || sibuk) return;
             if (State.LolosKejaranWiryo) StartCoroutine(RitualTerakhir());
-            else hud.Tampilkan("Bu Sumi menyuruhku segera berangkat ke Watuireng. Waktunya tidak banyak.");
+            else hud.Pikir("Bu Sumi menyuruhku segera berangkat ke Watuireng lewat pintu depan. Waktunya tidak banyak.");
         }
 
         // Game Story Malam 7 butir 9: Ritual Penangkal terakhir bersama Bu Sumi. Checkpoint dulu, lalu cutscene.
@@ -233,7 +233,7 @@ namespace TheSending.Runtime
             if (!berjalan || sibuk) return;
             var s = State;
             if (s.JalurFitnah) hud.Tampilkan("Aku tidak boleh meninggalkan Ibu malam ini.");
-            else if (s.LolosKejaranWiryo) hud.Tampilkan("Bu Sumi menunggu di dapur. Kendi induk harus dibakar sekarang.");
+            else if (s.LolosKejaranWiryo) hud.Pikir("Bu Sumi menunggu di dapur. Kendi induk harus kubakar bersamanya sekarang.");
             else StartCoroutine(KeWatuireng());
         }
 

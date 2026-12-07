@@ -73,7 +73,7 @@ namespace TheSending.Runtime
             {
                 foreach (var t in titikSampel) t.gameObject.SetActive(false);
                 nisanHadi.gameObject.SetActive(false);
-                hud.Tampilkan("Makam sepi.");
+                hud.Pikir("Makam sepi. Tidak ada yang perlu kulakukan di sini malam ini.");
                 kartu.StartCoroutine(kartu.DariHitam());
                 return;
             }
@@ -86,8 +86,9 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            if (!sudahBanding) hud.Tampilkan("Makam desa. Sudah lama aku tidak ziarah ke makam Bapak.");
-            if (!sudahBanding) hud.Tampilkan("Makam Bapak di bawah kamboja besar. Ambil sampel tanah di tiga titik [E].");
+            if (!sudahBanding)
+                yield return hud.PikirDanTunggu("Makam desa. Sudah lama aku tidak ziarah ke makam Bapak, di bawah kamboja besar itu.",
+                    "Aku ambil contoh tanah di tiga titik tanah gembur, lalu kubandingkan dengan tanah kendi.");
             sibuk = false;
         }
 
@@ -110,7 +111,7 @@ namespace TheSending.Runtime
             }
             int sisa = 0;
             for (int t = 0; t < PerbandinganTanah.JumlahTitik; t++) if (!titikSampel[t].Sudah) sisa++;
-            hud.Tampilkan($"Tidak cocok. Masih ada {sisa} titik lagi.");
+            hud.Pikir($"Tidak cocok. Masih ada {sisa} titik lagi.");
         }
 
         IEnumerator PakLasno()
@@ -127,7 +128,7 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogLasno);   // efek bukti:B3; tujuan:BandingkanTanah
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Tanah makam Watuireng. Kembali ke rumah dan bicara dengan Laras.");
+            yield return hud.PikirDanTunggu("Tanah makam Watuireng... Aku pulang dan bicara dengan Laras.");
             sibuk = false;
         }
 

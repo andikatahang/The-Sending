@@ -59,7 +59,8 @@ namespace TheSending.EditorTools
                 B("Mbah Wiryo", "Bapakmu dulu juga keras kepala, Le. Lihat sekarang dia di mana."));   // dikutip
             Simpan(SesajiDilihat,   // DRAF
                 B("Raka", "Lima mangkuk sesaji, masing-masing bertanda nama pasaran. Lilinnya menyala."),
-                B("Raka", "Salah urutan, Mbah Wiryo bisa terbangun. Catatan Bapak menyebut urutan pasaran mulai malam ini."));
+                B("Raka", "Bapak pernah menulis: lilin sesaji dipadamkan menurut urutan pasaran, mulai dari pasaran malam ini. Salah urutan, Mbah Wiryo bisa terbangun."),
+                B("Raka", "Malam ini Selasa Kliwon. Jadi aku padamkan berurutan: Kliwon, Legi, Pahing, Pon, Wage."));
 
             IsiJurnal();
             AssetDatabase.SaveAssets();

@@ -89,7 +89,8 @@ namespace TheSending.Runtime
             pemain.Pindah(titikMulai);
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 4: Rambut di Dasar Sumur", KalenderJawa.NamaMalam(4) + "\n\n" + RingkasanMalam4 + "\n\n" + TujuanBab, 8f));
-            hud.Tampilkan("Ada sesuatu di dasar sumur belakang. Pinjam tali dan pengait di pos ronda.");
+            yield return hud.PikirDanTunggu("Ada sesuatu di dasar sumur belakang. Aku butuh tali dan pengait untuk mengambilnya.",
+                "Aku pinjam di pos ronda desa, lewat pintu depan.");
             sibuk = false;
         }
 
@@ -100,7 +101,7 @@ namespace TheSending.Runtime
             pemain.Pindah(titikPulang);
             yield return kartu.StartCoroutine(kartu.DariHitam());
             if (Inventaris.Punya(State, Inventaris.Pengait) && !TujuanMalam.Sudah(State, TujuanMalam.AmbilBungkusanSumur))
-                hud.Tampilkan("Tali dan pengait sudah ada. Ke sumur belakang lewat pintu dapur.");
+                yield return hud.PikirDanTunggu("Tali dan pengait sudah ada. Aku ke sumur belakang lewat pintu dapur.");
             sibuk = false;
             // K38-A: checkpoint di antara lolos dan K3 tidak boleh melewatkan adegan warga.
             if (TujuanMalam.Sudah(State, TujuanMalam.LolosKejaranSumur) && !State.KatanyaDiketahui[Kode.K3])
@@ -121,7 +122,7 @@ namespace TheSending.Runtime
                 if (!petunjukObat)
                 {
                     petunjukObat = true;
-                    hud.Tampilkan($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(4))}. Duduk di kursi kamar Ibu [E] untuk menunggu.");
+                    hud.Pikir($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(4))}. Aku tunggu di kursi kamar Ibu saja.");
                 }
                 return;
             }
@@ -135,8 +136,8 @@ namespace TheSending.Runtime
             var s = State;
             if (!s.MediaDitemukan[Kode.M3]) MediaSantet.Temukan(s, Kode.M3);   // M3 otomatis terfoto
             TujuanMalam.Selesaikan(s, TujuanMalam.AmbilBungkusanSumur);
-            hud.Tampilkan("Rambut putih panjang... siapa yang menaruh ini di sumur kami?");
-            hud.Tampilkan("Bungkusan kain hitam berisi gumpalan rambut dan tanah. Media santet ketiga.");
+            hud.Pikir("Rambut putih panjang... siapa yang menaruh ini di sumur kami?",
+                "Bungkusan kain hitam berisi gumpalan rambut dan tanah. Ini media santet ketiga.");
             StartCoroutine(Kejaran(dariCheckpoint: false));
         }
 
@@ -163,8 +164,8 @@ namespace TheSending.Runtime
             sosok.gameObject.SetActive(true);   // Kejar dipicu PerilakuSantet saat Sosok melihat/mendengar Raka
             musikTegang.Putar();
             kejarBerjalan = true;
-            hud.Tampilkan("Dia di sini! Aku harus lari.");
-            hud.Tampilkan("Gemerincing paku dari arah sumur. Lari ke pintu belakang dapur!");
+            hud.Pikir("Gemerincing paku dari arah sumur... Dia di sini!",
+                "Aku harus lari ke pintu belakang dapur!");
             sibuk = false;
         }
 
@@ -207,7 +208,7 @@ namespace TheSending.Runtime
             }
             finally { adegan.Selesai(); }
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Netralkan bungkusan itu di anglo dapur [E].");
+            yield return hud.PikirDanTunggu("Bungkusan itu harus kunetralkan. Aku pegang bungkusannya, lalu ke anglo dapur.");
             sibuk = false;
         }
 
@@ -237,7 +238,7 @@ namespace TheSending.Runtime
         void SaatPintuDepan()
         {
             if (!berjalan || sibuk) return;
-            if (kejarBerjalan) hud.Tampilkan("Gemerincing paku masih terdengar. Jangan keluar sekarang.");
+            if (kejarBerjalan) hud.Pikir("Gemerincing paku masih terdengar. Aku jangan keluar sekarang.");
             else StartCoroutine(KeDesa());
         }
 
