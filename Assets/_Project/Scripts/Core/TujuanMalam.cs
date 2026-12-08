@@ -128,6 +128,12 @@ namespace TheSending.Core
         // Satu baris untuk HUD: tujuan berikutnya, atau petunjuk obat jika semua tujuan selesai. Kosong jika tidak ada.
         public static string BarisHud(GameState s)
         {
+            if (s.MalamKe == 7)
+            {
+                if (s.JalurFitnah) return "Bertahan sampai tengah malam, sembunyi dari Sosok";
+                if (!s.LolosKejaranWiryo) return "Berangkat ke Watuireng lewat pintu depan sebelum tengah malam";
+                return s.RitualTerakhirSelesai ? "" : "Temui Bu Sumi di dapur untuk ritual terakhir";
+            }
             var id = BerikutnyaBelumSelesai(s);
             if (id == Tidur && !s.ObatSudahDiberikan && s.MenitGim < JamGim.AkhirJendelaObat(1))
                 return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(1))} di kamarnya";
@@ -138,6 +144,15 @@ namespace TheSending.Core
             if (id != null) return Teks(id);
             if (s.MalamKe < 1 || s.MalamKe > 6 || JamGim.ObatSelesai(s)) return "";
             return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";
+        }
+
+        // Baris tujuan HUD di Watuireng (AlurWatuireng): mengikuti langkah sanggar sampai kejaran Wiryo.
+        public static string BarisWatuireng(GameState s, bool lilinPadam)
+        {
+            if (s.PilihanAkhir != PilihanAkhir.Belum && !s.LolosKejaranWiryo) return "Lari! Keluar lewat pintu belakang sanggar ke gerbang kebun";
+            if (s.MediaDitemukan[Kode.M7]) return "Baca kitab primbon Wiryo di samping tempat kendi";
+            if (lilinPadam) return "Ambil kendi induk di tengah lilin sesaji";
+            return "Padamkan lilin sesaji di sanggar: Kliwon, Legi, Pahing, Pon, Wage";
         }
 }
 }

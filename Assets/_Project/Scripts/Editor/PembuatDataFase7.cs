@@ -52,7 +52,7 @@ namespace TheSending.EditorTools
                 B("Raka", "Kendi hitam ini... berat. Di dalamnya ada foto keluarga kami, ditusuk jarum.", efek: "media:M7"),
                 B("Raka", "Dan sisir Bu Sumi. Ini induknya."));
             Simpan(Lontar,   // DRAF; teks pilihan memparafrasekan tabel "Pilihan Terakhir" Game Story
-                P(B("Raka", "Lontar di samping kendi. Judulnya \"pambalik\": mantra untuk mengembalikan santet ke pengirimnya."),
+                P(B("Raka", "Kitab primbon Mbah Wiryo, di samping tempat kendi. Ada satu halaman bertanda: \"pambalik\", mantra untuk mengembalikan santet ke pengirimnya."),   // DRAF
                     ("Bawa pulang kendi dan buku catatan, bakar dengan cara Bu Sumi, lalu laporkan.", "pilihan-akhir:Lapor", 1),
                     ("Bacakan mantra pambalik, kirim santet kembali kepada Pakde Darmo.", "pilihan-akhir:Balas", -1)),
                 B("Raka", "Bapak bilang selesaikan dengan musyawarah. Aku bawa semuanya pulang."));

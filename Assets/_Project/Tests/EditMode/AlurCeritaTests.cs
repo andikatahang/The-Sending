@@ -178,7 +178,7 @@ namespace TheSending.Tests
             StringAssert.Contains("21.00", TujuanMalam.BarisHud(s));
             s.ObatSudahDiberikan = true;
             Assert.AreEqual("", TujuanMalam.BarisHud(s));
-            Assert.AreEqual("", TujuanMalam.BarisHud(new GameState { MalamKe = 7 }));
+            Assert.AreEqual("", TujuanMalam.BarisHud(new GameState { MalamKe = 7, LolosKejaranWiryo = true, RitualTerakhirSelesai = true }));
         }
 
         [Test]

@@ -544,6 +544,13 @@ namespace TheSending.EditorTools
                 K("Kertas", 0f, 0.025f, 0f, 0.46f, 0.008f, 0.08f),
                 K("Karat", 0f, 0.031f, 0f, 0.38f, 0.002f, 0.015f),             // tulisan
             }),
+            // Kitab primbon Wiryo di atas penyangga kayu, setinggi meja supaya terlihat di sanggar (objek logika Lontar).
+            ("KitabPrimbon", new[]
+            {
+                K("KayuTua", 0f, 0.25f, 0f, 0.35f, 0.5f, 0.3f),                // penyangga
+                K("KayuGelap", 0f, 0.525f, 0f, 0.24f, 0.05f, 0.32f),           // sampul
+                K("Kertas", 0f, 0.554f, 0f, 0.22f, 0.008f, 0.3f),              // halaman terbuka di atas sampul
+            }),
             ("BukuCatatan", new[]
             {
                 K("KayuGelap", 0f, 0.015f, 0f, 0.22f, 0.03f, 0.3f),
