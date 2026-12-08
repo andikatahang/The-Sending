@@ -16,6 +16,7 @@ namespace TheSending.Runtime
 
         [SerializeField] PemainGerak pemain;
         [SerializeField] PintuKamar pintuDepan;
+        [SerializeField] Transform titikSetelahTamu;   // ruang tengah 1,5 m dari pintu depan, menghadap pintu
         [SerializeField] AudioSource[] suasanaLuar = new AudioSource[0];   // suasana desa: memudar saat Raka masuk
 
         public event Action Masuk, Keluar;
@@ -59,10 +60,13 @@ namespace TheSending.Runtime
             pintuDepan.AturLangsung(true);   // adegan menjeda ayunan, jadi daun langsung terbuka
         }
 
+        // Saat layar hitam: Raka dipindah keluar dari ayunan daun dulu, baru pintu ditutup. Aman dipanggil dua kali.
         public void TamuPergi()
         {
-            pintuDepan.AturLangsung(false);
+            if (!adaTamu) return;
             adaTamu = false;
+            pemain.Pindah(titikSetelahTamu);
+            pintuDepan.AturLangsung(false);
         }
 
         static float[] Volume(AudioSource[] a)

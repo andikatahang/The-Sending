@@ -164,7 +164,11 @@ namespace TheSending.Runtime
                 laras.SetActive(false);
                 pemain.Pindah(titikKamarRaka);
             }
-            finally { adegan.Selesai(); }
+            finally
+            {
+                zona.TamuPergi();   // sudah dipanggil saat layar hitam; di sini hanya jika adegan terputus
+                adegan.Selesai();
+            }
             if (!TujuanMalam.Sudah(s, TujuanMalam.PakdeDatang))
             {
                 Debug.LogError("Dialog Pakde selesai tanpa efek tujuan:PakdeDatang; ditandai sekarang.", this);

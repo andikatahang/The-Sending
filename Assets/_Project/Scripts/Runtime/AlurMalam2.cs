@@ -267,9 +267,12 @@ namespace TheSending.Runtime
                 mbahWiryo.SetActive(false);
                 larasMalam2.SetActive(false);
                 larasKamar.SetActive(true);   // Laras berlari ke kamarnya
-                zona.TamuPergi();
             }
-            finally { adegan.Selesai(); }
+            finally
+            {
+                zona.TamuPergi();
+                adegan.Selesai();
+            }
             if (KeEpilogJikaEnding(gm)) yield break;   // menyerahkan boneka = Kondisi Ibu -8
             if (!TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo))
             {
