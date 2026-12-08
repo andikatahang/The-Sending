@@ -118,5 +118,22 @@ namespace TheSending.Tests
             p.Tick(0.1f, Senyap(PerilakuSantet.JarakLepas + 1f));
             Assert.AreEqual(KeadaanSantet.Selidiki, p.Keadaan);
         }
+
+        [Test]
+        public void GigihTidakMelepasKejaranKarenaJarak()
+        {
+            var p = new PerilakuSantet { Gigih = true };
+            p.MulaiKejar();
+            Assert.IsFalse(p.Tick(0.1f, Senyap(20f)));
+            Assert.AreEqual(KeadaanSantet.Kejar, p.Keadaan);
+            p.Tick(0.1f, new Pengamatan { Jarak = 20f, Bersembunyi = true, TahanNapas = true });
+            Assert.AreEqual(KeadaanSantet.Selidiki, p.Keadaan);
+        }
+
+        [Test]
+        public void KecepatanPengejarMaksDiBawahLariPemain()
+        {
+            Assert.Less(KewaspadaanSantet.KecepatanPengejarMaks, 4f);
+        }
     }
 }

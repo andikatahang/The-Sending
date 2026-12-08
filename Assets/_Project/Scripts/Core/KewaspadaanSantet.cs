@@ -11,6 +11,8 @@ namespace TheSending.Core
         public const float RadiusNapas = 1.5f, RadiusJalan = RadiusNapas, RadiusLari = 8f, FaktorMinyakSereh = 0.6f;
         public const float JarakCahaya = 6f;
         public const float KecepatanDasar = 3.5f, TambahKecepatanPerTingkat = 0.4f;
+        // Pengejar gigih tidak pernah lebih cepat dari lari pemain (4,0), supaya kejaran tanpa akhir tetap bisa dimenangkan.
+        public const float KecepatanPengejarMaks = 3.6f;
         public const float JedaDasar = 180f, KurangJedaPerTingkat = 30f, JedaMinimum = 60f;
 
         public static float RadiusSuara(Gerak gerak, bool tahanNapas, bool minyakSereh)

@@ -20,10 +20,12 @@ namespace TheSending.Runtime
         [SerializeField] SenterHP senter;
         [SerializeField] Transform[] titikPatroli = new Transform[0];
         [SerializeField] Suara gemerincing;   // gemerincing paku setiap kali bergerak (Game Story 4.2), loop 3D
+        [SerializeField] bool gigih;          // Mbah Wiryo: tidak melepas kejaran karena jarak, dan tidak lebih cepat dari lari pemain
 
         NavMeshAgent agen;
         PerilakuSantet otak = new PerilakuSantet();
         int titikKe;
+        bool[] diperingatkan = new bool[0];
         Vector3 sasaranSelidiki;
 
         public event Action Menangkap;
@@ -33,8 +35,9 @@ namespace TheSending.Runtime
 
         void OnEnable()
         {
-            otak = new PerilakuSantet();
+            otak = new PerilakuSantet { Gigih = gigih };
             titikKe = 0;
+            diperingatkan = new bool[titikPatroli.Length];
             if (lantai == null || pemain == null || titikPatroli.Length == 0)
             {
                 Debug.LogError("SosokSantet butuh lantai, pemain, dan titik patroli.", this);
@@ -80,6 +83,7 @@ namespace TheSending.Runtime
             }
             if (PerilakuSantet.Mendeteksi(p)) sasaranSelidiki = Datar(pemain.transform.position);
             float cepat = KewaspadaanSantet.KecepatanKejar(KewaspadaanSantet.TingkatKekuatan(s));
+            if (gigih) cepat = Math.Min(cepat, KewaspadaanSantet.KecepatanPengejarMaks);
             switch (otak.Keadaan)
             {
                 case KeadaanSantet.Kejar:
@@ -93,13 +97,25 @@ namespace TheSending.Runtime
                 default:
                     agen.speed = KecepatanPatroli;
                     if (sebelumnya != KeadaanSantet.Patroli) agen.SetDestination(titikPatroli[titikKe].position);
-                    else if (!agen.pathPending && agen.remainingDistance <= JarakTiba)
+                    else if (!agen.pathPending && agen.remainingDistance <= JarakTiba) TitikBerikutnya();
+                    // Jaring pengaman: titik tak terjangkau (jalur parsial) membuat agen berputar di ujung jalurnya.
+                    else if (!agen.pathPending && agen.pathStatus != NavMeshPathStatus.PathComplete && agen.velocity.sqrMagnitude < 0.01f)
                     {
-                        titikKe = (titikKe + 1) % titikPatroli.Length;
-                        agen.SetDestination(titikPatroli[titikKe].position);
+                        if (!diperingatkan[titikKe])
+                        {
+                            diperingatkan[titikKe] = true;
+                            Debug.LogWarning($"SosokSantet: titik patroli '{titikPatroli[titikKe].name}' tidak terjangkau, dilewati.", this);
+                        }
+                        TitikBerikutnya();
                     }
                     break;
             }
+        }
+
+        void TitikBerikutnya()
+        {
+            titikKe = (titikKe + 1) % titikPatroli.Length;
+            agen.SetDestination(titikPatroli[titikKe].position);
         }
 
         // Titik pemain di ketinggian Sosok: titik dalam kolong ranjang berada di bawah lantai.

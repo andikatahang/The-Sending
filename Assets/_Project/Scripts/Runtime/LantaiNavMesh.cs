@@ -29,12 +29,7 @@ namespace TheSending.Runtime
             setelan.agentSlope = 45f;
             AgentTypeID = setelan.agentTypeID;
 
-            var batas = new Bounds(transform.position, ukuran);
-            var sumber = new List<NavMeshBuildSource>();
-            NavMeshBuilder.CollectSources(batas, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sumber);
-            sumber.RemoveAll(x => x.component is Collider c && (c.isTrigger || c.GetComponentInParent<PintuKamar>() != null
-                || Diabaikan(c.transform, abaikan)));
-            var data = NavMeshBuilder.BuildNavMeshData(setelan, sumber, batas, Vector3.zero, Quaternion.identity);
+            var data = Bangun(new Bounds(transform.position, ukuran), setelan, abaikan);
             if (data == null)
             {
                 Debug.LogError("NavMesh gagal dibangun.", this);
@@ -42,6 +37,16 @@ namespace TheSending.Runtime
             }
             instance = NavMesh.AddNavMeshData(data);
             siap = true;
+        }
+
+        // Dipakai juga skrip diagnosa editor supaya NavMesh-nya identik dengan yang dibangun saat bermain.
+        public static NavMeshData Bangun(Bounds batas, NavMeshBuildSettings setelan, Transform[] abaikan)
+        {
+            var sumber = new List<NavMeshBuildSource>();
+            NavMeshBuilder.CollectSources(batas, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sumber);
+            sumber.RemoveAll(x => x.component is Collider c && (c.isTrigger || c.GetComponentInParent<PintuKamar>() != null
+                || Diabaikan(c.transform, abaikan)));
+            return NavMeshBuilder.BuildNavMeshData(setelan, sumber, batas, Vector3.zero, Quaternion.identity);
         }
 
         static bool Diabaikan(Transform t, Transform[] abaikan)
