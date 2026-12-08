@@ -46,6 +46,7 @@ namespace TheSending.Runtime
             // Malam 1 dan seterusnya diurus sutradara malam; sebelum tiba di rumah AlurProlog yang jalan (lalu memanggil Masuk).
             if (gm.State.MalamKe != 0 || !TujuanMalam.Sudah(gm.State, TujuanMalam.TibaDiRumah)) return;
             kartu.HitamSeketika();
+            if (TujuanMalam.Sudah(gm.State, TujuanMalam.BicaraBidan)) malam1.LarasKeKamar();
             Masuk();   // "Lanjutkan" dari checkpoint Prolog di rumah
         }
 
@@ -86,6 +87,7 @@ namespace TheSending.Runtime
             {
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 bidanWulan.SetActive(false);   // ia berdiri di ambang pintu kamar Ibu; setelah pamit pintunya bebas
+                malam1.LarasKeKamar();         // Laras masuk kamarnya sampai diajak makan di Malam 1
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
             finally { adegan.Selesai(); }

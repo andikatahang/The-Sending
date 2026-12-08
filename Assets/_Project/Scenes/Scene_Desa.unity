@@ -2154,6 +2154,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &77366595
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 77366596}
+  m_Layer: 0
+  m_Name: TitikLarasKamar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &77366596
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 77366595}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+  m_LocalPosition: {x: 6.5, y: 0, z: 8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 505692327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &77744947
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15098,6 +15129,8 @@ Transform:
   - {fileID: 228995425}
   - {fileID: 216897878}
   - {fileID: 1059431430}
+  - {fileID: 77366596}
+  - {fileID: 1636268420}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &506184553
@@ -16530,7 +16563,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3650629453712616362, guid: f7f2f6e05b07c4c7abc435737cbbf7fe, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3650629453712616362, guid: f7f2f6e05b07c4c7abc435737cbbf7fe, type: 3}
       propertyPath: m_LocalRotation.x
@@ -16538,7 +16571,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3650629453712616362, guid: f7f2f6e05b07c4c7abc435737cbbf7fe, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3650629453712616362, guid: f7f2f6e05b07c4c7abc435737cbbf7fe, type: 3}
       propertyPath: m_LocalRotation.z
@@ -39135,6 +39168,9 @@ MonoBehaviour:
   - {fileID: 1242010598}
   titikSofa: {fileID: 1888340402}
   bidikSofa: {fileID: 1528301296}
+  titikLarasKamar: {fileID: 77366596}
+  rakaDuduk: {fileID: 1636268421}
+  dialogAjakMakan: {fileID: 11400000, guid: 43be7fdb14a87794981dc9206c4f56ab, type: 2}
   dialogMakan: {fileID: 11400000, guid: 8dba33d37295e9248a94c79bd53dac03, type: 2}
   dialogPanik: {fileID: 11400000, guid: ccdc7c611bcc1214ebee0fcc2f947eca, type: 2}
   dialogIbuDiam: {fileID: 11400000, guid: f9b86cec2cd48cd4ebb309236f7086fc, type: 2}
@@ -42843,7 +42879,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1528301295}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.08859484, y: -0.5774619, z: 0.063228615, w: 0.8091297}
+  m_LocalRotation: {x: -0.08692626, y: 0.59823966, z: -0.06550365, w: -0.7938907}
   m_LocalPosition: {x: 3.4, y: 1.35, z: 4.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -44055,7 +44091,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1577583998}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
   m_LocalPosition: {x: 0.8, y: 0, z: 8.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -45372,6 +45408,77 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1633947860}
   m_Mesh: {fileID: 4300000, guid: fb2c535fb1b26464a8a924396f8975fd, type: 2}
+--- !u!1001 &1636268419
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 505692327}
+    m_Modifications:
+    - target: {fileID: 1673608723854607229, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_Name
+      value: Raka_Duduk
+      objectReference: {fileID: 0}
+    - target: {fileID: 1673608723854607229, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5.0199966
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+--- !u!4 &1636268420 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4832229738161934078, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+  m_PrefabInstance: {fileID: 1636268419}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1636268421 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1673608723854607229, guid: 8c607fecc3a517e4a8e4c55429e6a23e, type: 3}
+  m_PrefabInstance: {fileID: 1636268419}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1638852365
 GameObject:
   m_ObjectHideFlags: 0
@@ -47371,8 +47478,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.LaciPeriksa
   prompt: Periksa laci
   hud: {fileID: 1508458708}
-  teks: Kosong. Cuma pensil tumpul dan kertas lecek.
-  barang: 
+  teks: 'Wah, akhirnya ketemu! Kunci gudang. Ada label tulisan Bapak: GUDANG.'
+  barang: KunciGudang
 --- !u!65 &1679155762
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -47864,8 +47971,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.LaciPeriksa
   prompt: Periksa laci
   hud: {fileID: 1508458708}
-  teks: 'Wah, akhirnya ketemu! Kunci gudang. Ada label tulisan Bapak: GUDANG.'
-  barang: KunciGudang
+  teks: Kosong. Cuma map surat-surat lama Bapak.
+  barang: 
 --- !u!65 &1690672238
 BoxCollider:
   m_ObjectHideFlags: 0

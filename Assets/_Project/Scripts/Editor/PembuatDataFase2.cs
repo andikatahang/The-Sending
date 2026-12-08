@@ -29,7 +29,7 @@ namespace TheSending.EditorTools
             Simpan(LarasKunciGudang,
                 B("Laras", "Mas, kamar Ibu bau anyir dari tadi sore. Aku nggak berani masuk."),
                 B("Raka", "Papan lantai dekat ranjang bunyinya kopong. Kita punya linggis, Ras?"),
-                B("Laras", "Ada di gudang. Tapi kuncinya disimpan Bapak di laci. Aku lupa laci yang mana, Mas."),
+                B("Laras", "Ada di gudang. Tapi kuncinya disimpan Bapak di laci meja kamar Mas, kalau nggak salah."),
                 B("Raka", "Ya sudah, aku cari sendiri."));
             Simpan(Weton,
                 B("Raka", "Ra... t... mi. Ratmi. Ini nama Ibu."),

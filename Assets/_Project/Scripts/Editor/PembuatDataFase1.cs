@@ -18,7 +18,7 @@ namespace TheSending.EditorTools
             IbuProlog = "IbuProlog", MakanBersama = "MakanBersama", IbuSetelahObat = "IbuSetelahObat",
             TeguranObat = "TeguranObat", FotoKeluarga = "FotoKeluarga", PenutupMalam1 = "PenutupMalam1",
             Kalender = "Kalender", TeleponLaras = "TeleponLaras",
-            LarasPanik = "LarasPanik", IbuDiam = "IbuDiam", LarasListrik = "LarasListrik", LarasTeplok = "LarasTeplok";
+            LarasPanik = "LarasPanik", IbuDiam = "IbuDiam", LarasListrik = "LarasListrik", LarasTeplok = "LarasTeplok", AjakMakan = "AjakMakan";
 
         // Game Story 10.3: Halaman 2 adalah tabel aksara Jawa. Gambar tabelnya tampil di panel aksara (Malam 2, K10);
         // di Jurnal halaman ini berisi urutan baca dan sandhangan.
@@ -65,6 +65,9 @@ namespace TheSending.EditorTools
                 B("Raka", "Ibu kok diam saja... Ya sudah, Bu, istirahat dulu."));
 
             // Malam 1
+            Simpan(AjakMakan,
+                B("Raka", "Ras, mi-nya sudah matang. Makan bareng yuk di ruang tengah."),
+                B("Laras", "Iya, Mas. Aku keluar sekarang."));
             Simpan(MakanBersama,
                 B("Raka", "Makan dulu, Ras. Kamu kelihatan capek banget."),
                 B("Laras", "Makasih, Mas. Sudah lama aku nggak makan bareng orang."),

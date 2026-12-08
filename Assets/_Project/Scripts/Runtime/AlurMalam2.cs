@@ -161,7 +161,7 @@ namespace TheSending.Runtime
             hud.Pikir("Papan lantai dekat ranjang Ibu bunyinya kopong. Aku butuh linggis untuk membongkarnya. Mungkin ada di gudang.");
         }
 
-        // M2-1/M2-2: kunci gudang ada di laci lemari Bapak (LaciPeriksa); PintuKamar sendiri yang berayun saat dibuka.
+        // M2-1/M2-2: kunci gudang ada di laci meja kamar Raka (LaciPeriksa); PintuKamar sendiri yang berayun saat dibuka.
         void SaatGudangDibuka()
         {
             if (!berjalan || !gudangSiap || gudangPernahDibuka) return;
