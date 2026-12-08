@@ -37,9 +37,11 @@ namespace TheSending.Core
             return s.BuktiKunci[item.Indeks] && Array.IndexOf(BuktiValid[tuduhan], item.Indeks) >= 0;
         }
 
-        // Desain 4.3: Malam 6 pukul 21.00 warga berkumpul; di mana pun Raka berada, sidang dimulai (K43-A).
+        // Finishing 4: warga sudah berkumpul sejak awal Malam 6; sidang mulai saat Raka keluar rumah.
+        // Cabang 21.00 hanya untuk checkpoint lama (sebelum Finishing 4) yang dibuat pukul 21.00.
         public static bool SaatnyaSidang(GameState s) =>
-            s.MalamKe == 6 && s.HasilSidang == HasilSidang.Belum && JamGim.BatasKerasTercapai(s);
+            s.MalamKe == 6 && s.HasilSidang == HasilSidang.Belum
+            && (TujuanMalam.Sudah(s, TujuanMalam.DengarKeributan) || s.MenitGim >= JamGim.Jam21);
 
         public static HasilSidang Selesaikan(GameState s, int jumlahBenar) =>
             Tetapkan(s, jumlahBenar >= MinimalBenar ? HasilSidang.Berhasil : HasilSidang.Gagal);

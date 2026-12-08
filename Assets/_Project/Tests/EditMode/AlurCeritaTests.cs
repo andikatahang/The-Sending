@@ -202,20 +202,12 @@ namespace TheSending.Tests
         }
 
         [Test]
-        public void BarisHudMalam6SebelumSidangMenyuruhMenyiapkanBukti()
+        public void BarisHudMalam6MenyuruhKeluarLaluMenghadapiWarga()
         {
-            var s = new GameState { MalamKe = 6, MenitGim = 19 * 60f };
-            StringAssert.Contains("bukti", TujuanMalam.BarisHud(s));
-            StringAssert.Contains("21.00", TujuanMalam.BarisHud(s));
-        }
-
-        [Test]
-        public void BarisHudMalam6MengingatkanObatDalamJendela()
-        {
-            var s = new GameState { MalamKe = 6, MenitGim = JamGim.Jam20 + 5f };
-            StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
-            KondisiIbu.BeriObat(s);
-            StringAssert.Contains("bukti", TujuanMalam.BarisHud(s));
+            var s = new GameState { MalamKe = 6, MenitGim = 18 * 60f + 10f };
+            Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.DengarKeributan), TujuanMalam.BarisHud(s));
+            TujuanMalam.Selesaikan(s, TujuanMalam.DengarKeributan);
+            Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.SidangWarga), TujuanMalam.BarisHud(s));
         }
 }
 }

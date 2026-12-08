@@ -4,12 +4,10 @@ using UnityEngine;
 
 namespace TheSending.Runtime
 {
-    // Sutradara Malam 6 di rumah keluarga: Ibu kerasukan (K39-A), persiapan bukti, lalu pukul 21.00 Laras
-    // memanggil Raka ke sidang di desa (checkpoint K43-A). Obat dan kursi memakai JadwalObat/PemberiObat/KursiTunggu.
+    // Sutradara Malam 6 di rumah keluarga: Ibu kerasukan (K39-A), lalu Raka di kamarnya mendengar keributan warga
+    // berobor di luar. Keluar lewat pintu depan = sidang (AlurDesaMalam6). Obat memakai JadwalObat/PemberiObat.
     public class AlurMalam6 : MonoBehaviour
     {
-        public const string SinyalLangkahLaras = "LangkahLaras";
-
         // Game Story, Malam 6, "Ringkasan siang" (dikutip persis).
         const string RingkasanMalam6 =
             "Warga berkumpul di balai dusun. Nama Bu Sumi disebut-sebut. Raka tidak diajak bicara.";
@@ -21,31 +19,17 @@ namespace TheSending.Runtime
         [SerializeField] PanelDialog dialog;
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
-        [SerializeField] Transform titikMulai, bidikRanjang, bidikPintuDepan;
+        [SerializeField] Transform titikMulai, bidikRanjang, titikKamarRaka;
         [SerializeField] Transform ibu;
         [SerializeField] Light[] lampuKamar;
-        [SerializeField] ZonaRumah zona;   // 21.00 di dalam rumah: Laras berlari masuk; di luar: AlurDesaMalam6 langsung
         [SerializeField] PakaiAlat kainKafan;
-        [SerializeField] PemutarTimeline timelineLarasMasuk;
-        [SerializeField] GameObject larasMasuk;
-        [SerializeField] DataDialog dialogKerasukan, dialogLarasMasuk, dialogLarasMasukTanpaObat;
-        [SerializeField] Suara suaraGeram, suaraLangkahLari;
+        [SerializeField] DataDialog dialogKerasukan;
+        [SerializeField] Suara suaraGeram, suaraKeributan;
 
-        bool berjalan, sibuk, sidangDimulai;
+        bool berjalan;
 
-        static GameState State => GameManager.Instance.State;
-
-        void OnEnable()
-        {
-            kainKafan.Dipakai += SaatKainKafan;
-            timelineLarasMasuk.Sinyal += SaatSinyal;
-        }
-
-        void OnDisable()
-        {
-            kainKafan.Dipakai -= SaatKainKafan;
-            timelineLarasMasuk.Sinyal -= SaatSinyal;
-        }
+        void OnEnable() => kainKafan.Dipakai += SaatKainKafan;
+        void OnDisable() => kainKafan.Dipakai -= SaatKainKafan;
 
         void Start()
         {
@@ -59,24 +43,24 @@ namespace TheSending.Runtime
             var s = gm.State;
             if (s.MalamKe != 6) return;
             berjalan = true;
-            larasMasuk.SetActive(false);
-            // Sudah 21.00 (checkpoint, atau muat ulang dari KeSidang/PemanggilSidang): AlurDesaMalam6 yang menjalankan sidang.
-            if (SidangWarga.SaatnyaSidang(s)) { sidangDimulai = true; return; }
-            if (PetaScene.DiLuarRumah(s)) return;   // kembali dari rumah Pakde: AlurDesaMalam5 menaruh Raka di desa
+            if (SidangWarga.SaatnyaSidang(s)) return;   // checkpoint sidang: AlurDesaMalam6 yang memulai
             kartu.HitamSeketika();
-            StartCoroutine(Pembuka());   // Malam 6 tidak punya checkpoint lain selain awal malam dan 21.00
+            StartCoroutine(Pembuka());   // Malam 6 tidak punya checkpoint lain selain awal malam dan awal sidang
         }
 
         IEnumerator Pembuka()
         {
-            sibuk = true;
             pemain.Pindah(titikMulai);
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 6: Obor", KalenderJawa.NamaMalam(6) + "\n\n" + RingkasanMalam6 + "\n\n" + TujuanBab, 8f));
             yield return Kerasukan();
-            yield return hud.PikirDanTunggu("Ibu sudah tenang lagi. Pukul 21.00 nanti warga berkumpul, dan nama Bu Sumi disebut-sebut.",
-                "Aku harus menyiapkan bukti, bukan omongan. Kalau masih kurang, rumah Pakde bisa kudatangi lewat pintu depan.");
-            sibuk = false;
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
+            pemain.Pindah(titikKamarRaka);
+            suaraKeributan.Lanjutkan();
+            yield return kartu.StartCoroutine(kartu.DariHitam());
+            yield return hud.PikirDanTunggu("Ibu sudah tenang lagi.",   // DRAF
+                "Suara apa itu? Ramai sekali di luar... ada cahaya obor. Arahnya ke rumah Bu Sumi!",   // DRAF
+                "Aku harus keluar lewat pintu depan sekarang.");   // DRAF
         }
 
         // K39-A: Ibu kerasukan, ranjang berguncang dan lampu kamar berkedip.
@@ -109,40 +93,11 @@ namespace TheSending.Runtime
             foreach (var l in lampuKamar) l.enabled = true;
         }
 
-        void Update()
-        {
-            var gm = GameManager.Instance;
-            if (!berjalan || gm == null || gm.Dijeda || sibuk) return;
-            if (!sidangDimulai && zona.RakaDiDalam && SidangWarga.SaatnyaSidang(gm.State)) StartCoroutine(KeSidang());
-        }
-
         // M6 dicatat efek dialog kainKafan (media:M6).
         void SaatKainKafan()
         {
             if (!berjalan) return;
             hud.Pikir("Kain kafan berajah... ini media santet juga. Aku pegang kainnya, lalu netralkan di anglo dapur.");
-        }
-
-        void SaatSinyal(string nama)
-        {
-            if (nama == SinyalLangkahLaras) suaraLangkahLari.Putar();
-        }
-
-        // Pukul 21.00 dan Raka di rumah: Laras berlari masuk, lalu scene dimuat ulang (AlurDesaMalam6.Start memulai sidang).
-        IEnumerator KeSidang()
-        {
-            sidangDimulai = sibuk = true;
-            var gm = GameManager.Instance;
-            var s = gm.State;
-            adegan.Mulai(bidikPintuDepan);
-            zona.PintuDepan.AturLangsung(true);   // Laras masuk lewat pintu depan
-            larasMasuk.SetActive(true);
-            yield return timelineLarasMasuk.PutarDanTunggu();
-            yield return dialog.MulaiDanTunggu(s.ObatSudahDiberikan ? dialogLarasMasuk : dialogLarasMasukTanpaObat);
-            yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(s, PetaScene.Desa);
-            gm.SimpanCheckpoint();   // K43-A
-            gm.MuatScene(PetaScene.Desa);
         }
     }
 }

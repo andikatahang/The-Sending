@@ -118,6 +118,18 @@ namespace TheSending.Tests
             Assert.AreEqual(PetaScene.RumahBuSumi, lima.SceneAsal);
         }
 
+        // Checkpoint 21.00 dari sebelum Finishing 4 tidak punya DengarKeributan; tanpa itu Malam 6 tidak bisa ditutup.
+        [Test]
+        public void SaveLamaMalam6Pukul21SudahMendengarKeributan()
+        {
+            var s = new GameState { MalamKe = 6, MenitGim = JamGim.Jam21 };
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.IsTrue(TujuanMalam.Sudah(s, TujuanMalam.DengarKeributan));
+            var awal = new GameState { MalamKe = 6, MenitGim = JamGim.MulaiMalam };
+            TujuanMalam.SelaraskanSaveLama(awal);
+            Assert.IsFalse(TujuanMalam.Sudah(awal, TujuanMalam.DengarKeributan));
+        }
+
         [Test]
         public void SaveLamaMalam2SetelahSembunyi()
         {

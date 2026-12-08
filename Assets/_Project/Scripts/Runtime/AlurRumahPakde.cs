@@ -55,7 +55,7 @@ namespace TheSending.Runtime
             kartu.HitamSeketika();
             pemain.Pindah(titikMulai);
             kartu.StartCoroutine(kartu.DariHitam());
-            if (s.MalamKe != 5 && s.MalamKe != 6)
+            if (s.MalamKe != 5)   // B6 hanya bisa didapat di Malam 5
             {
                 anjing.gameObject.SetActive(false);
                 hud.Pikir("Rumah Pakde gelap. Tidak ada yang bisa kulakukan di sini malam ini.");

@@ -35,7 +35,7 @@ namespace TheSending.Runtime
         [SerializeField] DataDialog dialogPembuka, dialogBerhasil, dialogGagal, dialogDiam, dialogMenuduh;
         [SerializeField] DataDialog[] dialogTuduhan = new DataDialog[3], dialogBenar = new DataDialog[3], dialogSalah = new DataDialog[3];
         [SerializeField] Suara suaraKerumunan, suaraTeriak, suaraApi, musik;
-        [SerializeField] ZonaRumah zona;   // Raka di dalam rumah pukul 21.00: AlurMalam6 (Laras berlari masuk) lalu muat ulang
+        [SerializeField] ZonaRumah zona;   // Raka keluar rumah = mendengar keributan, sidang dimulai
 
         bool berjalan, mulai;
 
@@ -43,6 +43,7 @@ namespace TheSending.Runtime
 
         void OnEnable()
         {
+            zona.Keluar += SaatKeluarRumah;
             timelineDatang.Sinyal += SaatSinyal;
             timelineBerhasil.Sinyal += SaatSinyal;
             timelineGagal.Sinyal += SaatSinyal;
@@ -50,6 +51,7 @@ namespace TheSending.Runtime
 
         void OnDisable()
         {
+            zona.Keluar -= SaatKeluarRumah;
             timelineDatang.Sinyal -= SaatSinyal;
             timelineBerhasil.Sinyal -= SaatSinyal;
             timelineGagal.Sinyal -= SaatSinyal;
@@ -71,7 +73,14 @@ namespace TheSending.Runtime
         {
             var gm = GameManager.Instance;
             if (berjalan && !mulai && gm != null && !gm.Dijeda && !zona.RakaDiDalam && SidangWarga.SaatnyaSidang(gm.State))
-                StartCoroutine(Sidang(false));   // Raka sudah di desa saat 21.00
+                StartCoroutine(Sidang(false));   // Raka keluar rumah (atau checkpoint lama pukul 21.00 di desa)
+        }
+
+        // Finishing 4: warga sudah di depan rumah Bu Sumi sejak awal Malam 6; keluar rumah = ikut ke sana.
+        void SaatKeluarRumah()
+        {
+            if (berjalan && !mulai && State.HasilSidang == HasilSidang.Belum)
+                TujuanMalam.Selesaikan(State, TujuanMalam.DengarKeributan);
         }
 
         void SaatSinyal(string nama)
@@ -105,7 +114,7 @@ namespace TheSending.Runtime
             kerumunan.SetActive(true);
             timelineDatang.EvaluasiAwal();   // kerumunan di pose awal sebelum layar terbuka
             musik.Putar();
-            suaraKerumunan.Putar();
+            suaraKerumunan.Lanjutkan();
             yield return kartu.StartCoroutine(kartu.DariHitam());
             yield return timelineDatang.PutarDanTunggu();
             yield return dialog.MulaiDanTunggu(dialogPembuka);

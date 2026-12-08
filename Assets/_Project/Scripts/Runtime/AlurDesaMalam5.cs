@@ -42,11 +42,11 @@ namespace TheSending.Runtime
         void Start()
         {
             var gm = GameManager.Instance;
-            if (gm == null || (gm.State.MalamKe != 5 && gm.State.MalamKe != 6) || SidangWarga.SaatnyaSidang(gm.State)) return;   // sidang diurus AlurDesaMalam6
+            if (gm == null || gm.State.MalamKe != 5) return;   // Malam 6: warga berkumpul, AlurDesaMalam6
             berjalan = true;
             AturGerbangMakam();
             suasana.Putar();
-            if (!PetaScene.DiLuarRumah(gm.State)) return;   // di rumah: AlurMalam5/6 yang bertindak
+            if (!PetaScene.DiLuarRumah(gm.State)) return;   // di rumah: AlurMalam5 yang bertindak
             sudahTiba = true;
             kartu.HitamSeketika();
             pemain.Pindah(gm.State.SceneAsal == PetaScene.RumahBuSumi ? titikDepanBuSumi : titikDepanPakde);
@@ -64,7 +64,7 @@ namespace TheSending.Runtime
         void SaatKeluarRumah()
         {
             if (berjalan) AturGerbangMakam();
-            if (!berjalan || sudahTiba || SidangWarga.SaatnyaSidang(State)) return;
+            if (!berjalan || sudahTiba) return;
             sudahTiba = true;
             StartCoroutine(Tiba());
         }
@@ -72,28 +72,22 @@ namespace TheSending.Runtime
         IEnumerator Tiba()
         {
             sibuk = true;
-            if (State.MalamKe == 6)
-                yield return hud.PikirDanTunggu("Jalan desa sepi. Dari arah balai dusun terdengar orang ramai.",
-                    "Pakde ikut berkumpul di sana. Kalau masih butuh bukti, rumahnya ada di seberang rumah Bu Sumi.");
-            else
-                yield return hud.PikirDanTunggu("Makam desa di ujung utara jalan. Rumah Bu Sumi di selatan, rumah Pakde di seberangnya.");
+            yield return hud.PikirDanTunggu("Makam desa di ujung utara jalan. Rumah Bu Sumi di selatan, rumah Pakde di seberangnya.");
             sibuk = false;
         }
 
-        bool Siap => berjalan && !sibuk && !SidangWarga.SaatnyaSidang(State);
+        bool Siap => berjalan && !sibuk;
 
         void SaatGerbangMakam()
         {
             if (!Siap) return;
-            if (State.MalamKe == 6) hud.Pikir("Tidak ada lagi yang perlu kulakukan di makam.");
-            else hud.Pikir("Belum ada yang perlu kubandingkan di makam. Kompas tadi menunjuk pohon asem di pekarangan rumah; aku gali di sana dulu.");
+            hud.Pikir("Belum ada yang perlu kubandingkan di makam. Kompas tadi menunjuk pohon asem di pekarangan rumah; aku gali di sana dulu.");
         }
 
         void SaatPintuBuSumi()
         {
             if (!Siap) return;
-            if (State.MalamKe == 6) hud.Pikir("Dari balik pintu terdengar Bu Sumi menangis. Dia tidak mau membukakan pintu.");
-            else if (!KepercayaanSumi.PintuTerbuka(State)) hud.Pikir("Pintu Bu Sumi tertutup rapat. Tidak ada jawaban. Mungkin dia masih marah padaku.");
+            if (!KepercayaanSumi.PintuTerbuka(State)) hud.Pikir("Pintu Bu Sumi tertutup rapat. Tidak ada jawaban. Mungkin dia masih marah padaku.");
             else StartCoroutine(Pindah(PetaScene.RumahBuSumi, suaraKetuk));
         }
 
@@ -110,9 +104,7 @@ namespace TheSending.Runtime
             if (!pesanPakde)
             {
                 pesanPakde = true;
-                yield return hud.PikirDanTunggu(State.MalamKe == 6
-                    ? "Pakde ikut berkumpul di balai dusun. Rumahnya kosong, hanya ada anjingnya."
-                    : "Pakde sedang di pos ronda. Rumahnya kosong, hanya ada anjingnya.");
+                yield return hud.PikirDanTunggu("Pakde sedang di pos ronda. Rumahnya kosong, hanya ada anjingnya.");
             }
             yield return Pindah(PetaScene.RumahPakde, suaraPintu);
         }

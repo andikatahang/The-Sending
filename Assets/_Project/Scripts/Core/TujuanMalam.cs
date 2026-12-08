@@ -14,7 +14,7 @@ namespace TheSending.Core
         public const string RitualPertama = "RitualPertama";   // K20-A: tutorial Ritual Penangkal wajib
         public const string AmbilBungkusanSumur = "AmbilBungkusanSumur", LolosKejaranSumur = "LolosKejaranSumur";
         public const string GaliKendi = "GaliKendi", BandingkanTanah = "BandingkanTanah", BicaraLaras = "BicaraLaras";
-        public const string SidangWarga = "SidangWarga";
+        public const string SidangWarga = "SidangWarga", DengarKeributan = "DengarKeributan";
         public const string TaruhTas = "TaruhTas", Mandi = "Mandi", MakanBersama = "MakanBersama", Tidur = "Tidur";
         public const string NyalakanListrik = "NyalakanListrik", IstirahatKursi = "IstirahatKursi", TenangkanLaras = "TenangkanLaras";
         public const string SajikanMakan = "SajikanMakan", BereskanMangkuk = "BereskanMangkuk";
@@ -29,7 +29,7 @@ namespace TheSending.Core
             // Malam 4-5: aktivitas harian sesudah tujuan cerita; TV selalu terakhir karena melompatkan jam.
             new[] { AmbilBungkusanSumur, LolosKejaranSumur, Mandi, NontonTv },                       // Malam 4
             new[] { GaliKendi, BandingkanTanah, BicaraLaras, BeresRumah, Mandi, NontonTv },          // Malam 5
-            new[] { SidangWarga },                                    // Malam 6
+            new[] { DengarKeributan, SidangWarga },                   // Malam 6
             new string[0],                                            // Malam 7
         };
 
@@ -82,6 +82,8 @@ namespace TheSending.Core
             // Malam 3 tidak punya checkpoint di luar rumah: SceneAsal Bu Sumi di save = checkpoint rumah lama (sebelum
             // Finishing 3 tidak dikosongkan). Kepulangan baru dari Bu Sumi tidak lewat sini (tanpa memuat save).
             else if (s.MalamKe == 3 && Sudah(s, KunjungiSumi) && s.SceneAsal == PetaScene.RumahBuSumi) s.SceneAsal = "";
+            // Checkpoint 21.00 Malam 6 dari sebelum Finishing 4: warga sudah berkumpul, Raka langsung ke sidang.
+            else if (s.MalamKe == 6 && s.MenitGim >= JamGim.Jam21) Tandai(DengarKeributan);
         }
 
         public static string Teks(string id)
@@ -117,6 +119,7 @@ namespace TheSending.Core
                 case BicaraLaras: return "Bicara dengan Laras";
                 case NontonTv: return "Istirahat sebentar: nonton TV di ruang tengah";
                 case BeresRumah: return "Sapu dan bereskan ruang tengah";
+                case DengarKeributan: return "Ada keributan di luar: keluar lewat pintu depan";
                 case SidangWarga: return "Hadapi sidang warga di depan rumah Bu Sumi";
                 default: return "";
             }
@@ -132,10 +135,6 @@ namespace TheSending.Core
                 return s.MediaDitemukan[Kode.M2]
                     ? "Ambil tang di gudang, lalu cabut tujuh paku sesuai urutan hari"
                     : "Ketuk keempat tiang kayu besar di ruang tengah [E], cari yang bunyinya kosong";
-            if (id == SidangWarga)
-                return s.MenitGim >= JamGim.MulaiJendelaObat(6) && !JamGim.ObatSelesai(s)
-                    ? $"Beri obat Ibu sebelum pukul {JamGim.Format(JamGim.AkhirJendelaObat(6))} di kamarnya"
-                    : "Siapkan bukti di Jurnal [Tab] sebelum warga berkumpul pukul 21.00";
             if (id != null) return Teks(id);
             if (s.MalamKe < 1 || s.MalamKe > 6 || JamGim.ObatSelesai(s)) return "";
             return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";

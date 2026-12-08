@@ -14,7 +14,7 @@ namespace TheSending.EditorTools
     {
         const string Folder = "Assets/_Project/Data/Fase6";
 
-        internal const string Kerasukan = "Kerasukan", LarasMasuk = "LarasMasuk", LarasMasukTanpaObat = "LarasMasukTanpaObat",
+        internal const string Kerasukan = "Kerasukan",
             SidangPembuka = "SidangPembuka", Tuduhan1 = "Tuduhan1", Tuduhan2 = "Tuduhan2", Tuduhan3 = "Tuduhan3",
             Benar1 = "Benar1", Benar2 = "Benar2", Benar3 = "Benar3", Salah1 = "Salah1", Salah2 = "Salah2", Salah3 = "Salah3",
             SidangBerhasil = "SidangBerhasil", SidangGagal = "SidangGagal", SidangDiam = "SidangDiam", SidangMenuduh = "SidangMenuduh";
@@ -31,14 +31,6 @@ namespace TheSending.EditorTools
                 B("Laras", "Mas! Itu bukan suara Ibu!"),
                 B("Ibu (suara berat)", "Selasa Kliwon... kabeh rampung.", "Selasa Kliwon... semuanya selesai."),
                 B("Raka", "Bu... Ibu dengar aku?"));
-            Simpan(LarasMasuk,
-                B("Laras", "Mas! Mas Raka! Warga bawa obor ke rumah Bu Sumi!"),
-                B("Laras", "Pak Joko di depan. Mereka teriak mau bakar rumahnya!"),
-                B("Raka", "Ras, jaga Ibu. Mas ke sana sekarang."));
-            Simpan(LarasMasukTanpaObat,
-                B("Laras", "Mas! Mas Raka! Warga bawa obor ke rumah Bu Sumi!"),
-                B("Laras", "Obat Ibu belum diminum, biar aku saja. Mas cepat ke sana!"),
-                B("Raka", "Ras, jaga Ibu. Mas ke sana sekarang."));
 
             // Sidang (AlurDesaMalam6)
             Simpan(SidangPembuka,

@@ -83,12 +83,17 @@ namespace TheSending.Tests
         }
     
         [Test]
-        public void SidangDimulaiPukul21DiMalam6()
+        public void SidangMulaiSetelahRakaKeluarDiMalam6()
         {
-            var s = new GameState { MalamKe = 6, MenitGim = JamGim.Jam21 - 1f };
+            var s = new GameState { MalamKe = 6, MenitGim = 18 * 60f + 10f };
             Assert.IsFalse(SidangWarga.SaatnyaSidang(s));
-            s.MenitGim = JamGim.Jam21;
+            TujuanMalam.Selesaikan(s, TujuanMalam.DengarKeributan);
             Assert.IsTrue(SidangWarga.SaatnyaSidang(s));
+            // Checkpoint lama pukul 21.00 tanpa tujuan baru tetap ke sidang.
+            Assert.IsTrue(SidangWarga.SaatnyaSidang(new GameState { MalamKe = 6, MenitGim = JamGim.Jam21 }));
+            var m5 = new GameState { MalamKe = 5 };
+            TujuanMalam.Selesaikan(m5, TujuanMalam.DengarKeributan);
+            Assert.IsFalse(SidangWarga.SaatnyaSidang(m5));
             SidangWarga.Diam(s);
             Assert.IsFalse(SidangWarga.SaatnyaSidang(s));
         }

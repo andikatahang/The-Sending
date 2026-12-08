@@ -20,6 +20,13 @@ namespace TheSending.Runtime
             if (hud != null && !string.IsNullOrEmpty(teksPengganti)) hud.Tampilkan(teksPengganti);
         }
 
+        // Seperti Putar, tetapi tidak mengulang dari awal jika sudah berbunyi.
+        public void Lanjutkan()
+        {
+            if (sumber != null && sumber.isPlaying) return;
+            Putar();
+        }
+
         // Memudar lalu berhenti. Jalankan lewat StartCoroutine milik pemanggil.
         public System.Collections.IEnumerator Pudar(float detik)
         {

@@ -320,14 +320,10 @@ namespace TheSending.Tests
         }
 
         [Test]
-        public void Malam6KursiMenungguJamObatLaluSidang()
+        public void Malam6KursiTidakMenunggu()
         {
-            var s = new GameState { MalamKe = 6, MenitGim = 19 * 60f };
-            Assert.AreEqual(JamGim.Jam20, JamGim.KejadianBerikutnya(s));
-            s.MenitGim = JamGim.Jam20 + 10f;
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-            Assert.IsTrue(KondisiIbu.BeriObat(s));
-            Assert.AreEqual(JamGim.Jam21, JamGim.KejadianBerikutnya(s));
+            Assert.IsNull(JamGim.KejadianBerikutnya(new GameState { MalamKe = 6, MenitGim = 19 * 60f }));
+            Assert.IsNull(JamGim.KejadianBerikutnya(new GameState { MalamKe = 6, MenitGim = JamGim.Jam20 + 30f }));
         }
 
         [Test]
