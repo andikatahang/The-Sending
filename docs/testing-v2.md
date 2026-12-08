@@ -193,6 +193,27 @@ Tulis bernomor: apa yang ingin diubah dan di mana.
 
 1. setiap teks beranimasi typewriting diberikan sfx FastTyping (baru ditambahkan) dengan volume yang kecil (**SUDAH DIPERBAIKI**)
 2. Subtitle dialog isi pikiran raka yang baru saja diubah itu mengganggu ketika pemain sedang menggerakkan karakter, sehingga solusinya karakter tetap bisa bergerak WASD dan subtitle tetap berjalan dengan menekan [E] (**SUDAH DIPERBAIKI**)
+3. Kan waktu raka pertama kali sampai di rumah, pemain otomatis mengajak berbicara laras terlebih dahulu karna ada di tengah baru kemudian bu bidan, saya pengen ketika percakapan dengan bu bidan, laras berjalan masuk ke kamarnya. kemudian laras keluar kembali setelah raka mengajaknya makan mie bareng di ruang tengah.
+   → Sudah diperbaiki (Finishing 3), cek ulang. Laras pindah ke kamarnya saat layar hitam ketika Bidan Wulan pamit, jadi jalannya tidak terlihat (dialog menjeda gim). Ia keluar lagi saat Raka mengajak makan mi.
+4. ![dialog saat makan bersama laras](image-1.png)
+   → Sudah diperbaiki (Finishing 3), cek ulang. Raka_Duduk ditambah di sofa dan bidikan `BidikSofa` diarahkan ke kedua tokoh.
+Dari gambar itu hanya karakter laras yang terlihat, sedangkan karakter raka tidak terlihat. Saya minta perbaiki itu ya.
+5. Background dialog dibuat lebih gelap, opacity 90%
+   → Sudah diperbaiki (Finishing 3), cek ulang. Latar kotak dialog 90% gelap.
+6. Cutscene ibu muntah darah otomatis ketika raka mendekati pintu kamar ibu. Jadi tidak perlu menunggu menunggu pemain melanjutkan dialog. 
+   → Sudah diperbaiki (Finishing 3), cek ulang. Cutscene mulai begitu Raka masuk zona di ambang pintu kamar Ibu; dialog panik dipotong otomatis.
+7. Saya pengen ketika raka baru bangun dan mendengar suara ibu kesakitan, laras sudah ada di dekat ibu.
+   → Sudah diperbaiki (Finishing 3), cek ulang. Laras sudah di kamar Ibu (pembicara "Laras (dari kamar Ibu)") saat Raka bangun.
+8. Dialog raka dan laras yang mau menyalakan lilin (taplok) dimulai juga setelah raka mencoba menyalakan lampu dan tidak bisa kemudian ia kembali ke kamar ibu, triggernya juga saat mendekati pintu kamar ibu.
+   → Sudah diperbaiki (Finishing 3), cek ulang. Dialog lilin mulai saat Raka kembali ke ambang pintu kamar Ibu, tanpa batas waktu.
+9. Pindahkan letak kunci gudang pada meja kamar raka
+   → Sudah diperbaiki (Finishing 3), cek ulang. Kunci gudang ada di `LaciMejaRaka`; laci lemari Bapak kosong.
+10. Dialog isi pikiran raka dibuat otomatis lanjut sendiri deh tetapi jangan terlalu cepat berganti antar dialog, apalagi kalau teksnya panjang
+   → Sudah diperbaiki (Finishing 3), cek ulang. Semua pikiran Raka lanjut sendiri setelah 2,5 sampai 7 detik menurut panjang teks (`EfekKetik.TahanOtomatis`); E tetap melanjutkan lebih cepat.
+11. Saat raka ingin menghampiri mbah wiryo yang bertamu di malam hari, pertahankan dialog "Ada yang mengetuk di depan..." tapi cutscene dialog dengan mbah wiryo dimulai saat raka membuka pintu depan dengan interaksi [E]
+   → Sudah diperbaiki (Finishing 3), cek ulang. Dialog tamu mulai setelah E di pintu depan, di teras; bidikan dari ambang pintu menghadap tamu (Wiryo, Pakde, warga).
+12. [***PENTING***] Aku pengen scene yang di dalam rumah ibu ini disatukan dengan scene keluarga, jadi aku ingin ditambahkan jendela yang bisa memperlihatkan ke arah luar dan begitu juga sebaliknya. Sehingga jika ada scene tamu yang mendatangi rumah keluarga raka, maka bisa berdialog di teras depan rumah.
+   → Sudah diperbaiki (Finishing 3), cek ulang. Rumah kini satu scene dengan desa (`Scene_RumahKeluarga` dihapus), ada jendela, dan atap pelana dengan punggung atap kiri-kanan (sumbu x). Masuk Prolog dan Malam 6 pukul 21.00 masih memakai layar hitam.
 
 ## Suntingan teks
 
