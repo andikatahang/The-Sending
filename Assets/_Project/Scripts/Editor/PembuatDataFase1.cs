@@ -91,7 +91,7 @@ namespace TheSending.EditorTools
                 B("Raka", "Kamu istirahat di kamarmu, ya. Biar aku yang jaga Ibu malam ini."),
                 B("Laras", "Mas yakin? ...Ya sudah. Aku doain Ibu dari kamar."));
             Simpan(LarasPanik,
-                B("Laras (dari jauh)", "Mas! Mas Raka! Ibu, Mas!"));
+                B("Laras (dari kamar Ibu)", "Mas! Mas Raka! Ibu, Mas!"));
             Simpan(IbuDiam,
                 B("Raka", "Bu? Ibu... ini Raka. Ibu dengar aku?"),
                 B("Ibu", "..."));

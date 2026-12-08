@@ -10,6 +10,14 @@ namespace TheSending.Runtime
     {
         public event Action Masuk;
 
+        // Pemain (kolidernya) bersentuhan dengan zona sekarang, dicek tiap frame oleh pelanggan: juga benar jika pemain
+        // sudah berdiri di dalam sebelum pemicu dibuka. Kotak AABB cukup: zona tidak diputar.
+        public bool Berisi(PemainGerak pemain)
+        {
+            var kp = pemain != null ? pemain.GetComponent<Collider>() : null;
+            return kp != null && kp.enabled && isActiveAndEnabled && GetComponent<Collider>().bounds.Intersects(kp.bounds);
+        }
+
         void OnTriggerEnter(Collider lain)
         {
             if (lain.GetComponent<PemainGerak>() != null) Masuk?.Invoke();

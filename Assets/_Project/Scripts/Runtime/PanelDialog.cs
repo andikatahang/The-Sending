@@ -24,8 +24,10 @@ namespace TheSending.Runtime
         int frameMulai;
         string teksPenuh = "";
         float waktuKetik;
+        float waktuTahan;      // detik (unscaled) sejak baris selesai diketik, untuk dialog otomatis
         bool terjemahanTampil;
         bool menjeda;          // false = pikiran Raka: gim jalan, pemain tetap bisa bergerak, E melanjutkan
+        bool otomatis;         // baris maju sendiri setelah EfekKetik.TahanOtomatis (E tetap mempercepat)
         AudioSource suaraKetik;
         const float VolumeKetik = 0.15f;
 
@@ -85,11 +87,11 @@ namespace TheSending.Runtime
             else if (!mengetik && suaraKetik.isPlaying) suaraKetik.Stop();
         }
 
-        // Biasa: teks putih di atas kotak hitam 50% di bawah layar. Telepon: tanpa latar, teks di tengah.
+        // Biasa: teks putih di atas kotak hitam 90% di bawah layar. Telepon: tanpa latar, teks di tengah.
         void AturGaya(bool telepon)
         {
             var s = kotak.style;
-            s.backgroundColor = telepon ? Color.clear : new Color(0f, 0f, 0f, 0.5f);
+            s.backgroundColor = telepon ? Color.clear : new Color(0f, 0f, 0f, 0.9f);
             // Telepon: kotak selebar layar sampai dekat bawah (teks dijaga 15% dari tepi lewat padding), supaya petunjuk [E]
             // bisa di pojok kanan bawah layar seperti dialog biasa, bukan di bawah teks di tengah.
             s.left = s.right = Length.Percent(telepon ? 0 : 12.5f);
@@ -119,7 +121,8 @@ namespace TheSending.Runtime
 
         // telepon: teks putih di tengah layar tanpa latar panel (Prolog, di atas kartu hitam).
         // jeda false: pikiran Raka, gim tetap jalan (WASD) dan E melanjutkan. Dialog yang menjeda menggeser pikiran itu.
-        public bool Mulai(DataDialog data, Action saatSelesai = null, bool telepon = false, bool jeda = true)
+        // otomatis: baris (selain pilihan) maju sendiri setelah EfekKetik.TahanOtomatis sejak selesai diketik.
+        public bool Mulai(DataDialog data, Action saatSelesai = null, bool telepon = false, bool jeda = true, bool otomatis = false)
         {
             if (data == null) return false;
             if (Terbuka && jeda && !menjeda) Tutup();   // dialog cerita lebih penting daripada pikiran yang sedang tampil
@@ -145,6 +148,7 @@ namespace TheSending.Runtime
             AturGaya(telepon);
             frameMulai = Time.frameCount;   // tombol E yang membuka dialog tidak ikut melanjutkannya
             menjeda = jeda;
+            this.otomatis = otomatis;
             if (jeda) gm.Jeda(true);
             Tampilkan(true);
             Gambar();
@@ -178,7 +182,8 @@ namespace TheSending.Runtime
                         return;
                     }
                 }
-                else if (k.Interaksi.WasPressedThisFrame() || k.Klik.WasPressedThisFrame())
+                else if (k.Interaksi.WasPressedThisFrame() || k.Klik.WasPressedThisFrame()
+                         || (otomatis && waktuTahan >= EfekKetik.TahanOtomatis(teksPenuh.Length)))
                 {
                     if (!EfekKetik.Selesai(waktuKetik, teksPenuh.Length)) waktuKetik = SelesaiKetik();
                     else
@@ -210,6 +215,7 @@ namespace TheSending.Runtime
             waktuKetik += Time.unscaledDeltaTime;
             ucapan.text = awalan + teksPenuh.Substring(0, EfekKetik.HurufTampil(waktuKetik, teksPenuh.Length));
             bool selesai = EfekKetik.Selesai(waktuKetik, teksPenuh.Length);
+            waktuTahan = selesai ? waktuTahan + Time.unscaledDeltaTime : 0f;
             AturSuaraKetik(!selesai);
             if (selesai != terjemahanTampil) AturSelesai(selesai);
         }
@@ -231,6 +237,7 @@ namespace TheSending.Runtime
             daftarPilihan.Clear();
             // Baris pilihan: ucapan langsung penuh, pilihan langsung tampil.
             waktuKetik = dialog.MenungguPilihan ? SelesaiKetik() : 0f;
+            waktuTahan = 0f;
             if (dialog.MenungguPilihan)
             {
                 if (b.Pilihan.Length > MaksPilihan)
@@ -253,6 +260,12 @@ namespace TheSending.Runtime
             }
             terjemahanTampil = !EfekKetik.Selesai(waktuKetik, teksPenuh.Length);   // paksa AturSelesai di Ketik
             Ketik();
+        }
+
+        // Menutup pikiran yang tidak menjeda (callback dipanggil), mis. sebelum cutscene. Dialog yang menjeda dibiarkan.
+        public void TutupTanpaJeda()
+        {
+            if (TerbukaTanpaJeda) Tutup();
         }
 
         void Tutup()

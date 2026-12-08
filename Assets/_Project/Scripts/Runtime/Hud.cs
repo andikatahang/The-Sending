@@ -263,7 +263,7 @@ namespace TheSending.Runtime
             kartu = FindAnyObjectByType<KartuTeks>();
         }
 
-        // Pikiran Raka (K62): dialog "Raka" tanpa jeda (pemain tetap bisa bergerak), lanjut dengan E. Diantre sampai tidak ada dialog, kartu, adegan, atau
+        // Pikiran Raka (K62): dialog "Raka" tanpa jeda (pemain tetap bisa bergerak), lanjut sendiri (E mempercepat). Diantre sampai tidak ada dialog, kartu, adegan, atau
         // panel lain yang menjeda. Pikiran kembar berurutan cukup tampil sekali.
         public void Pikir(params string[] baris)
         {
@@ -294,7 +294,7 @@ namespace TheSending.Runtime
             // Di tengah adegan (gim sudah terjeda) pikiran ikut menjeda; selain itu pemain tetap bisa bergerak.
             var gm = GameManager.Instance;
             bool jeda = gm != null && (gm.Dijeda || gm.Sinematik);
-            while (!panel.Mulai(d, () => Destroy(d), jeda: jeda))
+            while (!panel.Mulai(d, () => Destroy(d), jeda: jeda, otomatis: true))
             {
                 if (d == null) yield break;   // data salah: PanelDialog sudah mencatat dan memanggil callback
                 yield return null;
@@ -335,7 +335,7 @@ namespace TheSending.Runtime
             }
             var d = BuatPikiran(antreanPikir.Dequeue());
             // Callback menghancurkan d, juga saat Mulai gagal karena data salah; tanpa Destroy kedua di sini.
-            panel.Mulai(d, jeda: false, saatSelesai: () =>
+            panel.Mulai(d, jeda: false, otomatis: true, saatSelesai: () =>
             {
                 Destroy(d);
                 if (antreanPikir.Count == 0) pikirTerakhir = null;   // pikiran yang sama boleh tampil lagi nanti
@@ -379,12 +379,20 @@ namespace TheSending.Runtime
             PerbaruiTujuan();
         }
 
+        // Teks tujuan sementara dari sutradara (mis. "Kembali ke kamar Ibu"); null = kembali ke TujuanMalam.BarisHud.
+        string tujuanSementara;
+        public string TujuanSementara
+        {
+            get => tujuanSementara;
+            set { tujuanSementara = value; PerbaruiTujuan(); }
+        }
+
         void PerbaruiTujuan()
         {
             var gm = GameManager.Instance;
-            if (gm == null) return;
+            if (gm == null || tujuan == null) return;
             obatSelesaiTerakhir = JamGim.ObatSelesai(gm.State);
-            string baris = TujuanMalam.BarisHud(gm.State);
+            string baris = tujuanSementara ?? TujuanMalam.BarisHud(gm.State);
             tujuan.text = string.IsNullOrEmpty(baris) ? "" : "Tujuan: " + baris;
         }
 

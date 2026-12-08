@@ -55,7 +55,6 @@ namespace TheSending.Runtime
             larasMakan.Ditekan += SaatMakan;
             ranjang.Ditekan += SaatRanjang;
             saklar.Ditekan += SaatSaklar;
-            zonaAmbang.Masuk += SaatAmbang;
             pemberiObat.Sela = SelaIbu;
         }
 
@@ -70,7 +69,6 @@ namespace TheSending.Runtime
             larasMakan.Ditekan -= SaatMakan;
             ranjang.Ditekan -= SaatRanjang;
             saklar.Ditekan -= SaatSaklar;
-            zonaAmbang.Masuk -= SaatAmbang;
             pemberiObat.Sela = null;
         }
 
@@ -146,6 +144,8 @@ namespace TheSending.Runtime
             if (!TujuanMalam.Sudah(s, TujuanMalam.Cutscene23))
             {
                 if (TujuanMalam.Sudah(s, TujuanMalam.Tidur)) MulaiBangun();   // save/checkpoint sesudah tidur
+                // Dicek tiap frame, bukan hanya saat masuk: Raka yang sudah berdiri di ambang juga memicu adegan.
+                if (bangunMulai && !cutsceneMulai && zonaAmbang.Berisi(pemain)) StartCoroutine(Cutscene23(s));
                 return;
             }
             if (!TujuanMalam.Sudah(s, TujuanMalam.PotretPaku) || !TujuanMalam.Sudah(s, TujuanMalam.NyalakanListrik)) return;
@@ -284,6 +284,7 @@ namespace TheSending.Runtime
                 TujuanMalam.Selesaikan(s, TujuanMalam.Tidur);
                 JamGim.TidurSampai23(s);
                 yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
+                LarasKeKamarIbu();
                 pemain.Pindah(titikBangun);
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
@@ -291,8 +292,8 @@ namespace TheSending.Runtime
             MulaiBangun();
         }
 
-        // Dipanggil setelah tidur (atau saat save sesudah tidur dimuat): batuk, teriakan Laras, kontrol kembali.
-        // Masuk zona ambang pintu kamar Ibu lalu memicu Cutscene23.
+        // Dipanggil setelah tidur (atau saat save sesudah tidur dimuat): batuk, teriakan Laras dari kamar Ibu.
+        // Pemain bebas bergerak selama dialog itu; berada di zona ambang pintu kamar Ibu memicu Cutscene23 (Update).
         public void MulaiBangun()
         {
             if (bangunMulai || TujuanMalam.Sudah(GameManager.Instance.State, TujuanMalam.Cutscene23)) return;
@@ -302,23 +303,22 @@ namespace TheSending.Runtime
 
         IEnumerator Bangun()
         {
-            sibuk = true;
-            try
-            {
-                pemain.Pindah(titikBangun);
-                suaraBatuk.Putar();
-                yield return dialog.MulaiDanTunggu(dialogPanik);
-                yield return hud.PikirDanTunggu("Ibu?! Itu suara Laras! Aku harus ke kamar Ibu sekarang.");
-            }
-            finally { sibuk = false; }
+            pemain.Pindah(titikBangun);
+            LarasKeKamarIbu();
+            suaraBatuk.Putar();
+            // Tanpa jeda dan lanjut sendiri: Raka boleh langsung berlari ke kamar Ibu (adegan menutup dialog ini).
+            while (dialog.Terbuka && !cutsceneMulai) yield return null;
+            if (cutsceneMulai || !dialog.Mulai(dialogPanik, jeda: false, otomatis: true)) yield break;
+            while (dialog.Terbuka && !cutsceneMulai) yield return null;
+            if (cutsceneMulai) yield break;
+            yield return hud.PikirDanTunggu("Ibu?! Itu suara Laras! Aku harus ke kamar Ibu sekarang.");
         }
 
-        void SaatAmbang()
+        // Laras sudah di samping ranjang Ibu saat Raka terbangun.
+        void LarasKeKamarIbu()
         {
-            var s = GameManager.Instance.State;
-            if (s.MalamKe != 1 || sibuk || cutsceneMulai || !bangunMulai) return;
-            if (!TujuanMalam.Sudah(s, TujuanMalam.Tidur) || TujuanMalam.Sudah(s, TujuanMalam.Cutscene23)) return;
-            StartCoroutine(Cutscene23(s));
+            larasRuangTengah.SetActive(false);
+            larasBerdoa.SetActive(true);
         }
 
         // Game Story: Ibu kejang lalu memuntahkan darah dan paku berkarat. Adegan sekitar 2,5 detik dari ambang pintu
@@ -327,12 +327,12 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             cutsceneMulai = true;
+            dialog.TutupTanpaJeda();   // teriakan Laras atau pikiran Raka yang masih tampil
             adegan.Mulai(bidikAmbang);
             pintuIbu.AturLangsung(true);
             try
             {
-                larasRuangTengah.SetActive(false);
-                larasBerdoa.SetActive(true);   // Laras berlutut menangis di samping ranjang
+                LarasKeKamarIbu();   // Laras berlutut menangis di samping ranjang
                 musikDrone.Putar();
                 yield return timeline23.PutarDanTunggu();
                 KeadaanSetelahAdegan();        // juga menjadi cadangan jika ada sinyal yang tidak terpicu
@@ -395,7 +395,8 @@ namespace TheSending.Runtime
             if (!sibuk) StartCoroutine(Saklar());
         }
 
-        // Lampu menyala sekitar 1 detik, berkedip tiga kali, lalu padam lagi; Laras menyalakan teplok.
+        // Lampu menyala sekitar 1 detik, berkedip tiga kali, lalu padam lagi. Raka kembali ke kamar Ibu; di ambang pintunya
+        // Laras mengajak menyalakan lilin.
         IEnumerator Saklar()
         {
             sibuk = true;
@@ -415,8 +416,10 @@ namespace TheSending.Runtime
                 }
                 Lampu(false);
                 suaraListrik.Putar();
-                yield return hud.PikirDanTunggu("Nyala... eh, mati lagi. Saklarnya turun sendiri.");
-                yield return Tunggu(1f);
+                hud.Pikir("Listriknya tidak mau nyala. Aku kembali ke kamar Ibu.");
+                hud.TujuanSementara = "Kembali ke kamar Ibu";
+                while (!zonaAmbang.Berisi(pemain)) yield return null;
+                hud.TujuanSementara = null;
                 yield return dialog.MulaiDanTunggu(dialogTeplok);
                 Padamkan();
                 TujuanMalam.Selesaikan(s, TujuanMalam.NyalakanListrik);
@@ -425,7 +428,7 @@ namespace TheSending.Runtime
                     yield return hud.PikirDanTunggu("Paku itu... aku harus memotretnya pakai kamera HP. Nggak ada yang bakal percaya kalau nggak ada buktinya.");
                 }
             }
-            finally { sibuk = false; }
+            finally { sibuk = false; hud.TujuanSementara = null; }
         }
 
         // Pengganti animasi kejang sampai model Mixamo datang: tubuh Ibu berguncang.
@@ -444,8 +447,7 @@ namespace TheSending.Runtime
         {
             darah.SetActive(true);
             paku.SetActive(true);
-            larasRuangTengah.SetActive(false);
-            larasBerdoa.SetActive(true);   // Laras menangis sambil berdoa di samping ranjang
+            LarasKeKamarIbu();   // Laras menangis sambil berdoa di samping ranjang
         }
 
         void Padamkan()

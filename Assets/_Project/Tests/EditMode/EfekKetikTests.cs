@@ -10,5 +10,11 @@ namespace TheSending.Tests
         [Test] public void WaktuNegatifNol() => Assert.AreEqual(0, EfekKetik.HurufTampil(-1f, 10));
         [Test] public void TeksKosongLangsungSelesai() => Assert.IsTrue(EfekKetik.Selesai(0f, 0));
         [Test] public void SelesaiSaatSemuaHurufTampil() { Assert.IsFalse(EfekKetik.Selesai(0.1f, 10)); Assert.IsTrue(EfekKetik.Selesai(0.25f, 10)); }
+        [Test] public void TahanOtomatisNaikDenganPanjangDanDijepit()
+        {
+            Assert.AreEqual(2.5f, EfekKetik.TahanOtomatis(0), 1e-4f);
+            Assert.AreEqual(3.5f, EfekKetik.TahanOtomatis(40), 1e-4f);
+            Assert.AreEqual(7f, EfekKetik.TahanOtomatis(200), 1e-4f);
+        }
     }
 }
