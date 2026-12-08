@@ -132,6 +132,17 @@ namespace TheSending.Tests
         }
 
         [Test]
+        public void CheckpointSaatMediaDiAngloMemulihkanMediaSaatMuat()
+        {
+            var s = SiapRitual(Kode.M1);
+            Inventaris.Tambah(s, Inventaris.Media(Kode.M1));
+            new RitualPenangkal(s, Kode.M1).Lakukan(LangkahRitual.LetakkanMedia);
+            var muat = SaveData.DariJson(SaveData.KeJson(s));
+            Assert.IsTrue(Inventaris.Punya(muat, Inventaris.Media(Kode.M1)));
+            Assert.IsFalse(muat.MediaDinetralkan[Kode.M1]);
+        }
+
+        [Test]
         public void RitualSelesaiTidakMengembalikanMedia()
         {
             var s = SiapRitual(Kode.M1);
