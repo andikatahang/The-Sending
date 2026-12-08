@@ -79,8 +79,9 @@ namespace TheSending.Runtime
                 return;
             }
             kartu.HitamSeketika();
-            if (s.BaruTertangkapMalam3) { s.BaruTertangkapMalam3 = false; StartCoroutine(DiGudang()); }
-            else if (!TujuanMalam.Sudah(s, TujuanMalam.PakdeDatang)) StartCoroutine(Pembuka());
+            // Pakde dulu: tertangkap sebelum kunjungannya (save lama) mengulang pembuka, bukan siuman di gudang.
+            if (!TujuanMalam.Sudah(s, TujuanMalam.PakdeDatang)) { s.BaruTertangkapMalam3 = false; StartCoroutine(Pembuka()); }
+            else if (s.BaruTertangkapMalam3) { s.BaruTertangkapMalam3 = false; StartCoroutine(DiGudang()); }
             else if (TujuanMalam.Sudah(s, TujuanMalam.KunjungiSumi)) StartCoroutine(Pulang(s, true));
             else StartCoroutine(Lanjut());
         }

@@ -77,6 +77,9 @@ namespace TheSending.Core
                 if (Sudah(s, MakanBersama) && !Sudah(s, SajikanMakan)) Tandai(SajikanMakan, BereskanMangkuk);
             }
             else if (s.MalamKe == 2 && Sudah(s, SembunyiPertama)) Tandai(TenangkanLaras);
+            // Malam 3 tidak punya checkpoint di luar rumah: SceneAsal Bu Sumi di save = checkpoint rumah lama (sebelum
+            // Finishing 3 tidak dikosongkan). Kepulangan baru dari Bu Sumi tidak lewat sini (tanpa memuat save).
+            else if (s.MalamKe == 3 && Sudah(s, KunjungiSumi) && s.SceneAsal == PetaScene.RumahBuSumi) s.SceneAsal = "";
         }
 
         public static string Teks(string id)

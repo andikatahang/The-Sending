@@ -111,7 +111,12 @@ namespace TheSending.Runtime
             sibuk = false;
         }
 
-        void SaatKeluarRumah() => diLuar = true;
+        // Hanya keluar sebelum tali dan pengait didapat yang dihitung: melangkah ke emper sesudahnya lalu masuk lagi
+        // tidak mengulang pikiran Pulang.
+        void SaatKeluarRumah()
+        {
+            if (berjalan && !Inventaris.Punya(State, Inventaris.Pengait)) diLuar = true;
+        }
 
         // Melangkah masuk lewat pintu depan setelah ke desa (K26-A, boleh bolak-balik).
         void SaatMasukRumah()

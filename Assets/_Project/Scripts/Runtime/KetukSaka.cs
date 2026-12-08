@@ -16,7 +16,9 @@ namespace TheSending.Runtime
             get
             {
                 var gm = GameManager.Instance;
-                return gm != null && gm.State.MalamKe == 3 && !gm.State.MediaDitemukan[Kode.M2];
+                // Teka-teki paku baru mulai setelah Pakde datang (Pakde menunggu di emper tanpa menjeda).
+                return gm != null && gm.State.MalamKe == 3 && !gm.State.MediaDitemukan[Kode.M2]
+                    && TujuanMalam.Sudah(gm.State, TujuanMalam.PakdeDatang);
             }
         }
 

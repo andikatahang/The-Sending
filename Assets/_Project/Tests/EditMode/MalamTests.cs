@@ -80,6 +80,20 @@ namespace TheSending.Tests
             Assert.AreEqual(TujuanMalam.IstirahatKursi, TujuanMalam.BerikutnyaBelumSelesai(s));
         }
 
+        // Malam 3 tidak punya checkpoint di desa atau rumah Bu Sumi, jadi save dengan SceneAsal itu adalah checkpoint
+        // di rumah dari sebelum Finishing 3 (AlurDesaMalam3 lama tidak mengosongkannya).
+        [Test]
+        public void SaveLamaMalam3SetelahBuSumiDianggapDiRumah()
+        {
+            var s = new GameState { MalamKe = 3, SceneAsal = PetaScene.RumahBuSumi };
+            s.TujuanSelesai.Add(TujuanMalam.KunjungiSumi);
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.IsFalse(PetaScene.DiLuarRumah(s));
+            var lima = new GameState { MalamKe = 5, SceneAsal = PetaScene.RumahBuSumi };
+            TujuanMalam.SelaraskanSaveLama(lima);
+            Assert.AreEqual(PetaScene.RumahBuSumi, lima.SceneAsal);
+        }
+
         [Test]
         public void SaveLamaMalam2SetelahSembunyi()
         {

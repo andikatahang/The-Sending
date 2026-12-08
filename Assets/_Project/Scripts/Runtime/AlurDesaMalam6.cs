@@ -93,6 +93,12 @@ namespace TheSending.Runtime
         {
             mulai = true;
             var s = State;
+            if (!dariHitam)
+            {
+                // Seperti jalur rumah (K43-A): "Lanjutkan" memuat desa, Start di atas langsung memulai sidang.
+                PetaScene.CatatAsal(s, PetaScene.Desa);
+                GameManager.Instance.SimpanCheckpoint();
+            }
             adegan.Mulai(bidikKerumunan);
             if (!dariHitam) yield return kartu.StartCoroutine(kartu.KeHitam());
             pemain.Pindah(titikSidang);
