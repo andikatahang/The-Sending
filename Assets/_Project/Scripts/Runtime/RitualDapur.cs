@@ -128,6 +128,8 @@ namespace TheSending.Runtime
             return true;
         }
 
+        void OnDestroy() => ritual?.Batalkan();
+
         void Update()
         {
             var gm = GameManager.Instance;

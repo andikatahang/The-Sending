@@ -97,6 +97,53 @@ namespace TheSending.Tests
         }
 
         [Test]
+        public void MediaKeluarDariInventarisSaatDiletakkan()
+        {
+            var s = SiapRitual(Kode.M1);
+            Inventaris.Tambah(s, Inventaris.Media(Kode.M1));
+            var r = new RitualPenangkal(s, Kode.M1);
+            Assert.IsTrue(r.Lakukan(LangkahRitual.LetakkanMedia));
+            Assert.IsFalse(Inventaris.Punya(s, Inventaris.Media(Kode.M1)));
+            CollectionAssert.DoesNotContain(s.Hotbar, Inventaris.Media(Kode.M1));
+        }
+
+        [Test]
+        public void RitualGagalMengembalikanMedia()
+        {
+            var s = SiapRitual(Kode.M1);
+            Inventaris.Tambah(s, Inventaris.Media(Kode.M1));
+            var r = new RitualPenangkal(s, Kode.M1);
+            r.Lakukan(LangkahRitual.LetakkanMedia);
+            Assert.IsFalse(r.Lakukan(LangkahRitual.NyalakanApi));
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.Media(Kode.M1)));
+        }
+
+        [Test]
+        public void BatalkanMengembalikanMedia()
+        {
+            var s = SiapRitual(Kode.M1);
+            Inventaris.Tambah(s, Inventaris.Media(Kode.M1));
+            var r = new RitualPenangkal(s, Kode.M1);
+            r.Lakukan(LangkahRitual.LetakkanMedia);
+            r.Batalkan();
+            r.Batalkan();
+            Assert.IsTrue(Inventaris.Punya(s, Inventaris.Media(Kode.M1)));
+            Assert.AreEqual(1, s.Barang.FindAll(b => b == Inventaris.Media(Kode.M1)).Count);
+        }
+
+        [Test]
+        public void RitualSelesaiTidakMengembalikanMedia()
+        {
+            var s = SiapRitual(Kode.M1);
+            Inventaris.Tambah(s, Inventaris.Media(Kode.M1));
+            var r = new RitualPenangkal(s, Kode.M1);
+            foreach (var langkah in UrutanBenar) r.Lakukan(langkah);
+            r.Batalkan();
+            Assert.IsFalse(Inventaris.Punya(s, Inventaris.Media(Kode.M1)));
+            Assert.IsTrue(s.MediaDinetralkan[Kode.M1]);
+        }
+
+        [Test]
         public void MediaYangSudahDinetralkanTidakMenambahLagi()
         {
             var s = SiapRitual(Kode.M1);

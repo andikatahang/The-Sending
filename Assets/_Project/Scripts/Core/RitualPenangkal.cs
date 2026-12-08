@@ -25,10 +25,26 @@ namespace TheSending.Core
             this.media = media;
         }
 
+        bool diletakkan;
+
+        // Ritual terputus atau gagal: media yang sudah di anglo kembali ke inventaris. Aman diulang.
+        public void Batalkan()
+        {
+            if (!diletakkan || Selesai) return;
+            diletakkan = false;
+            Inventaris.Tambah(s, Inventaris.Media(media));
+        }
+
         public bool Lakukan(LangkahRitual l)
         {
             if (Selesai) return false;
             bool benar = langkah.Pilih(l);
+            if (benar && l == LangkahRitual.LetakkanMedia && langkah.Kemajuan == 1)
+            {
+                diletakkan = true;
+                Inventaris.Hapus(s, Inventaris.Media(media));
+            }
+            else if (!benar) Batalkan();
             if (Selesai)
             {
                 MediaSantet.Netralkan(s, media);
