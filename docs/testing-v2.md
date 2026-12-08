@@ -214,6 +214,27 @@ Dari gambar itu hanya karakter laras yang terlihat, sedangkan karakter raka tida
    → Sudah diperbaiki (Finishing 3), cek ulang. Dialog tamu mulai setelah E di pintu depan, di teras; bidikan dari ambang pintu menghadap tamu (Wiryo, Pakde, warga).
 12. [***PENTING***] Aku pengen scene yang di dalam rumah ibu ini disatukan dengan scene keluarga, jadi aku ingin ditambahkan jendela yang bisa memperlihatkan ke arah luar dan begitu juga sebaliknya. Sehingga jika ada scene tamu yang mendatangi rumah keluarga raka, maka bisa berdialog di teras depan rumah.
    → Sudah diperbaiki (Finishing 3), cek ulang. Rumah kini satu scene dengan desa (`Scene_RumahKeluarga` dihapus), ada jendela, dan atap pelana dengan punggung atap kiri-kanan (sumbu x). Masuk Prolog dan Malam 6 pukul 21.00 masih memakai layar hitam.
+13. Tambahkan background musik pada scene main menu agar tidak membosankan
+14. Pada malam ke-2 setelah mbah wiryo bertamu. Raka kan menghamiri laras di kamarnya, aku pengen saat interaksi membuka pintu kamar laras tidak langsung terbuka, melainkan dialog meminta izin kepada laras untuk masuk kamarnya. Kemudian laras posisinya sedang duduk di kasur menghadap ke pintu kamarnya, kemudian ketika interaksi dengan raka, posisinya tetap di situ.
+15. SFX Fast typing pada animasi typewriting baik di cutscene maupun di dialog itu hilang
+16. Cutscene setelah ngobrol dengan laras dibuat fade in > jeda > fade out saja, tidak usah ada kata kata "laras masuk ke kamarnya. Raka menemaninya...."
+17. Perbaiki Sosok pocong yang muncul setelah dari kamar Laras itu stuck dan hanya berputar putar di dapur, tidak bisa masuk ke ruang tengah.
+18. ![jendela dekat pintu utama rumah](image-2.png) Jendela dekat pintu utama rumah ibu itu hanya putih, tidak benar benar transparant dan ada efek kaca. Perbaiki ya semua jendelanya
+19. Kan setelah dari kamar laras itu raka harus hati hati menuju kamar nya sendiri, nah aku pengen setelah tiba di kamarnya dia berdialog sendiri seperti kaget dengan yang dia lewati, kemudian dialognya dilanjut dengan dia pengen istirahat dan dilanjut cutscene masuk malam 3. Malam 3 kan dimulai dari ada ketukan pakde Darmo, nah aku pengen Malam 3 ini dimulai dari kamar raka, sesuai dengan malam sebelumnya di mana dia terakhir.
+20. Isi pikiran raka saat berbicara dengan Pakde tentang catat di buku KATANYA itu ikut ke cutscene obrolan pakde, perbaiki itu, kalo bisa gausah dituliskan isi pikiran raka itu agar tidak membuat gamestory jadi aneh
+21. Isi pikiran raka aku pengen lanjut aja dialognya tanpa perlu menekan [E]. 
+22. Kan ada ritual menetralkan santet, nah media yang udah dimasukkan ke anglo itu hilang dari inventaris, contohnya kaya boneka
+23. Malam 4 ini terlalu kosong hanya ada puzzle timba sumur belakang rumah, aku pengen nambahin aktivitas biasa aja kaya mandi bebersih, kemudian menonton tv. Dulu sudah pernah ada folder yang isinya 4 gambar berita untuk membuat efek tv nyala menyiarkan berita. Sambil diberikan dialog suara pembawa acara tv nya. Kemudian Setelah nonton tv, muncul cutscene gelap doang biasa terus raka berdialog sendiri ternyata keasikan nonton sampai jam 21.15 malam (time skip)
+24. Malam 5 juga sama cepatnya seperti malam 4, kurang dapet vibes kehidupan sehari harinya
+25. Malam 6 juga sama, terlalu kosong kegiatan pemain kalau hanya menunggu sampai jam 21.00. Solusinya percepat saja warga berkumpul menjadi langsung di awal malam ke 6 saat raka di kamarnya dan mendengar suara keributan lalu dia keluar.
+26. Scene laras berlari pada malam ke-6 itu masih bug ada glitch. 
+27. Masih ada beberapa bug pada objek seperti pintu yang sela selanya masih bisa mengintip (kurang rapat)
+28. Scene saat warga menghampiri rumah bu sumi di malam ke 6 juga masih gtlich kurang smooth jalan berpindah lokasinya
+29. Aku udah nambahin sfx CrowdOfPeople untuk sfx warga yang ramai ramai pada malam 6
+30. Saat malam-7 raka menuju watuireng, petunjuk tujuan di kanan atas tidak ada. Tidak ada instruksi harus ngapain setelah raka memadamkan lilin dan mengambil benda kendi. Malah ending terlambat karna tidak jelas harus ngapain setelah ambil kendi induk, tidak ada interaksi yang bisa dilakuin lain
+31. Ternyata penyebabnya point 30 objek lontar yang di samping kendi ini tidak terlihat, hanya ada interaksinya. Aku pengen diperbaiki agar objeknya ada kemudian namanya dibuat ulang jangan lontar.
+32. Saat interaksi dengan lontar dan memilih opsi membawa pulang dan dibakar dengan ritual bu sumi. Mbah wiryo mengejar tapi pemain tidak diberikan instruksi harus ke mana. Kemudian pergerakan mbah wiryo mengejar juga suka glitch. 
+33. Pemain juga merasa tiba tiba dan tidak ada aba aba kalo akan dikejar oleh mbah wiryo saat memilih opsi bakar kendi dengan bu sumi
 
 ## Suntingan teks
 
