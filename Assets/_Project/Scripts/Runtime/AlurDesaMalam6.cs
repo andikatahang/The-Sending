@@ -72,8 +72,9 @@ namespace TheSending.Runtime
         void Update()
         {
             var gm = GameManager.Instance;
-            if (berjalan && !mulai && gm != null && !gm.Dijeda && !zona.RakaDiDalam && SidangWarga.SaatnyaSidang(gm.State))
-                StartCoroutine(Sidang(false));   // Raka keluar rumah (atau checkpoint lama pukul 21.00 di desa)
+            // Raka keluar rumah, atau jam mencapai 21.00 (Batas(6)) saat Raka masih di dalam: sidang tetap mulai, tidak macet.
+            if (berjalan && !mulai && gm != null && !gm.Dijeda && SidangWarga.SaatnyaSidang(gm.State))
+                StartCoroutine(Sidang(false));
         }
 
         // Finishing 4: warga sudah di depan rumah Bu Sumi sejak awal Malam 6; keluar rumah = ikut ke sana.
@@ -102,6 +103,7 @@ namespace TheSending.Runtime
         {
             mulai = true;
             var s = State;
+            TujuanMalam.Selesaikan(s, TujuanMalam.DengarKeributan);   // jalur 21.00 atau Update mendahului ZonaRumah.Keluar
             if (!dariHitam)
             {
                 // Seperti jalur rumah (K43-A): "Lanjutkan" memuat desa, Start di atas langsung memulai sidang.

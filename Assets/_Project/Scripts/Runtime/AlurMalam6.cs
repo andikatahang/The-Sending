@@ -59,7 +59,7 @@ namespace TheSending.Runtime
             suaraKeributan.Lanjutkan();
             yield return kartu.StartCoroutine(kartu.DariHitam());
             yield return hud.PikirDanTunggu("Ibu sudah tenang lagi.",   // DRAF
-                "Suara apa itu? Ramai sekali di luar... ada cahaya obor. Arahnya ke rumah Bu Sumi!",   // DRAF
+                "Suara apa itu? Ramai sekali di luar... orang-orang berteriak. Arahnya ke rumah Bu Sumi!",   // DRAF
                 "Aku harus keluar lewat pintu depan sekarang.");   // DRAF
         }
 
