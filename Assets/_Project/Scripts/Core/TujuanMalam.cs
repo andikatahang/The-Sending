@@ -18,6 +18,7 @@ namespace TheSending.Core
         public const string TaruhTas = "TaruhTas", Mandi = "Mandi", MakanBersama = "MakanBersama", Tidur = "Tidur";
         public const string NyalakanListrik = "NyalakanListrik", IstirahatKursi = "IstirahatKursi", TenangkanLaras = "TenangkanLaras";
         public const string SajikanMakan = "SajikanMakan", BereskanMangkuk = "BereskanMangkuk";
+        public const string NontonTv = "NontonTv", BeresRumah = "BeresRumah";
 
         static readonly string[][] Wajib =
         {
@@ -25,8 +26,9 @@ namespace TheSending.Core
             new[] { TaruhTas, Mandi, SajikanMakan, MakanBersama, BereskanMangkuk, BukaLemari, Tidur, Cutscene23, NyalakanListrik, PotretPaku, IstirahatKursi },   // Malam 1
             new[] { BacaAksara, PilihanWiryo, TenangkanLaras, SembunyiPertama },      // Malam 2
             new[] { PakdeDatang, CabutPaku, KunjungiSumi, RitualPertama },   // Malam 3
-            new[] { AmbilBungkusanSumur, LolosKejaranSumur },         // Malam 4
-            new[] { GaliKendi, BandingkanTanah, BicaraLaras },        // Malam 5
+            // Malam 4-5: aktivitas harian sesudah tujuan cerita; TV selalu terakhir karena melompatkan jam.
+            new[] { AmbilBungkusanSumur, LolosKejaranSumur, Mandi, NontonTv },                       // Malam 4
+            new[] { GaliKendi, BandingkanTanah, BicaraLaras, BeresRumah, Mandi, NontonTv },          // Malam 5
             new[] { SidangWarga },                                    // Malam 6
             new string[0],                                            // Malam 7
         };
@@ -113,6 +115,8 @@ namespace TheSending.Core
                 case GaliKendi: return "Gali kendi";
                 case BandingkanTanah: return "Bandingkan tanah";
                 case BicaraLaras: return "Bicara dengan Laras";
+                case NontonTv: return "Istirahat sebentar: nonton TV di ruang tengah";
+                case BeresRumah: return "Sapu dan bereskan ruang tengah";
                 case SidangWarga: return "Hadapi sidang warga di depan rumah Bu Sumi";
                 default: return "";
             }

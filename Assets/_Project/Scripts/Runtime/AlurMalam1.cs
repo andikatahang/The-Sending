@@ -214,9 +214,13 @@ namespace TheSending.Runtime
             "Kamarku masih sama seperti waktu aku berangkat kuliah. Cuma lebih berdebu.",
             "Badanku lengket semua habis perjalanan. Mandi dulu."));
 
-        void SaatMandi() => StartCoroutine(Aktivitas(TujuanMalam.Mandi, 20f,
-            "Segar juga. Tapi kepalaku masih penuh soal Ibu.",
-            "Perutku keroncongan. Dari siang belum makan. Laras pasti juga belum. Aku masak mi di dapur."));
+        void SaatMandi()
+        {
+            if (GameManager.Instance.State.MalamKe != 1) return;   // Malam 4-5: bak yang sama dipakai AktivitasRumah
+            StartCoroutine(Aktivitas(TujuanMalam.Mandi, 20f,
+                "Segar juga. Tapi kepalaku masih penuh soal Ibu.",
+                "Perutku keroncongan. Dari siang belum makan. Laras pasti juga belum. Aku masak mi di dapur."));
+        }
 
         void SaatMasak() => StartCoroutine(Aktivitas(null, 15f,
             "Mi sudah matang. Aku bawa ke meja ruang tengah, satu-satu."));

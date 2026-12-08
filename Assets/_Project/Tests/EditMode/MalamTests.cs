@@ -33,6 +33,30 @@ namespace TheSending.Tests
         }
 
         [Test]
+        public void Malam4DanMalam5PunyaAktivitasHarianDiAkhir()
+        {
+            CollectionAssert.AreEqual(new[] { "AmbilBungkusanSumur", "LolosKejaranSumur", "Mandi", "NontonTv" }, TujuanMalam.DaftarWajib(4));
+            CollectionAssert.AreEqual(new[] { "GaliKendi", "BandingkanTanah", "BicaraLaras", "BeresRumah", "Mandi", "NontonTv" }, TujuanMalam.DaftarWajib(5));
+            Assert.AreEqual("Istirahat sebentar: nonton TV di ruang tengah", TujuanMalam.Teks(TujuanMalam.NontonTv));
+            Assert.AreEqual("Sapu dan bereskan ruang tengah", TujuanMalam.Teks(TujuanMalam.BeresRumah));
+        }
+
+        [Test]
+        public void Malam4BelumSelesaiTanpaTv()
+        {
+            // Save lama Malam 4: kedua tujuan sumur selesai, aktivitas harian belum.
+            var s = new GameState { MalamKe = 4 };
+            TujuanMalam.Selesaikan(s, TujuanMalam.AmbilBungkusanSumur);
+            TujuanMalam.Selesaikan(s, TujuanMalam.LolosKejaranSumur);
+            Assert.IsFalse(TujuanMalam.MalamSelesai(s));
+            Assert.AreEqual(TujuanMalam.Mandi, TujuanMalam.BerikutnyaBelumSelesai(s));
+            TujuanMalam.Selesaikan(s, TujuanMalam.Mandi);
+            Assert.IsFalse(TujuanMalam.MalamSelesai(s));
+            TujuanMalam.Selesaikan(s, TujuanMalam.NontonTv);
+            Assert.IsTrue(TujuanMalam.MalamSelesai(s));
+        }
+
+        [Test]
         public void SaveLamaSetelahCutscene23TidakMacet()
         {
             var s = new GameState { MalamKe = 1 };

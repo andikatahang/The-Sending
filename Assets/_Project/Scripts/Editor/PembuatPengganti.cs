@@ -498,6 +498,13 @@ namespace TheSending.EditorTools
                 B("Kertas", 0f, 0.05f, 0f, 0.15f),                             // nasi
             }),
             ("TumpukanTanah", new[] { B("Tanah", 0f, 0f, 0f, 0.8f) }),
+            // Malam 4-5: sapu lidi tegak (AktivitasRumah), gagang bambu 1,2 m di atas ikatan lidi 0,4 m.
+            ("Sapu", new[]
+            {
+                T("BambuKuning", 0f, 0.2f, 0f, 0.16f, 0.2f, 0.16f),           // ikatan lidi
+                T("Kain", 0f, 0.38f, 0f, 0.09f, 0.025f, 0.09f),                // tali pengikat
+                T("Bambu", 0f, 1f, 0f, 0.035f, 0.6f, 0.035f),                  // gagang
+            }),
             // Malam 6
             ("PuingRumahKecil", new[]
             {

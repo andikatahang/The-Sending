@@ -18,7 +18,7 @@ namespace TheSending.EditorTools
         internal const string Laras = "Laras", LarasTerkunci = "LarasTerkunci", LarasTeh = "LarasTeh", GaliKendi = "GaliKendi",
             KainKafan = "KainKafan", KalenderMalam5 = "KalenderMalam5", AmbilTeh = "AmbilTeh", NisanHadi = "NisanHadi",
             PakLasno = "PakLasno", SumiDingin = "SumiDingin", SumiKesaksian = "SumiKesaksian", SumiMinyakSereh = "SumiMinyakSereh",
-            SumiPamit = "SumiPamit", PotTeras = "PotTeras", LaciPakde = "LaciPakde";
+            SumiPamit = "SumiPamit", PotTeras = "PotTeras", LaciPakde = "LaciPakde", BeritaMalam5 = "BeritaMalam5";
 
         [MenuItem("The Sending/Buat Data Fase 5")]
         public static void Buat()
@@ -78,9 +78,16 @@ namespace TheSending.EditorTools
                 B("Raka", "Kuitansi uang muka dari perusahaan tambang. Atas nama Pakde Darmo."),
                 B("Raka", "Dan buku catatan: \"W, tiga juta, lunas setelah selesai.\" W... Wiryo?", efek: "bukti:B6"));
 
+            // DRAF: siaran berita TV di ruang tengah (AktivitasRumah).
+            Simpan(BeritaMalam5,
+                B("Pembawa berita", "Selamat malam, Pemirsa. Wakil Presiden meninjau posko bantuan bencana di Jawa Timur."),
+                B("Pembawa berita", "Doa dan bantuan terus mengalir dari berbagai daerah untuk para korban."),
+                B("Pembawa berita", "Di sebuah desa di Jawa Tengah, warga menghakimi seorang lansia yang dituduh dukun santet. Polisi mengimbau warga tidak main hakim sendiri."),
+                B("Pembawa berita", "Sekian berita malam ini. Selamat beristirahat."));
+
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 5 dibuat: 15 dialog di {Folder}, isi Jurnal Malam 5.");
+            Debug.Log($"Data Fase 5 dibuat: 16 dialog di {Folder}, isi Jurnal Malam 5.");
         }
 
         internal static DataDialog Muat(string nama) =>

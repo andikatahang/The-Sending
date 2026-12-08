@@ -16,7 +16,8 @@ namespace TheSending.EditorTools
         const string JalurJurnal = "Assets/_Project/Data/Jurnal.asset";
 
         internal const string PakJoko = "PakJoko", Gosip = "Gosip", B2Cemani = "B2Cemani", WargaMenuduh = "WargaMenuduh",
-            LarasMalam4 = "LarasMalam4", KalenderMalam4 = "KalenderMalam4", TelurCemani = "TelurCemani";
+            LarasMalam4 = "LarasMalam4", KalenderMalam4 = "KalenderMalam4", TelurCemani = "TelurCemani",
+            BeritaMalam4 = "BeritaMalam4";
 
         [MenuItem("The Sending/Buat Data Fase 4")]
         public static void Buat()
@@ -67,9 +68,16 @@ namespace TheSending.EditorTools
                 B("Raka", "Telur ayam hitam... di dalamnya jarum dan rambut. Rambut Ibu.", efek: "media:M4"),
                 B("Raka", "Ayam hitam legam begini nggak sembarang orang punya."));
 
+            // DRAF: siaran berita TV di ruang tengah (AktivitasRumah).
+            Simpan(BeritaMalam4,
+                B("Pembawa berita", "Selamat malam, Pemirsa. Kebakaran hutan dan lahan di Kalimantan Tengah meluas. Asap mulai mengganggu penerbangan."),
+                B("Pembawa berita", "Petugas gabungan masih berupaya memadamkan titik api di lahan gambut."),
+                B("Pembawa berita", "Beralih ke berita lain. Dua ekor badak dipindahkan ke suaka baru untuk menjaga populasinya."),
+                B("Pembawa berita", "Demikian sekilas berita malam ini."));
+
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 4 dibuat: 7 dialog di {Folder}, isi Jurnal Malam 4.");
+            Debug.Log($"Data Fase 4 dibuat: 8 dialog di {Folder}, isi Jurnal Malam 4.");
         }
 
         internal static DataDialog Muat(string nama) =>

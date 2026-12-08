@@ -80,6 +80,16 @@ namespace TheSending.Core
             Majukan(s, Math.Min(menit, batas - s.MenitGim));
         }
 
+        // Malam 4-5: nonton TV sampai keasikan (min. 21.15), tetapi selalu menyisakan 15 menit gim untuk obat.
+        public static void LompatNontonTv(GameState s)
+        {
+            float sasaran = Math.Max(s.MenitGim + 15f, Jam21 + 15f);
+            float akhirObat = AkhirJendelaObat(s.MalamKe);
+            if (!s.ObatSudahDiberikan && s.MenitGim < akhirObat)
+                sasaran = Math.Min(sasaran, Math.Max(s.MenitGim, akhirObat - 15f));
+            Majukan(s, sasaran - s.MenitGim);
+        }
+
         // Dipanggil setelah TujuanMalam.Selesaikan(Tidur).
         public static void TidurSampai23(GameState s)
         {

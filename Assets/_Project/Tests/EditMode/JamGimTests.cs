@@ -178,6 +178,18 @@ namespace TheSending.Tests
             Assert.AreEqual(akhir, s.MenitGim);
         }
 
+        [TestCase(19 * 60f, false, 21 * 60 + 15f)]
+        [TestCase(21 * 60 + 20f, true, 21 * 60 + 35f)]
+        [TestCase(21 * 60 + 40f, false, 21 * 60 + 45f)]
+        [TestCase(21 * 60 + 50f, false, 21 * 60 + 50f)]
+        [TestCase(22 * 60 + 10f, false, 22 * 60 + 25f)]
+        public void LompatNontonTv(float awal, bool obat, float akhir)
+        {
+            var s = new GameState { MalamKe = 4, MenitGim = awal, ObatSudahDiberikan = obat };
+            JamGim.LompatNontonTv(s);
+            Assert.AreEqual(akhir, s.MenitGim);
+        }
+
         [TestCase(0)]
         [TestCase(2)]
         public void MenungguHanyaDiMalam1(int malam)
