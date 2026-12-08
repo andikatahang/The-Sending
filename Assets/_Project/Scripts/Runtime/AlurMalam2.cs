@@ -24,21 +24,21 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] PanelAksara aksara;
-        [SerializeField] DataDialog dialogWeton, dialogWiryo, dialogBisikan, dialogLarasKamar, dialogObatDulu;
+        [SerializeField] DataDialog dialogWeton, dialogWiryo, dialogBisikan, dialogLarasKamar, dialogObatDulu, dialogLarasIzin;
         [SerializeField] Transform titikMulai, titikTamu, titikLarasTamu, titikKamarLaras, bidikWiryo, bidikLaras, bidikCelah;
         [SerializeField] PemutarTimeline timelineCelah;
-        [SerializeField] PintuKamar pintuGudang;
+        [SerializeField] PintuKamar pintuGudang, pintuLaras;
         [SerializeField] ZonaRumah zona;   // pintu depan: Wiryo menunggu di emper sampai Raka membukakan
         [SerializeField] InteraktifAlur bacaBoneka, bicaraLaras;
         [SerializeField] PapanLantai papan;
         [SerializeField] ZonaPemicu zonaPapan, zonaGudang, zonaKamarRaka;
-        [SerializeField] GameObject sosokCelah, mbahWiryo, larasMalam2, larasKamar, larasKamarDuduk;
+        [SerializeField] GameObject sosokCelah, mbahWiryo, larasMalam2, larasKamarDuduk;
         [SerializeField] Transform larasVisual;
         [SerializeField] SosokSantet sosok;
         [SerializeField] Suara suaraKopong, suaraBongkar, suaraKunci, suaraStinger, suaraRiser, suaraNapas, suaraKetuk, suaraDetak;
         [SerializeField] Suara musikTegang, gerimis;
 
-        bool berjalan, sibuk, kopongSudah, celahSudah, sembunyiBerjalan, detakBerbunyi, gantiDimulai, gudangSiap, gudangPernahDibuka;
+        bool berjalan, sibuk, kopongSudah, celahSudah, sembunyiBerjalan, detakBerbunyi, gantiDimulai, gudangSiap, gudangPernahDibuka, izinDiberikan;
 
         static GameState State => GameManager.Instance.State;
 
@@ -53,6 +53,7 @@ namespace TheSending.Runtime
             zonaGudang.Masuk += SaatMasukGudang;
             zonaKamarRaka.Masuk += SaatSampaiKamarRaka;
             sosok.Menangkap += SaatTertangkap;
+            pintuLaras.Dialihkan += SaatKetukLaras;
         }
 
         void OnDisable()
@@ -66,6 +67,8 @@ namespace TheSending.Runtime
             zonaGudang.Masuk -= SaatMasukGudang;
             zonaKamarRaka.Masuk -= SaatSampaiKamarRaka;
             sosok.Menangkap -= SaatTertangkap;
+            pintuLaras.Dialihkan -= SaatKetukLaras;
+            pintuLaras.PromptAlih = null;
         }
 
         void Start()
@@ -83,6 +86,7 @@ namespace TheSending.Runtime
             if (s.MalamKe < 2) pintuGudang.AturPesanTerkunci("Gudang terkunci.");
             if (s.MalamKe != 2) return;
             berjalan = true;
+            pintuLaras.PromptAlih = () => BolehKetuk ? "Ketuk pintu kamar Laras" : null;
             kartu.HitamSeketika();
             KeadaanSesuaiState(s);
             gerimis.Putar();
@@ -106,9 +110,7 @@ namespace TheSending.Runtime
             gudangPernahDibuka = Inventaris.Punya(s, Inventaris.Linggis);
             gudangSiap = true;
             larasMalam2.SetActive(!TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo));
-            bool tenang = TujuanMalam.Sudah(s, TujuanMalam.TenangkanLaras);
-            larasKamar.SetActive(TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo) && !tenang);
-            larasKamarDuduk.SetActive(tenang);   // tetap duduk di ranjangnya sesudah ditenangkan
+            larasKamarDuduk.SetActive(TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo));   // duduk di ranjangnya sejak Wiryo pergi
             bicaraLaras.Aktif = !TujuanMalam.Sudah(s, TujuanMalam.TenangkanLaras);
             bacaBoneka.gameObject.SetActive(s.MediaDitemukan[Kode.M1] && !TujuanMalam.Sudah(s, TujuanMalam.BacaAksara));
             mbahWiryo.SetActive(false);
@@ -266,7 +268,7 @@ namespace TheSending.Runtime
                 yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
                 mbahWiryo.SetActive(false);
                 larasMalam2.SetActive(false);
-                larasKamar.SetActive(true);   // Laras berlari ke kamarnya
+                larasKamarDuduk.SetActive(true);   // Laras berlari ke kamarnya, duduk di ranjang menghadap pintu
             }
             finally
             {
@@ -298,6 +300,30 @@ namespace TheSending.Runtime
             sibuk = false;
         }
 
+        bool BolehKetuk => berjalan && !sibuk && State.MalamKe == 2 && TujuanMalam.Sudah(State, TujuanMalam.PilihanWiryo)
+            && !TujuanMalam.Sudah(State, TujuanMalam.TenangkanLaras) && !izinDiberikan;
+
+        // Butir 14: Raka mengetuk dan minta izin sebelum masuk kamar Laras. Obat dulu; pintu tetap tertutup.
+        void SaatKetukLaras()
+        {
+            if (!BolehKetuk) return;
+            StartCoroutine(IzinMasuk());
+        }
+
+        IEnumerator IzinMasuk()
+        {
+            sibuk = true;
+            suaraKetuk.Putar();
+            if (!JamGim.ObatSelesai(State)) yield return dialog.MulaiDanTunggu(dialogObatDulu);
+            else
+            {
+                yield return dialog.MulaiDanTunggu(dialogLarasIzin);
+                pintuLaras.Atur(true);
+                izinDiberikan = true;
+            }
+            sibuk = false;
+        }
+
         // M2-5: Laras di kamarnya. Obat dulu; sesudahnya dialog menenangkan, lalu sekuens bersembunyi.
         void SaatBicaraLaras()
         {
@@ -314,16 +340,6 @@ namespace TheSending.Runtime
                 sibuk = false;
                 yield break;
             }
-            // Laras berganti pose: duduk memeluk lutut di ranjangnya (pose, bukan teks dialog).
-            adegan.Mulai();
-            try
-            {
-                yield return kartu.StartCoroutine(kartu.Kedip(1f, true));
-                larasKamar.SetActive(false);
-                larasKamarDuduk.SetActive(true);
-                yield return kartu.StartCoroutine(kartu.DariHitam());
-            }
-            finally { adegan.Selesai(); }
             yield return dialog.MulaiDanTunggu(dialogLarasKamar);   // efek terakhir: tujuan TenangkanLaras
             bicaraLaras.Aktif = false;   // Laras tetap di kamarnya, hanya tidak bisa diajak bicara lagi
             yield return MulaiSembunyi(dariCheckpoint: false);
@@ -337,9 +353,7 @@ namespace TheSending.Runtime
             larasMalam2.SetActive(false);
             pemain.Pindah(titikKamarLaras);
             if (!dariCheckpoint) gm.SimpanCheckpoint();   // K12-A: checkpoint sebelum sekuens bersembunyi
-            if (dariCheckpoint) yield return kartu.StartCoroutine(kartu.Kedip(2f));   // K64: muat ulang = layar hitam tanpa teks
-            else yield return kartu.StartCoroutine(kartu.Tampilkan(KalenderJawa.NamaMalam(2),
-                "Laras masuk ke kamarnya. Raka menemaninya sampai Laras tenang.\n\nLalu terdengar gemerincing paku dari ruang tengah.", 5f));
+            yield return kartu.StartCoroutine(kartu.Kedip(2f));   // K64, butir 16: hitam, jeda, terang tanpa teks
             sembunyiBerjalan = true;
             sosok.gameObject.SetActive(true);
             musikTegang.Putar();
@@ -364,7 +378,9 @@ namespace TheSending.Runtime
             suaraDetak.Hentikan();
             detakBerbunyi = false;
             TujuanMalam.Selesaikan(State, TujuanMalam.SembunyiPertama);
-            yield return hud.PikirDanTunggu("Gemerincing paku itu menjauh, lalu hilang. Aku selamat sampai kamarku.");
+            yield return hud.PikirDanTunggu(                                                       // DRAF (butir 19)
+                "Hah... hah... sosok itu tadi lewat persis di depanku. Gemerincing pakunya masih terngiang.",
+                "Kakiku masih gemetar. Aku harus istirahat dulu. Besok aku pikirkan lagi.");
             for (float t = 0f; t < JedaSebelumTutup; t += Time.unscaledDeltaTime) yield return null;
             sibuk = false;
         }

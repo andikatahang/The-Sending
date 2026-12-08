@@ -18,7 +18,8 @@ namespace TheSending.EditorTools
         const int UkuranTabel = 1024;   // tabel Halaman 2 harus terbaca; batas PSX 256 hanya untuk tekstur dunia
 
         internal const string LarasKunciGudang = "LarasKunciGudang", Weton = "Weton", WiryoDatang = "WiryoDatang",
-            WiryoBisikan = "WiryoBisikan", KalenderMalam2 = "KalenderMalam2", LarasKamar = "LarasKamar", LarasObatDulu = "LarasObatDulu";
+            WiryoBisikan = "WiryoBisikan", KalenderMalam2 = "KalenderMalam2", LarasKamar = "LarasKamar", LarasObatDulu = "LarasObatDulu",
+            LarasIzinMasuk = "LarasIzinMasuk";
 
         [MenuItem("The Sending/Buat Data Fase 2")]
         public static void Buat()
@@ -53,9 +54,10 @@ namespace TheSending.EditorTools
                 B("Mbah Wiryo", "Yo wis, sakarepmu, Le.", "Ya sudah, terserah kamu, Nak."));
             Simpan(WiryoBisikan,
                 B("Mbah Wiryo (kepada Laras)", "Ingat ya, Nduk.", "Ingat ya, Nak."));                   // dikutip
-            Simpan(LarasKamar,
+            Simpan(LarasIzinMasuk,
                 B("Raka", "Ras? Boleh aku masuk?"),
-                B("Laras", "...Iya, Mas."),
+                B("Laras", "...Iya, Mas. Masuk aja."));                                                // DRAF
+            Simpan(LarasKamar,
                 B("Raka", "Tadi Mbah Wiryo bilang apa ke kamu? Kamu sampai gemetar."),
                 B("Laras", "Nggak... nggak apa-apa, Mas. Cuma kaget."),
                 B("Raka", "Kamu yakin? Kalau ada apa-apa, cerita sama aku."),
@@ -72,7 +74,7 @@ namespace TheSending.EditorTools
             IsiJurnal();
             SiapkanGambarAksara();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 2 dibuat: 7 dialog di {Folder}, isi Jurnal Malam 2.");
+            Debug.Log($"Data Fase 2 dibuat: 8 dialog di {Folder}, isi Jurnal Malam 2.");
         }
 
         internal static DataDialog Muat(string nama) =>

@@ -38785,7 +38785,6 @@ MonoBehaviour:
   pemain: {fileID: 416959313}
   dialogPakde: {fileID: 11400000, guid: 4f997af9bbd0c4166a2f473a17f8e46c, type: 2}
   dialogLarasSetelahPakde: {fileID: 11400000, guid: c82a07c8aa83e7b4b9db9f297d669376, type: 2}
-  titikMulai: {fileID: 1226208390}
   titikTamu: {fileID: 1057652989}
   titikKamarRaka: {fileID: 135860053}
   titikGudang: {fileID: 276926803}
@@ -39035,6 +39034,7 @@ MonoBehaviour:
   dialogBisikan: {fileID: 11400000, guid: 164c861bd41fc4247b184eb44be54808, type: 2}
   dialogLarasKamar: {fileID: 11400000, guid: 107316b8b2fa2a84aae80151decaefd1, type: 2}
   dialogObatDulu: {fileID: 11400000, guid: 0e5bdbe2e3643454fb8a97235d4de0f2, type: 2}
+  dialogLarasIzin: {fileID: 11400000, guid: 4d3b2f5ffb9a6cf49a0fd27e085c0d2d, type: 2}
   titikMulai: {fileID: 748587234}
   titikTamu: {fileID: 1057652989}
   titikLarasTamu: {fileID: 1007297276}
@@ -39044,9 +39044,10 @@ MonoBehaviour:
   bidikCelah: {fileID: 2014753196}
   timelineCelah: {fileID: 2118138374}
   pintuGudang: {fileID: 2011603548}
+  pintuLaras: {fileID: 1471226489}
   zona: {fileID: 228995426}
   bacaBoneka: {fileID: 664372771}
-  bicaraLaras: {fileID: 2018946343}
+  bicaraLaras: {fileID: 1943711875}
   papan: {fileID: 1603273633}
   zonaPapan: {fileID: 1129182489}
   zonaGudang: {fileID: 1852419604}
@@ -39054,7 +39055,6 @@ MonoBehaviour:
   sosokCelah: {fileID: 105952604}
   mbahWiryo: {fileID: 1225478004}
   larasMalam2: {fileID: 363222317}
-  larasKamar: {fileID: 2018946342}
   larasKamarDuduk: {fileID: 1943711872}
   larasVisual: {fileID: 659621374}
   sosok: {fileID: 647115757}
@@ -55471,7 +55471,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6982648431944449339, guid: 64a585bcb3af24d40bf57fd6813248bc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1943711874}
+    - targetCorrespondingSourceObject: {fileID: 6982648431944449339, guid: 64a585bcb3af24d40bf57fd6813248bc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1943711875}
   m_SourcePrefab: {fileID: 100100000, guid: 64a585bcb3af24d40bf57fd6813248bc, type: 3}
 --- !u!1 &1943711872 stripped
 GameObject:
@@ -55483,6 +55489,40 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1904743862685098882, guid: 64a585bcb3af24d40bf57fd6813248bc, type: 3}
   m_PrefabInstance: {fileID: 1943711871}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &1943711874
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1943711872}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.49999988, y: 1.2, z: 0.5999999}
+  m_Center: {x: 0.0010313984, y: 0.58, z: -0.004659653}
+--- !u!114 &1943711875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1943711872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1f9ca52406984c45a38ec5c440d55cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TheSending.Runtime::TheSending.Runtime.InteraktifAlur
+  prompt: Bicara dengan Laras
 --- !u!1 &1948214893
 GameObject:
   m_ObjectHideFlags: 0

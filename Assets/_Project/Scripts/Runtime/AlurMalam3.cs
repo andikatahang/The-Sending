@@ -23,7 +23,7 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] DataDialog dialogPakde, dialogLarasSetelahPakde;
-        [SerializeField] Transform titikMulai, titikTamu, titikKamarRaka, titikGudang, titikRuangTengah, titikPulang, titikMunculSosok, bidikPakde, bidikIbu;
+        [SerializeField] Transform titikTamu, titikKamarRaka, titikGudang, titikRuangTengah, titikPulang, titikMunculSosok, bidikPakde, bidikIbu;
         [SerializeField] Transform titikLaras, bidikLaras;   // Laras di ruang tengah sesudah Pakde pergi (sama dengan Malam 4)
         [SerializeField] Transform ibu;   // visual Ibu di ranjang; diguncang saat menjerit
         [SerializeField] GameObject pakde, laras, buahTangan, dempul, pakuSaka;
@@ -127,7 +127,7 @@ namespace TheSending.Runtime
         IEnumerator Pembuka()
         {
             sibuk = true;
-            pemain.Pindah(titikMulai);
+            pemain.Pindah(titikKamarRaka);   // butir 19: Malam 3 dimulai di kamar Raka, tempat Malam 2 berakhir
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 3: Tujuh Paku di Tiang", KalenderJawa.NamaMalam(3) + "\n\n" + RingkasanMalam3 + "\n\n" + TujuanBab, 8f));
             yield return PakdeDatang(State);
