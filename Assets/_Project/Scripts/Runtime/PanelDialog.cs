@@ -74,6 +74,12 @@ namespace TheSending.Runtime
             suaraKetik.playOnAwake = false;
             suaraKetik.volume = VolumeKetik;
             suaraKetik.ignoreListenerPause = true;
+            // Prioritas tertinggi dan 2D: sejak rumah dan desa satu scene, banyak loop berbunyi dan suara pelan ini divirtualkan.
+            suaraKetik.priority = 0;
+            suaraKetik.spatialBlend = 0f;
+            suaraKetik.bypassReverbZones = true;
+            if (suaraKetik.clip != null) suaraKetik.clip.LoadAudioData();
+            else Debug.LogWarning("PanelDialog: Resources/FastTyping tidak ditemukan, dialog tanpa suara ketik.", this);
             var mixer = Resources.Load<UnityEngine.Audio.AudioMixer>(PenyimpanPengaturan.JalurMixer);
             var grup = mixer != null ? mixer.FindMatchingGroups("SFX") : null;
             if (grup != null && grup.Length > 0) suaraKetik.outputAudioMixerGroup = grup[0];
@@ -148,7 +154,7 @@ namespace TheSending.Runtime
             AturGaya(telepon);
             frameMulai = Time.frameCount;   // tombol E yang membuka dialog tidak ikut melanjutkannya
             menjeda = jeda;
-            this.otomatis = otomatis;
+            this.otomatis = otomatis || (!telepon && PemeriksaDialog.MonologRaka(data.Baris));
             if (jeda) gm.Jeda(true);
             Tampilkan(true);
             Gambar();

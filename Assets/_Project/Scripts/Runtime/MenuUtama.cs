@@ -256,7 +256,8 @@ namespace TheSending.Runtime
                 enabled = false;
                 return;
             }
-            PutarSuasana();
+            PutarLatar("MenuSuasanaMalam", "Ambience", 1f);
+            PutarLatar("MusikMalam", "Music", 0.35f);
             tombolLanjutkan.style.display = gm.AdaSave ? DisplayStyle.Flex : DisplayStyle.None;
             if (gm.PeringatanSudahTampil)
             {
@@ -266,18 +267,19 @@ namespace TheSending.Runtime
             Tampilkan(layarPeringatan, tombolMengerti);
         }
 
-        // Suara latar malam (Audio/Resources/MenuSuasanaMalam) di grup Ambience; tanpa file: diam.
-        void PutarSuasana()
+        // Suara latar dan musik menu dari Audio/Resources di grup mixer itu; tanpa file: diam.
+        void PutarLatar(string namaKlip, string grup, float volume)
         {
-            var klip = Resources.Load<AudioClip>("MenuSuasanaMalam");
+            var klip = Resources.Load<AudioClip>(namaKlip);
             if (klip == null) return;
             var sumber = gameObject.AddComponent<AudioSource>();
             sumber.clip = klip;
             sumber.loop = true;
             sumber.spatialBlend = 0f;
+            sumber.volume = volume;
             var mixer = Resources.Load<UnityEngine.Audio.AudioMixer>(PenyimpanPengaturan.JalurMixer);
-            var grup = mixer != null ? mixer.FindMatchingGroups("Ambience") : null;
-            if (grup != null && grup.Length > 0) sumber.outputAudioMixerGroup = grup[0];
+            var grupMixer = mixer != null ? mixer.FindMatchingGroups(grup) : null;
+            if (grupMixer != null && grupMixer.Length > 0) sumber.outputAudioMixerGroup = grupMixer[0];
             sumber.Play();
         }
 

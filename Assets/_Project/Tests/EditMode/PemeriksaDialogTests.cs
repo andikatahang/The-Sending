@@ -55,5 +55,19 @@ namespace TheSending.Tests
             var baris = new[] { new BarisDialog { Teks = "a", Pilihan = new[] { P("", 1) } } };
             Assert.AreEqual(1, PemeriksaDialog.Periksa(baris).Count);
         }
+
+        [Test]
+        public void MonologRakaHanyaJikaSemuaBarisRaka()
+        {
+            BarisDialog B(string siapa) => new BarisDialog { Pembicara = siapa, Teks = "x" };
+            Assert.IsTrue(PemeriksaDialog.MonologRaka(new[] { B("Raka"), B("Raka") }));
+            Assert.IsFalse(PemeriksaDialog.MonologRaka(new[] { B("Raka"), B("Laras") }));
+            Assert.IsFalse(PemeriksaDialog.MonologRaka(new BarisDialog[0]));
+            Assert.IsFalse(PemeriksaDialog.MonologRaka(null));
+            var pilih = B("Raka");
+            pilih.Pilihan = new[] { P("", -1), P("", -1) };
+            Assert.IsTrue(PemeriksaDialog.MonologRaka(new[] { pilih }));
+            Assert.IsFalse(PemeriksaDialog.MonologRaka(new[] { B("Raka (berbisik)") }));
+        }
     }
 }

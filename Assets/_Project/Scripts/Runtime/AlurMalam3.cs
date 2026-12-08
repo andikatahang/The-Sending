@@ -148,8 +148,6 @@ namespace TheSending.Runtime
             try
             {
                 yield return dialog.MulaiDanTunggu(dialogPakde);   // efek: katanya:K4, tujuan:PakdeDatang
-                yield return hud.PikirDanTunggu("\"Sudah ada pembeli\"... Pakde buru-buru sekali soal tanah itu.",
-                    "Itu baru omongan Pakde, belum ada buktinya. Kucatat di Jurnal sebagai KATANYA.");
                 yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
                 pakde.SetActive(false);
                 zona.TamuPergi();

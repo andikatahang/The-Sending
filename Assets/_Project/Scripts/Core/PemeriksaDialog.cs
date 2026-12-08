@@ -39,6 +39,15 @@ namespace TheSending.Core
             return masalah;
         }
 
+        // Semua baris berpembicara tepat "Raka": pikiran yang diputar sebagai dialog, maju sendiri (pilihan tetap menunggu).
+        public static bool MonologRaka(IReadOnlyList<BarisDialog> baris)
+        {
+            if (baris == null || baris.Count == 0) return false;
+            foreach (var b in baris)
+                if (b == null || b.Pembicara != "Raka") return false;
+            return true;
+        }
+
         static void CekEfek(List<string> masalah, string tempat, string efek)
         {
             try { EfekDialog.Periksa(efek); }
