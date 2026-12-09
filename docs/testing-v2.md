@@ -257,6 +257,11 @@ Dari gambar itu hanya karakter laras yang terlihat, sedangkan karakter raka tida
 33. Pemain juga merasa tiba tiba dan tidak ada aba aba kalo akan dikejar oleh mbah wiryo saat memilih opsi bakar kendi dengan bu sumi
    → Sudah diperbaiki (Finishing 4), cek ulang. Ada pikiran peringatan dan aba-aba 1,5 detik sebelum Wiryo muncul.
 
+34. Sekarang aku pengen setiap ending kan ada cutscene kata kata dan adegan kamera bergerak pelan. Nah sekarang aku pengen hanya kata kata aja yang ditulis dengan style seperti prolog. Jadi pake animasi typewriting yang menceritakan setiap endingnya, sertakan juga SFX nya
+35. Aku pengen ubah kata kata "Ending Sejati" menjadi "Ending Terbaik"
+36. Aku pengen kabut lebih tebal dan jarak pandang lebih pendek, jadi pemain benar benar harus mengandalkan senter ketika keluar rumah
+37. Aku pengen tantangan di akhir dibuat lebih sulit, jadi saat dikejar mbah wiryo, pemain melewati labirin hutan bambu yang hampir menutupi jalan langsung menuju pintu belakang, jadi pemain harus mencari jalan seperti labirin hutan bambu
+
 ## Suntingan teks
 
 | Tempat (adegan/tokoh) | Teks sekarang | Usulan |
