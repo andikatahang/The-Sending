@@ -21,6 +21,9 @@ namespace TheSending.Core
 
         public KeadaanSantet Keadaan { get; private set; } = KeadaanSantet.Patroli;
 
+        // Pengejar gigih (Mbah Wiryo, Malam 7) tidak melepas kejaran karena jarak; hanya bersembunyi yang melepasnya.
+        public bool Gigih { get; set; }
+
         // Malam 7: langsung mengejar tanpa menunggu deteksi.
         public void MulaiKejar() => Keadaan = KeadaanSantet.Kejar;
 
@@ -44,7 +47,7 @@ namespace TheSending.Core
                 sisaSelidiki = LamaSelidiki;
                 return false;
             }
-            if (Keadaan == KeadaanSantet.Kejar && (p.Bersembunyi || p.Jarak > JarakLepas))
+            if (Keadaan == KeadaanSantet.Kejar && (p.Bersembunyi || (!Gigih && p.Jarak > JarakLepas)))
             {
                 Keadaan = KeadaanSantet.Selidiki;
                 sisaSelidiki = LamaSelidiki;

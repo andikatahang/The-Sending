@@ -18,7 +18,8 @@ namespace TheSending.EditorTools
         const int UkuranTabel = 1024;   // tabel Halaman 2 harus terbaca; batas PSX 256 hanya untuk tekstur dunia
 
         internal const string LarasKunciGudang = "LarasKunciGudang", Weton = "Weton", WiryoDatang = "WiryoDatang",
-            WiryoBisikan = "WiryoBisikan", KalenderMalam2 = "KalenderMalam2", LarasKamar = "LarasKamar", LarasObatDulu = "LarasObatDulu";
+            WiryoBisikan = "WiryoBisikan", KalenderMalam2 = "KalenderMalam2", LarasKamar = "LarasKamar", LarasObatDulu = "LarasObatDulu",
+            LarasIzinMasuk = "LarasIzinMasuk";
 
         [MenuItem("The Sending/Buat Data Fase 2")]
         public static void Buat()
@@ -29,7 +30,7 @@ namespace TheSending.EditorTools
             Simpan(LarasKunciGudang,
                 B("Laras", "Mas, kamar Ibu bau anyir dari tadi sore. Aku nggak berani masuk."),
                 B("Raka", "Papan lantai dekat ranjang bunyinya kopong. Kita punya linggis, Ras?"),
-                B("Laras", "Ada di gudang. Tapi kuncinya disimpan Bapak di laci. Aku lupa laci yang mana, Mas."),
+                B("Laras", "Ada di gudang. Tapi kuncinya disimpan Bapak di laci meja kamar Mas, kalau nggak salah."),
                 B("Raka", "Ya sudah, aku cari sendiri."));
             Simpan(Weton,
                 B("Raka", "Ra... t... mi. Ratmi. Ini nama Ibu."),
@@ -41,25 +42,26 @@ namespace TheSending.EditorTools
                 B("Raka", "Mbah Wiryo? Malam-malam begini?"),
                 B("Mbah Wiryo", "Kabar cepat sampai di desa kecil, Le. Mbah kenal bapakmu dari dulu. Ibumu sudah makan?"),
                 B("Raka", "Sedikit, Mbah. Masih lemas."),
-                B("Mbah Wiryo", "(matanya berhenti di tangan Raka) Lho... itu yang kamu pegang, Le. Dapat dari mana?"),
+                B("Mbah Wiryo", "Lho... itu yang kamu pegang, Le. Dapat dari mana?"),
                 B("Raka", "Dari bawah lantai kamar Ibu, Mbah. Ada tulisan aksaranya, nama Ibu."),
-                B("Mbah Wiryo", "(menghela napas pelan) Wah, ini bukan barang main-main. Hawanya panas."),
+                B("Mbah Wiryo", "Wah, ini bukan barang main-main. Hawanya panas."),
                 P(B("Mbah Wiryo", "Barang begini jangan disimpan di rumah, Le. Biar Mbah yang larung ke kali, supaya ibumu tenang."),   // dikutip
                     ("Serahkan boneka kepada Mbah Wiryo", "serahkan:M1; tujuan:PilihanWiryo", 8),
                     ("Simpan boneka sendiri", "tujuan:PilihanWiryo", 10)),
                 B("Raka", "Iya, Mbah. Tolong dibuang saja."),
                 B("Mbah Wiryo", "Nah, begitu. Ibumu biar Mbah yang mendoakan.", akhir: true),
                 B("Raka", "Nggak usah, Mbah. Biar saya simpan dulu."),
-                B("Mbah Wiryo", "(tersenyum tipis) Yo wis, sakarepmu, Le.", "Ya sudah, terserah kamu, Nak."));
+                B("Mbah Wiryo", "Yo wis, sakarepmu, Le.", "Ya sudah, terserah kamu, Nak."));
             Simpan(WiryoBisikan,
                 B("Mbah Wiryo (kepada Laras)", "Ingat ya, Nduk.", "Ingat ya, Nak."));                   // dikutip
-            Simpan(LarasKamar,
+            Simpan(LarasIzinMasuk,
                 B("Raka", "Ras? Boleh aku masuk?"),
-                B("Laras", "...Iya, Mas."),
+                B("Laras", "...Iya, Mas. Masuk aja."));                                                // DRAF
+            Simpan(LarasKamar,
                 B("Raka", "Tadi Mbah Wiryo bilang apa ke kamu? Kamu sampai gemetar."),
                 B("Laras", "Nggak... nggak apa-apa, Mas. Cuma kaget."),
                 B("Raka", "Kamu yakin? Kalau ada apa-apa, cerita sama aku."),
-                B("Laras", "(memeluk lutut) Aku cuma capek, Mas. Rumah ini rasanya beda sejak Ibu sakit."),
+                B("Laras", "Aku cuma capek, Mas. Rumah ini rasanya beda sejak Ibu sakit."),
                 B("Laras", "Malam-malam aku sering dengar suara di luar. Kayak ada yang jalan muter-muter rumah."),
                 B("Raka", "Paling kucing, Ras. Atau angin."),
                 B("Laras", "Mungkin... Mas tidur di kamar Mas aja. Aku sudah lebih tenang."),
@@ -72,7 +74,7 @@ namespace TheSending.EditorTools
             IsiJurnal();
             SiapkanGambarAksara();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 2 dibuat: 7 dialog di {Folder}, isi Jurnal Malam 2.");
+            Debug.Log($"Data Fase 2 dibuat: 8 dialog di {Folder}, isi Jurnal Malam 2.");
         }
 
         internal static DataDialog Muat(string nama) =>
@@ -114,21 +116,7 @@ namespace TheSending.EditorTools
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            j.Media[Kode.M1].Isi =
-                "Ditemukan di bawah papan lantai kamar Ibu. Kain putih kumal berlilit benang merah, jarum menusuk " +
-                "kepala dan perutnya. Ada tulisan aksara Jawa di tubuhnya.";
-            j.CatatanBapak[0].Isi =
-                "Orang Jawa memakai dua hitungan hari sekaligus: tujuh hari (Senin sampai Minggu) dan lima hari pasaran " +
-                "(Legi, Pahing, Pon, Wage, Kliwon). Gabungan hari dan pasaran saat seseorang lahir disebut weton, misalnya " +
-                "Selasa Kliwon. Gabungan yang sama berulang setiap 35 hari. Weton dipakai dalam tradisi, misalnya untuk " +
-                "menentukan hari baik hajatan.";
-            j.CatatanBapak[1].Isi =
-                "Aksara Jawa (hanacaraka) punya 20 aksara dasar. Setiap aksara berbunyi konsonan dengan vokal a: ha, na, " +
-                "ca, ra, ka, dan seterusnya. Sandhangan mengubah bunyinya: wulu menjadi i, taling menjadi e, taling tarung " +
-                "menjadi o. Pangkon mematikan vokal, dan pasangan dipakai jika konsonan mati diikuti konsonan lain.";
-            j.CatatanBapak[6].Isi =
-                "Larung berarti menghanyutkan sesaji ke laut atau sungai. Di banyak daerah di Jawa, larung adalah upacara " +
-                "syukur dan doa keselamatan bersama. Tradisi ini dihormati masyarakat dan tidak ada hubungannya dengan santet.";
+            j.Media[Kode.M1] = new EntriJurnal { Judul = "Boneka kain", Isi = "Dari bawah lantai kamar Ibu, bertulis aksara Jawa." };
             EditorUtility.SetDirty(j);
         }
 

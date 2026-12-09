@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Sutradara Malam 5 di rumah keluarga (Game Story, Malam 5): gali kendi di pohon asem (M5), kain kafan (M6),
-    // bicara dengan Laras (teh jika ia mengunci diri), pintu depan ke desa (makam, rumah Pakde), lalu obat dan
+    // bicara dengan Laras (teh jika ia mengunci diri), keluar lewat pintu depan ke desa tanpa muat (makam, rumah Pakde), lalu obat dan
     // pergantian malam. Media dan tujuan dicatat lewat efek dialog; sutradara hanya mengurutkan.
     public class AlurMalam5 : MonoBehaviour
     {
@@ -20,18 +20,18 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] Transform titikMulai, titikPulang;
-        [SerializeField] InteraktifAlur pintuDepan, pintuLaras;
+        [SerializeField] InteraktifAlur pintuLaras;
+        [SerializeField] ZonaRumah zona;
         [SerializeField] PakaiAlat galiKendi, kainKafan;
         [SerializeField] DataDialog dialogLaras, dialogLarasTerkunci, dialogLarasTeh;
-        [SerializeField] Suara suaraPintuDepan, suaraGali, suaraGelas;
+        [SerializeField] Suara suaraGali, suaraGelas;
 
-        bool berjalan, sibuk, petunjukObat, gantiDimulai;
+        bool berjalan, sibuk, gantiDimulai;
 
         static GameState State => GameManager.Instance.State;
 
         void OnEnable()
         {
-            pintuDepan.Ditekan += SaatPintuDepan;
             pintuLaras.Ditekan += SaatPintuLaras;
             galiKendi.Dipakai += SaatGaliKendi;
             kainKafan.Dipakai += SaatKainKafan;
@@ -39,7 +39,6 @@ namespace TheSending.Runtime
 
         void OnDisable()
         {
-            pintuDepan.Ditekan -= SaatPintuDepan;
             pintuLaras.Ditekan -= SaatPintuLaras;
             galiKendi.Dipakai -= SaatGaliKendi;
             kainKafan.Dipakai -= SaatKainKafan;
@@ -57,9 +56,9 @@ namespace TheSending.Runtime
             var s = gm.State;
             if (s.MalamKe != 5) return;
             berjalan = true;
+            if (PetaScene.DiLuarRumah(s)) return;   // kembali dari rumah Bu Sumi/Pakde: AlurDesaMalam5 menaruh Raka di desa
             kartu.HitamSeketika();
-            pintuDepan.UbahPrompt("Keluar ke desa");
-            if (string.IsNullOrEmpty(s.SceneAsal) && !TujuanMalam.Sudah(s, TujuanMalam.GaliKendi)) StartCoroutine(Pembuka());
+            if (!TujuanMalam.Sudah(s, TujuanMalam.GaliKendi)) StartCoroutine(Pembuka());
             else StartCoroutine(Pulang());
         }
 
@@ -69,12 +68,12 @@ namespace TheSending.Runtime
             pemain.Pindah(titikMulai);
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 5: Tanah Merah", KalenderJawa.NamaMalam(5) + "\n\n" + RingkasanMalam5 + "\n\n" + TujuanBab, 8f));
-            hud.Tampilkan("Malam kelima. Ibu makin lemah; aku harus cepat.");
-            hud.Tampilkan("Jarum kompas bergetar ke arah pohon asem di ujung pekarangan belakang. Pacul ada di gudang.");
+            yield return hud.PikirDanTunggu("Malam kelima. Ibu makin lemah; aku harus cepat.",
+                "Kompas berputar kencang ke arah pohon asem di ujung pekarangan belakang. Aku perlu pacul dari gudang untuk menggali di kakinya.");
             sibuk = false;
         }
 
-        // Kembali dari desa, "Lanjutkan", atau muat ulang.
+        // "Lanjutkan" atau muat ulang setelah kendi digali.
         IEnumerator Pulang()
         {
             sibuk = true;
@@ -88,16 +87,8 @@ namespace TheSending.Runtime
             var gm = GameManager.Instance;
             if (!berjalan || gm == null || gm.Dijeda) return;
             var s = gm.State;
-            if (sibuk || s.MalamKe != 5 || s.Ending != Ending.Belum || !TujuanMalam.MalamSelesai(s)) return;
-            if (!JamGim.ObatSelesai(s))
-            {
-                if (!petunjukObat)
-                {
-                    petunjukObat = true;
-                    hud.Tampilkan($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(5))}. Duduk di kursi kamar Ibu [E] untuk menunggu.");
-                }
-                return;
-            }
+            if (sibuk || s.MalamKe != 5 || s.Ending != Ending.Belum || !TujuanMalam.MalamSelesai(s) || !zona.RakaDiDalam) return;
+            if (!JamGim.ObatSelesai(s)) return;   // nonton TV (tujuan terakhir) sudah mengingatkan obat
             if (!gantiDimulai && PergantianMalam.BisaLanjut(s)) StartCoroutine(GantiMalam(s));
         }
 
@@ -106,15 +97,15 @@ namespace TheSending.Runtime
         {
             if (!berjalan) return;
             suaraGali.Putar();
-            hud.Tampilkan("Kendi dikubur di bawah pohon asem kami sendiri...");
-            hud.Tampilkan("Tanah merah lengket. Tanah makam desa ini hitam berpasir, kata catatan Bapak. Bandingkan di makam (lewat pintu depan).");
+            hud.Pikir("Kendi dikubur di bawah pohon asem kami sendiri...",
+                "Tanah kendi ini merah dan lengket. Kalau benar dari makam desa, warnanya harus sama. Aku ambil contoh tanah di tiga titik makam di ujung utara desa.");
         }
 
         // M6 dicatat efek dialog kainKafan (media:M6).
         void SaatKainKafan()
         {
             if (!berjalan) return;
-            hud.Tampilkan("Kain kafan berajah. Netralkan di anglo dapur.");
+            hud.Pikir("Kain kafan berajah... ini media santet juga. Aku pegang kainnya, lalu netralkan di anglo dapur.");
         }
 
         void SaatPintuLaras()
@@ -128,14 +119,14 @@ namespace TheSending.Runtime
             var s = State;
             if (TujuanMalam.Sudah(s, TujuanMalam.BicaraLaras))
             {
-                hud.Tampilkan("Laras tertidur sambil memeluk lututnya.");
+                hud.Pikir("Laras sudah tertidur sambil memeluk lututnya. Biar dia istirahat.");
                 yield break;
             }
             sibuk = true;
             if (!KesaksianLaras.BisaBicara(s))
             {
                 yield return dialog.MulaiDanTunggu(dialogLarasTerkunci);
-                hud.Tampilkan("Mungkin teh hangat dari dapur bisa menenangkannya.");
+                yield return hud.PikirDanTunggu("Laras masih menangis. Mungkin teh hangat dari dapur bisa menenangkannya. Aku ambil dulu.");
                 sibuk = false;
                 yield break;
             }
@@ -145,24 +136,9 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogLarasTeh);
             }
             yield return dialog.MulaiDanTunggu(dialogLaras);
-            if (s.LarasMengunciDiri) hud.Tampilkan("Laras menangis dan mengunci pintu kamarnya.");
+            if (s.LarasMengunciDiri) yield return hud.PikirDanTunggu("Laras menangis dan mengunci pintu kamarnya. Aku terlalu keras padanya.",
+                "Mungkin teh hangat dari dapur bisa menenangkannya.");
             sibuk = false;
-        }
-
-        void SaatPintuDepan()
-        {
-            if (!berjalan || sibuk) return;
-            StartCoroutine(KeDesa());
-        }
-
-        IEnumerator KeDesa()
-        {
-            sibuk = true;
-            adegan.Mulai();
-            suaraPintuDepan.Putar();
-            yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(State, PetaScene.RumahKeluarga);
-            GameManager.Instance.MuatScene(PetaScene.Desa);
         }
 
         bool KeEpilogJikaEnding(GameManager gm)
@@ -188,7 +164,7 @@ namespace TheSending.Runtime
                     dimuat = true;
                     yield break;
                 }
-                gm.SimpanCheckpoint();            // checkpoint awal Malam 6
+                gm.SimpanAwalMalam();             // checkpoint awal Malam 6
                 gm.MuatScene(gm.SceneUntukState);
                 dimuat = true;
             }

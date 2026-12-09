@@ -24,9 +24,19 @@ namespace TheSending.Runtime
         int frameMulai;
         string teksPenuh = "";
         float waktuKetik;
+        float waktuTahan;      // detik (unscaled) sejak baris selesai diketik, untuk dialog otomatis
         bool terjemahanTampil;
+        bool menjeda;          // false = pikiran Raka: gim jalan, pemain tetap bisa bergerak, E melanjutkan
+        bool otomatis;         // baris maju sendiri setelah EfekKetik.TahanOtomatis (E tetap mempercepat)
+        AudioSource suaraKetik;
+        const float VolumeKetik = 0.15f;
+
+        // Pikiran Raka yang tidak menjeda sedang tampil: E milik panel ini, bukan untuk interaksi atau keluar persembunyian.
+        public bool TerbukaTanpaJeda => Terbuka && !menjeda;
 
         public bool Terbuka => dialog != null;
+        // Nomor pilihan terakhir (0..) pada dialog yang sedang/terakhir berjalan; -1 = belum memilih (sidang Malam 6).
+        public int PilihanTerakhir { get; private set; } = -1;
 
         void Awake()
         {
@@ -57,13 +67,37 @@ namespace TheSending.Runtime
             petunjuk.style.color = Redup;
             foreach (var e in new VisualElement[] { ucapan, terjemahan, daftarPilihan, petunjuk }) e.pickingMode = PickingMode.Ignore;
             Tampilkan(false);
+
+            suaraKetik = gameObject.AddComponent<AudioSource>();
+            suaraKetik.clip = Resources.Load<AudioClip>("FastTyping");
+            suaraKetik.loop = true;
+            suaraKetik.playOnAwake = false;
+            suaraKetik.volume = VolumeKetik;
+            suaraKetik.ignoreListenerPause = true;
+            // Prioritas tertinggi dan 2D: sejak rumah dan desa satu scene, banyak loop berbunyi dan suara pelan ini divirtualkan.
+            suaraKetik.priority = 0;
+            suaraKetik.spatialBlend = 0f;
+            suaraKetik.bypassReverbZones = true;
+            if (suaraKetik.clip != null) suaraKetik.clip.LoadAudioData();
+            else Debug.LogWarning("PanelDialog: Resources/FastTyping tidak ditemukan, dialog tanpa suara ketik.", this);
+            var mixer = Resources.Load<UnityEngine.Audio.AudioMixer>(PenyimpanPengaturan.JalurMixer);
+            var grup = mixer != null ? mixer.FindMatchingGroups("SFX") : null;
+            if (grup != null && grup.Length > 0) suaraKetik.outputAudioMixerGroup = grup[0];
         }
 
-        // Biasa: teks putih di atas kotak hitam 50% di bawah layar. Telepon: tanpa latar, teks di tengah.
+        // Bunyi ketik hanya selama huruf masih bermunculan.
+        void AturSuaraKetik(bool mengetik)
+        {
+            if (suaraKetik == null || suaraKetik.clip == null) return;
+            if (mengetik && !suaraKetik.isPlaying) suaraKetik.Play();
+            else if (!mengetik && suaraKetik.isPlaying) suaraKetik.Stop();
+        }
+
+        // Biasa: teks putih di atas kotak hitam 90% di bawah layar. Telepon: tanpa latar, teks di tengah.
         void AturGaya(bool telepon)
         {
             var s = kotak.style;
-            s.backgroundColor = telepon ? Color.clear : new Color(0f, 0f, 0f, 0.5f);
+            s.backgroundColor = telepon ? Color.clear : new Color(0f, 0f, 0f, 0.9f);
             // Telepon: kotak selebar layar sampai dekat bawah (teks dijaga 15% dari tepi lewat padding), supaya petunjuk [E]
             // bisa di pojok kanan bawah layar seperti dialog biasa, bukan di bawah teks di tengah.
             s.left = s.right = Length.Percent(telepon ? 0 : 12.5f);
@@ -86,14 +120,19 @@ namespace TheSending.Runtime
             if (!Terbuka) return;
             dialog = null;
             saatSelesai = null;
+            AturSuaraKetik(false);
             if (kotak != null) Tampilkan(false);
-            if (GameManager.Instance != null) GameManager.Instance.Jeda(false);
+            if (menjeda && GameManager.Instance != null) GameManager.Instance.Jeda(false);
         }
 
         // telepon: teks putih di tengah layar tanpa latar panel (Prolog, di atas kartu hitam).
-        public bool Mulai(DataDialog data, Action saatSelesai = null, bool telepon = false)
+        // jeda false: pikiran Raka, gim tetap jalan (WASD) dan E melanjutkan. Dialog yang menjeda menggeser pikiran itu.
+        // otomatis: baris (selain pilihan) maju sendiri setelah EfekKetik.TahanOtomatis sejak selesai diketik.
+        public bool Mulai(DataDialog data, Action saatSelesai = null, bool telepon = false, bool jeda = true, bool otomatis = false)
         {
-            if (Terbuka || data == null) return false;
+            if (data == null) return false;
+            if (Terbuka && jeda && !menjeda) Tutup();   // dialog cerita lebih penting daripada pikiran yang sedang tampil
+            if (Terbuka) return false;
             var gm = GameManager.Instance;
             if (gm == null)
             {
@@ -102,6 +141,7 @@ namespace TheSending.Runtime
             }
             sumber = data;
             this.saatSelesai = saatSelesai;
+            PilihanTerakhir = -1;
             try
             {
                 dialog = new JalannyaDialog(gm.State, data.Baris);
@@ -113,15 +153,19 @@ namespace TheSending.Runtime
             }
             AturGaya(telepon);
             frameMulai = Time.frameCount;   // tombol E yang membuka dialog tidak ikut melanjutkannya
-            gm.Jeda(true);
+            menjeda = jeda;
+            this.otomatis = otomatis || (!telepon && PemeriksaDialog.MonologRaka(data.Baris));
+            if (jeda) gm.Jeda(true);
             Tampilkan(true);
             Gambar();
             return true;
         }
 
         // Untuk adegan berskrip: yield return panel.MulaiDanTunggu(data);
+        // Menunggu dialog lain (mis. pikiran Raka dari Hud.Pikir) selesai dulu, supaya dialog cerita tidak terlewat.
         public IEnumerator MulaiDanTunggu(DataDialog data, bool telepon = false)
         {
+            while (Terbuka) yield return null;
             if (!Mulai(data, null, telepon)) yield break;
             while (Terbuka) yield return null;
         }
@@ -138,12 +182,14 @@ namespace TheSending.Runtime
                     for (int i = 0; i < jumlah; i++)
                     {
                         if (!k.PilihanAngka[i].WasPressedThisFrame()) continue;
+                        PilihanTerakhir = i;
                         dialog.Pilih(i);
                         Maju();
                         return;
                     }
                 }
-                else if (k.Interaksi.WasPressedThisFrame() || k.Klik.WasPressedThisFrame())
+                else if (k.Interaksi.WasPressedThisFrame() || k.Klik.WasPressedThisFrame()
+                         || (otomatis && waktuTahan >= EfekKetik.TahanOtomatis(teksPenuh.Length)))
                 {
                     if (!EfekKetik.Selesai(waktuKetik, teksPenuh.Length)) waktuKetik = SelesaiKetik();
                     else
@@ -175,6 +221,8 @@ namespace TheSending.Runtime
             waktuKetik += Time.unscaledDeltaTime;
             ucapan.text = awalan + teksPenuh.Substring(0, EfekKetik.HurufTampil(waktuKetik, teksPenuh.Length));
             bool selesai = EfekKetik.Selesai(waktuKetik, teksPenuh.Length);
+            waktuTahan = selesai ? waktuTahan + Time.unscaledDeltaTime : 0f;
+            AturSuaraKetik(!selesai);
             if (selesai != terjemahanTampil) AturSelesai(selesai);
         }
 
@@ -195,6 +243,7 @@ namespace TheSending.Runtime
             daftarPilihan.Clear();
             // Baris pilihan: ucapan langsung penuh, pilihan langsung tampil.
             waktuKetik = dialog.MenungguPilihan ? SelesaiKetik() : 0f;
+            waktuTahan = 0f;
             if (dialog.MenungguPilihan)
             {
                 if (b.Pilihan.Length > MaksPilihan)
@@ -219,11 +268,18 @@ namespace TheSending.Runtime
             Ketik();
         }
 
+        // Menutup pikiran yang tidak menjeda (callback dipanggil), mis. sebelum cutscene. Dialog yang menjeda dibiarkan.
+        public void TutupTanpaJeda()
+        {
+            if (TerbukaTanpaJeda) Tutup();
+        }
+
         void Tutup()
         {
             dialog = null;
+            AturSuaraKetik(false);
             Tampilkan(false);
-            GameManager.Instance.Jeda(false);
+            if (menjeda) GameManager.Instance.Jeda(false);
             var selesai = saatSelesai;
             saatSelesai = null;
             selesai?.Invoke();

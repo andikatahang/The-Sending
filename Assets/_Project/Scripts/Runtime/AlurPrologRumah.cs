@@ -17,6 +17,7 @@ namespace TheSending.Runtime
         [SerializeField] Transform titikMulai, bidikIbu;
         [SerializeField] GameObject bidanWulan;
         [SerializeField] ZonaPemicu zonaKamarIbu;
+        [SerializeField] PintuKamar pintuIbu;
         [SerializeField] AlurMalam1 malam1;
 
         bool bidanPamit, masukKamar;
@@ -42,11 +43,18 @@ namespace TheSending.Runtime
                 enabled = false;
                 return;
             }
-            if (gm.State.MalamKe != 0) return;   // Malam 1 dan seterusnya diurus sutradara malam
-            // Scene di-Play langsung dari editor dengan state baru: anggap Raka baru tiba.
-            TujuanMalam.Selesaikan(gm.State, TujuanMalam.TibaDiRumah);
-            pemain.Pindah(titikMulai);
+            // Malam 1 dan seterusnya diurus sutradara malam; sebelum tiba di rumah AlurProlog yang jalan (lalu memanggil Masuk).
+            if (gm.State.MalamKe != 0 || !TujuanMalam.Sudah(gm.State, TujuanMalam.TibaDiRumah)) return;
             kartu.HitamSeketika();
+            if (TujuanMalam.Sudah(gm.State, TujuanMalam.BicaraBidan)) malam1.LarasKeKamar();
+            Masuk();   // "Lanjutkan" dari checkpoint Prolog di rumah
+        }
+
+        // Dipanggil AlurProlog di pintu rumah saat layar sudah hitam.
+        public void Masuk()
+        {
+            pintuIbu.AturLangsung(true);   // Bidan Wulan berdiri di ambang pintu kamar Ibu
+            pemain.Pindah(titikMulai);
             StartCoroutine(Sambutan());
         }
 
@@ -79,13 +87,12 @@ namespace TheSending.Runtime
             {
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 bidanWulan.SetActive(false);   // ia berdiri di ambang pintu kamar Ibu; setelah pamit pintunya bebas
+                malam1.LarasKeKamar();         // Laras masuk kamarnya sampai diajak makan di Malam 1
                 yield return kartu.StartCoroutine(kartu.DariHitam());
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Ibu kelihatan jauh lebih kurus dari terakhir aku pulang.");
-            hud.Tampilkan("Bidan Wulan pamit pulang.");
-            hud.Tampilkan("Tekan [I] untuk melihat inventaris.");
-            hud.Tampilkan("Tekan [Tab] untuk membuka Jurnal: tujuan, bukti, dan catatan.");
+            yield return hud.PikirDanTunggu("Bidan Wulan sudah pulang.",
+                "Ibu kelihatan jauh lebih kurus dari terakhir aku pulang. Aku masuk ke kamar Ibu sekarang.");
         }
 
         void SaatMasukKamarIbu()
@@ -116,7 +123,7 @@ namespace TheSending.Runtime
             }
             finally { adegan.Selesai(); }
             PergantianMalam.Lanjut(s);   // Prolog -> Malam 1: jam dan Kondisi Ibu tidak berubah
-            gm.SimpanCheckpoint();       // checkpoint awal Malam 1
+            gm.SimpanAwalMalam();        // checkpoint awal Malam 1
             malam1.Mulai();
         }
     }

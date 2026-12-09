@@ -28,7 +28,7 @@ namespace TheSending.Core
         public bool PunyaMinyakSereh;
 
         public bool RitualDiketahui;
-        public bool[] BahanRitual = new bool[Kode.JumlahBahanRitual];
+        public bool[] BahanRitual = new bool[Kode.JumlahBahanRitual];   // lama; bahan kini barang inventaris (save lama dimigrasi SaveData)
         public string SceneAsal = "";          // scene terakhir sebelum kembali ke Scene_Desa (PetaScene.CatatAsal, K32-A)
         public bool BaruTertangkapMalam3;       // Malam 3: tertangkap, Raka siuman di gudang (M3-8); dihapus AlurMalam3.Start
         public bool LarasMengunciDiri;         // Malam 5: dibentak, terbuka lagi dengan teh (KesaksianLaras)
@@ -42,6 +42,7 @@ namespace TheSending.Core
         public bool ObatSudahDiberikan;
         public List<string> TujuanSelesai = new List<string>();
         public List<string> Barang = new List<string>();            // id dari Inventaris
+        public string[] Hotbar = new string[Genggaman.JumlahKotak - 1];   // kotak 2..5; null = kosong (Genggaman)
         public List<string> Foto = new List<string>();              // id foto petunjuk dari PapanBukti
         public Ending Ending;
 

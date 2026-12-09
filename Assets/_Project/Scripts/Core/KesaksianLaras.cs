@@ -16,7 +16,7 @@ namespace TheSending.Core
         public static bool BeriTeh(GameState s)
         {
             if (!s.LarasMengunciDiri || !Inventaris.Punya(s, Inventaris.TehHangat)) return false;
-            s.Barang.Remove(Inventaris.TehHangat);
+            Inventaris.Hapus(s, Inventaris.TehHangat);
             s.LarasMengunciDiri = false;
             s.Umumkan(Perubahan.Barang);
             return true;

@@ -11,6 +11,7 @@ namespace TheSending.Runtime
         [SerializeField] PanelDialog panel;
         [SerializeField] DataDialog teguranLaras;
         [SerializeField] Suara dentang;
+        [SerializeField] ZonaRumah zona;   // teguran Laras ditunda sampai Raka masuk rumah
 
         int malamDiingatkan = -1, malamDitegur = -1;
 
@@ -29,7 +30,7 @@ namespace TheSending.Runtime
                 if (hud != null) hud.Tampilkan($"HP: pukul {JamGim.Format(mulai)}. Waktunya memberi obat Ibu di kamarnya.");
             }
             if (s.MalamKe == 6) return;   // Malam 6: pukul 21.00 sudah sidang, tanpa teguran Laras
-            if (malamDitegur != s.MalamKe && s.MenitGim >= akhir)
+            if (malamDitegur != s.MalamKe && s.MenitGim >= akhir && (zona == null || zona.RakaDiDalam))
             {
                 malamDitegur = s.MalamKe;
                 if (panel != null && teguranLaras != null) panel.Mulai(teguranLaras);

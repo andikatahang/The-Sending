@@ -61,7 +61,6 @@ namespace TheSending.Core
         // Null jika tidak ada yang ditunggu, atau obat sedang harus diberikan.
         public static float? KejadianBerikutnya(GameState s)
         {
-            if (s.MalamKe == 6) return TungguMalam6(s);
             if (s.MalamKe == 2) return TungguMalam2(s);
             if (s.MalamKe >= 3 && s.MalamKe <= 5) return TujuanMalam.MalamSelesai(s) && !ObatSelesai(s) && s.MenitGim < Jam21 ? Jam21 : (float?)null;
             if (s.MalamKe != 1 || !TujuanMalam.Sudah(s, TujuanMalam.MakanBersama)) return null;
@@ -80,19 +79,21 @@ namespace TheSending.Core
             Majukan(s, Math.Min(menit, batas - s.MenitGim));
         }
 
+        // Malam 4-5: nonton TV sampai keasikan (min. 21.15), tetapi selalu menyisakan 15 menit gim untuk obat.
+        public static void LompatNontonTv(GameState s)
+        {
+            float sasaran = Math.Max(s.MenitGim + 15f, Jam21 + 15f);
+            float akhirObat = AkhirJendelaObat(s.MalamKe);
+            if (!s.ObatSudahDiberikan && s.MenitGim < akhirObat)
+                sasaran = Math.Min(sasaran, Math.Max(s.MenitGim, akhirObat - 15f));
+            Majukan(s, sasaran - s.MenitGim);
+        }
+
         // Dipanggil setelah TujuanMalam.Selesaikan(Tidur).
         public static void TidurSampai23(GameState s)
         {
             s.MenitGim = Jam23;
             s.Umumkan(Perubahan.Jam);
-        }
-
-        // K41-A: kursi di Malam 6 menunggu jam obat 20.00, lalu (setelah obat) pukul 21.00 saat warga berkumpul.
-        static float? TungguMalam6(GameState s)
-        {
-            if (s.HasilSidang != HasilSidang.Belum || s.MenitGim >= Jam21) return null;
-            if (s.MenitGim < Jam20) return Jam20;
-            return s.ObatSudahDiberikan ? Jam21 : (float?)null;
         }
 
         static float? TungguMalam2(GameState s) =>

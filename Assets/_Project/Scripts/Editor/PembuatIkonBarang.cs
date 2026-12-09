@@ -22,6 +22,20 @@ namespace TheSending.EditorTools
             { Inventaris.Pacul, "Pacul" },
             { Inventaris.Pengait, "PengaitBesi" },
             { Inventaris.SisaMakanan, "SisaMakanan" },
+            { Inventaris.Garam, "GaramToples" },
+            { Inventaris.DaunKelor, "IkatKelor" },
+            { Inventaris.KorekApi, "KorekApi" },
+            { Inventaris.BambuKuning, "BambuKuning" },
+            { Inventaris.MangkukMie, "MangkukMi" },
+            { Inventaris.MediaM1, "Boneka" },
+            { Inventaris.MediaM2, "Paku" },
+            { Inventaris.MediaM3, "BungkusanHitam" },
+            { Inventaris.MediaM4, "TelurCemani" },
+            { Inventaris.MediaM5, "KendiTanahMerah" },
+            { Inventaris.MediaM6, "KainKafan" },
+            { Inventaris.MediaM7, "KendiInduk" },
+            { Inventaris.Abu, "Abu" },
+            { Hud.IkonTangan, "TanganKanan" },   // kotak 1 hotbar (tangan kosong), bukan barang
         };
 
         // Digambar dari primitif: barang tanpa prefab, dan barang yang prefabnya tidak terbaca sebagai ikon

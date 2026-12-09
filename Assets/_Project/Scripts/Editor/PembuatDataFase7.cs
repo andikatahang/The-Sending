@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace TheSending.EditorTools
 {
-    // Aset dialog Malam 7 (rumah keluarga dan rumah Mbah Wiryo di Watuireng), Halaman 8, dan Catatan Bapak tentang sesaji.
+    // Aset dialog Malam 7 (rumah keluarga dan rumah Mbah Wiryo di Watuireng) dan Halaman 8.
     // Kutipan Game Story ditandai "dikutip"; sisanya DRAF: tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase7.Buat
     public static class PembuatDataFase7
@@ -17,7 +17,8 @@ namespace TheSending.EditorTools
 
         internal const string LingkaranGaram = "LingkaranGaram", RitualTerakhir = "RitualTerakhir",
             BukuCatatan = "BukuCatatan", KendiInduk = "KendiInduk", Lontar = "Lontar",
-            WiryoMemergoki = "WiryoMemergoki", SesajiDilihat = "SesajiDilihat";
+            WiryoMemergoki = "WiryoMemergoki", SesajiDilihat = "SesajiDilihat",
+            EpilogFitnahPakde = "EpilogFitnahPakde";
 
         [MenuItem("The Sending/Buat Data Fase 7")]
         public static void Buat()
@@ -51,21 +52,25 @@ namespace TheSending.EditorTools
                 B("Raka", "Kendi hitam ini... berat. Di dalamnya ada foto keluarga kami, ditusuk jarum.", efek: "media:M7"),
                 B("Raka", "Dan sisir Bu Sumi. Ini induknya."));
             Simpan(Lontar,   // DRAF; teks pilihan memparafrasekan tabel "Pilihan Terakhir" Game Story
-                P(B("Raka", "Lontar di samping kendi. Judulnya \"pambalik\": mantra untuk mengembalikan santet ke pengirimnya."),
+                P(B("Raka", "Kitab primbon Mbah Wiryo, di samping tempat kendi. Ada satu halaman bertanda: \"pambalik\", mantra untuk mengembalikan santet ke pengirimnya."),   // DRAF
                     ("Bawa pulang kendi dan buku catatan, bakar dengan cara Bu Sumi, lalu laporkan.", "pilihan-akhir:Lapor", 1),
-                    ("Bacakan mantra pambalik, kirim santet kembali kepada Pakde Darmo.", "pilihan-akhir:Balas", 2)),
-                B("Raka", "Bapak bilang selesaikan dengan musyawarah. Aku bawa semuanya pulang.", akhir: true),
-                B("Raka", "(Raka membaca mantranya pelan. Kendi mulai bergetar.)"));
+                    ("Bacakan mantra pambalik, kirim santet kembali kepada Pakde Darmo.", "pilihan-akhir:Balas", -1)),
+                B("Raka", "Bapak bilang selesaikan dengan musyawarah. Aku bawa semuanya pulang."));
             Simpan(WiryoMemergoki,
-                B("Mbah Wiryo", "Bapakmu dulu juga keras kepala, Le. Lihat sekarang dia di mana."),   // dikutip
-                B("Raka", "(Mbah Wiryo berdiri. Ayam cemani di kandang berkokok keras.)"));
+                B("Mbah Wiryo", "Bapakmu dulu juga keras kepala, Le. Lihat sekarang dia di mana."));   // dikutip
             Simpan(SesajiDilihat,   // DRAF
                 B("Raka", "Lima mangkuk sesaji, masing-masing bertanda nama pasaran. Lilinnya menyala."),
-                B("Raka", "Salah urutan, Mbah Wiryo bisa terbangun. Catatan Bapak menyebut urutan pasaran mulai malam ini."));
+                B("Raka", "Bapak pernah menulis: lilin sesaji dipadamkan menurut urutan pasaran, mulai dari pasaran malam ini. Salah urutan, Mbah Wiryo bisa terbangun."),
+                B("Raka", "Malam ini Selasa Kliwon. Jadi aku padamkan berurutan: Kliwon, Legi, Pahing, Pon, Wage."));
+
+            // Epilog Fitnah (butir 34): Pakde di pemakaman, gaya telepon Prolog (teks putih tanpa panel).
+            Simpan(EpilogFitnahPakde,
+                B("Pakde Darmo", "Sudah, Le. Ikhlaskan. Urusan tanah biar Pakde yang bantu."),   // dikutip
+                B("Raka", "..."));
 
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 7 dibuat: 7 dialog di {Folder}, Halaman 8, Catatan Bapak sesaji.");
+            Debug.Log($"Data Fase 7 dibuat: 8 dialog di {Folder}, Halaman 8.");
         }
 
         internal static DataDialog Muat(string nama) =>
@@ -102,24 +107,16 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Aman diulang: Halaman/Media/Bukti diisi ulang di tempat, Catatan Bapak hanya ditambah jika judul belum ada.
+        // Isi Jurnal Malam 7 (K61: singkat).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            j.HalamanDiary[Kode.H8].Isi =   // DRAF
-                "Semalam aku lihat Wiryo berdiri di pekarangan, lama sekali, menatap rumah. Ia pergi saat kutegur. " +
-                "Paginya ada paku di bantalku. Kalau tulisan ini sampai terbaca, Wiryo orangnya, dan ia tidak bekerja sendiri.";
-            j.Media[Kode.M7].Isi = "Kendi induk berisi foto keluarga yang ditusuk jarum dan sisir Bu Sumi.";
-            j.Bukti[Kode.B8].Isi = "Buku pesanan Mbah Wiryo: \"Darmo, Sumberwangi: Hadi (rampung), Ratmi, Raka, Laras.\"";
-            const string judul = "Sesaji dan hari pasaran";
-            const string isi =   // DRAF
-                "Lima pasaran berurutan: Kliwon, Legi, Pahing, Pon, Wage. Dalam sesaji, lilin dipadamkan menurut urutan itu, " +
-                "mulai dari pasaran malam hajat dilakukan. Salah urutan berarti memanggil penjaganya.";
-            foreach (var e in j.CatatanBapak)
-                if (e != null && e.Judul == judul) { e.Isi = isi; EditorUtility.SetDirty(j); return; }
-            Array.Resize(ref j.CatatanBapak, j.CatatanBapak.Length + 1);
-            j.CatatanBapak[j.CatatanBapak.Length - 1] = new EntriJurnal { Judul = judul, Isi = isi };
+            j.HalamanDiary[Kode.H8] = new EntriJurnal { Judul = "Wiryo di pekarangan",
+                Isi = "Semalam Wiryo berdiri lama di pekarangan menatap rumah, lalu pergi saat kutegur. Paginya ada paku di bantalku. Wiryo orangnya, dan ia tidak bekerja sendiri." };
+            j.Media[Kode.M7] = new EntriJurnal { Judul = "Kendi induk", Isi = "Berisi foto keluarga yang ditusuk jarum dan sisir Bu Sumi." };
+            j.Bukti[Kode.B8] = new EntriJurnal { Judul = "Buku pesanan Mbah Wiryo",
+                Isi = "Pesanan dari Darmo: \"Hadi (rampung), Ratmi, Raka, Laras.\"" };
             EditorUtility.SetDirty(j);
         }
     }

@@ -23,7 +23,8 @@ namespace TheSending.Runtime
         [SerializeField] Transform bidikGapura, bidikJendela, ojek;
         [SerializeField] PemutarTimeline timelineOjek, timelineBuSumi;
         [SerializeField] ZonaPemicu zonaSenter, zonaAzan, zonaBuSumi;
-        [SerializeField] InteraktifAlur pintuRumah;
+        [SerializeField] InteraktifAlur pintuRumah;   // hanya hidup di Prolog; malam lain pintu depan PintuKamar
+        [SerializeField] AlurPrologRumah prologRumah;
         [SerializeField] GameObject siluetBuSumi, tiraiJendela;
         [SerializeField] Light lampuJendela;
         [SerializeField] Suara suaraMotor, suaraAzan, suaraPintu, suaraDering;   // suara tokoh ditunda: percakapan telepon hanya teks
@@ -31,6 +32,7 @@ namespace TheSending.Runtime
         float kabutAkhir;
         bool sudahSenter, sudahAzan, sudahBuSumi, sedangMasuk;
         bool[] sudahMonolog;
+        Coroutine kabutTurun;
         System.Action[] pemicuMonolog;
 
         void OnEnable()
@@ -43,7 +45,7 @@ namespace TheSending.Runtime
             for (int i = 0; i < zonaMonolog.Length; i++)
             {
                 int n = i;
-                pemicuMonolog[n] = () => { if (!sudahMonolog[n]) { sudahMonolog[n] = true; hud.Tampilkan(teksMonolog[n]); } };
+                pemicuMonolog[n] = () => { if (!sudahMonolog[n]) { sudahMonolog[n] = true; hud.Pikir(teksMonolog[n]); } };
                 zonaMonolog[n].Masuk += pemicuMonolog[n];
             }
             pintuRumah.Ditekan += SaatPintu;
@@ -89,6 +91,7 @@ namespace TheSending.Runtime
                 enabled = false;
                 return;
             }
+            pintuRumah.gameObject.SetActive(true);
             kabutAkhir = RenderSettings.fogDensity;
             RenderSettings.fogDensity = KabutSebelumMagrib;
             kartu.HitamSeketika();
@@ -113,8 +116,7 @@ namespace TheSending.Runtime
             finally { adegan.Selesai(); }
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Prolog: Pulang", "Selasa sore menjelang magrib\n\nTujuan: Sampai di rumah dan bertemu Ibu", 4f));
-            hud.Tampilkan("W A S D untuk berjalan. Tahan Shift untuk berlari.");
-            hud.Tampilkan("Dua minggu Ibu sakit, dan Laras baru bilang sekarang.");
+            yield return hud.PikirDanTunggu("Dua minggu Ibu sakit, dan Laras baru bilang sekarang. Aku harus cepat sampai di rumah.");
         }
 
         // Jeda tanpa skala waktu; Spasi melewatinya selama adegan (Sinematik).
@@ -129,7 +131,7 @@ namespace TheSending.Runtime
         {
             if (sudahSenter) return;
             sudahSenter = true;
-            hud.Tampilkan("Kebun bambu gelap. Tekan F untuk menyalakan senter HP.");
+            hud.Pikir("Kebun bambu ini gelap sekali. Aku nyalakan senter HP saja.");
         }
 
         void SaatZonaAzan()
@@ -137,16 +139,15 @@ namespace TheSending.Runtime
             if (sudahAzan) return;
             sudahAzan = true;
             suaraAzan.Putar();
-            hud.Tampilkan("Azan magrib terdengar dari kejauhan. Hari sudah magrib.");
             StartCoroutine(AzanSingkat());
-            StartCoroutine(KabutTurun());
-            hud.Tampilkan("Kabutnya cepat sekali turun. Semoga Ibu baik-baik saja.");
+            kabutTurun = StartCoroutine(KabutTurun());
+            hud.Pikir("Azan magrib. Sudah magrib rupanya.", "Kabutnya cepat sekali turun. Semoga Ibu baik-baik saja. Aku harus bergegas.");
         }
 
         // Hanya awal azan yang terdengar (keputusan tim), lalu memudar.
         IEnumerator AzanSingkat()
         {
-            yield return new WaitForSeconds(DetikAzan - DetikPudarAzan);
+            yield return new WaitForSecondsRealtime(DetikAzan - DetikPudarAzan);   // waktu nyata: azan tetap singkat walau pikiran Raka menjeda
             yield return suaraAzan.Pudar(DetikPudarAzan);
         }
 
@@ -177,8 +178,8 @@ namespace TheSending.Runtime
                 TutupTirai();                                   // cadangan jika sinyal tidak terpicu
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Rumah itu... rumah Bu Sumi. Tadi dia menatapku?");
-            hud.Tampilkan("Kenapa langsung ditutup tirainya? Ah, sudahlah. Ibu menunggu.");
+            yield return hud.PikirDanTunggu("Rumah itu... rumah Bu Sumi. Tadi dia menatapku?",
+                "Kenapa langsung ditutup tirainya? Ah, sudahlah. Ibu menunggu, aku harus cepat pulang.");
         }
 
         void TutupTirai()
@@ -194,22 +195,25 @@ namespace TheSending.Runtime
             if (!sedangMasuk) StartCoroutine(MasukRumah());
         }
 
+        // Rumah ada di scene ini: tanpa muat scene. Layar tetap hitam; AlurPrologRumah.Masuk membukanya lagi.
         IEnumerator MasukRumah()
         {
             sedangMasuk = true;
             var gm = GameManager.Instance;
-            bool dimuat = false;
             adegan.Mulai();
             try
             {
                 suaraPintu.Putar();
                 yield return kartu.StartCoroutine(kartu.KeHitam());
                 TujuanMalam.Selesaikan(gm.State, TujuanMalam.TibaDiRumah);
-                gm.SimpanCheckpoint();              // "Lanjutkan" sesudah ini dimuat di rumah (PetaScene)
-                gm.MuatScene(gm.SceneUntukState);   // jeda adegan dilepas KameraAdegan.OnDisable saat scene dibongkar
-                dimuat = true;
+                gm.SimpanCheckpoint();              // "Lanjutkan" sesudah ini mulai di dalam rumah (AlurPrologRumah)
+                if (kabutTurun != null) StopCoroutine(kabutTurun);
+                RenderSettings.fogDensity = kabutAkhir;   // kabut kembali ke nilai awal scene
             }
-            finally { if (!dimuat) adegan.Selesai(); }   // gagal sebelum pindah scene: jangan biarkan gim terjeda
+            finally { adegan.Selesai(); }
+            pintuRumah.gameObject.SetActive(false);
+            prologRumah.Masuk();
+            enabled = false;   // sutradara Prolog desa selesai
         }
     }
 }

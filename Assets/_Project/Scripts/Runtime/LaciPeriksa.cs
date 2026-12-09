@@ -20,7 +20,7 @@ namespace TheSending.Runtime
         public override void Interaksi()
         {
             selesai = true;
-            hud.Tampilkan(teks);
+            hud.Pikir(teks);
             if (!string.IsNullOrEmpty(barang)) Inventaris.Tambah(GameManager.Instance.State, barang);
         }
     }

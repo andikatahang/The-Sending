@@ -53,6 +53,37 @@ namespace TheSending.Tests
             Assert.AreEqual(Ending.Belum, PenentuEnding.Hitung(s));
         }
 
+        // Butir 33: sidang gagal di Malam 6 langsung Fitnah setelah adegan api (sutradara memanggil SidangGagal).
+        [TestCase(HasilSidang.Gagal)]
+        [TestCase(HasilSidang.Diam)]
+        [TestCase(HasilSidang.Menuduh)]
+        public void SidangGagalLangsungFitnah(HasilSidang sidang)
+        {
+            var s = new GameState { MalamKe = 6, HasilSidang = sidang, KondisiIbu = 30 };
+            var umum = new System.Collections.Generic.List<Perubahan>();
+            s.Berubah += umum.Add;
+            PenentuEnding.SidangGagal(s);
+            Assert.AreEqual(Ending.Fitnah, s.Ending);
+            CollectionAssert.Contains(umum, Perubahan.Ending);
+            Assert.AreEqual(6, s.MalamKe);
+        }
+
+        [Test]
+        public void SidangGagalDitolakJikaSidangBerhasilAtauBelum()
+        {
+            Assert.Throws<InvalidOperationException>(() =>
+                PenentuEnding.SidangGagal(new GameState { MalamKe = 6, HasilSidang = HasilSidang.Berhasil }));
+            Assert.Throws<InvalidOperationException>(() => PenentuEnding.SidangGagal(new GameState { MalamKe = 6 }));
+        }
+
+        [Test]
+        public void SidangGagalTidakMenimpaEndingYangSudahAda()
+        {
+            var s = new GameState { MalamKe = 6, HasilSidang = HasilSidang.Gagal, Ending = Ending.Terlambat };
+            PenentuEnding.SidangGagal(s);
+            Assert.AreEqual(Ending.Terlambat, s.Ending);
+        }
+
         [Test]
         public void KondisiNolSetelahSidangBerhasilAdalahTerlambat()
         {

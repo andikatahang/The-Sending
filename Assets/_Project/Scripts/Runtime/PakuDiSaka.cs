@@ -38,14 +38,13 @@ namespace TheSending.Runtime
         {
             if (!PunyaTang)
             {
-                hud.Tampilkan("(Raka mencoba mencabut dengan tangan) Wah, keras banget. Nggak bisa pakai tangan kosong.");
-                hud.Tampilkan("Kayaknya aku butuh tang. Di gudang mungkin ada.");
+                hud.Pikir("Wah, keras banget. Nggak bisa dicabut pakai tangan kosong.", "Aku butuh tang. Mungkin ada di gudang.");
                 return;
             }
             if (!PeringatanTampil)
             {
                 PeringatanTampil = true;
-                hud.Tampilkan("Hati-hati. Kalau salah urutan, Ibu yang menanggung sakitnya. Satu kesalahan saja bisa memperparah keadaan Ibu.");
+                hud.Pikir("Hati-hati. Kalau salah urutan, Ibu yang menanggung sakitnya. Satu kesalahan saja bisa memperparah keadaan Ibu.");
             }
             var hasil = TujuhPaku.Cabut(GameManager.Instance.State, hari);
             if (hasil != HasilCabut.Ditolak) Dicabut?.Invoke(hasil);

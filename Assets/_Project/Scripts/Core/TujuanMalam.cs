@@ -14,19 +14,22 @@ namespace TheSending.Core
         public const string RitualPertama = "RitualPertama";   // K20-A: tutorial Ritual Penangkal wajib
         public const string AmbilBungkusanSumur = "AmbilBungkusanSumur", LolosKejaranSumur = "LolosKejaranSumur";
         public const string GaliKendi = "GaliKendi", BandingkanTanah = "BandingkanTanah", BicaraLaras = "BicaraLaras";
-        public const string SidangWarga = "SidangWarga";
+        public const string SidangWarga = "SidangWarga", DengarKeributan = "DengarKeributan";
         public const string TaruhTas = "TaruhTas", Mandi = "Mandi", MakanBersama = "MakanBersama", Tidur = "Tidur";
         public const string NyalakanListrik = "NyalakanListrik", IstirahatKursi = "IstirahatKursi", TenangkanLaras = "TenangkanLaras";
+        public const string SajikanMakan = "SajikanMakan", BereskanMangkuk = "BereskanMangkuk";
+        public const string NontonTv = "NontonTv", BeresRumah = "BeresRumah";
 
         static readonly string[][] Wajib =
         {
             new[] { TibaDiRumah, BicaraBidan, MasukKamarIbu },        // Prolog
-            new[] { TaruhTas, Mandi, MakanBersama, BukaLemari, Tidur, Cutscene23, NyalakanListrik, PotretPaku, IstirahatKursi },   // Malam 1
+            new[] { TaruhTas, Mandi, SajikanMakan, MakanBersama, BereskanMangkuk, BukaLemari, Tidur, Cutscene23, NyalakanListrik, PotretPaku, IstirahatKursi },   // Malam 1
             new[] { BacaAksara, PilihanWiryo, TenangkanLaras, SembunyiPertama },      // Malam 2
             new[] { PakdeDatang, CabutPaku, KunjungiSumi, RitualPertama },   // Malam 3
-            new[] { AmbilBungkusanSumur, LolosKejaranSumur },         // Malam 4
-            new[] { GaliKendi, BandingkanTanah, BicaraLaras },        // Malam 5
-            new[] { SidangWarga },                                    // Malam 6
+            // Malam 4-5: aktivitas harian sesudah tujuan cerita; TV selalu terakhir karena melompatkan jam.
+            new[] { AmbilBungkusanSumur, LolosKejaranSumur, Mandi, NontonTv },                       // Malam 4
+            new[] { GaliKendi, BandingkanTanah, BicaraLaras, BeresRumah, Mandi, NontonTv },          // Malam 5
+            new[] { DengarKeributan, SidangWarga },                   // Malam 6
             new string[0],                                            // Malam 7
         };
 
@@ -72,8 +75,15 @@ namespace TheSending.Core
             {
                 if (Sudah(s, Cutscene23)) Tandai(TaruhTas, Mandi, MakanBersama, Tidur);
                 if (Sudah(s, PotretPaku)) Tandai(NyalakanListrik);
+                // Save sebelum mangkuk dibawa (tanpa SajikanMakan) yang sudah makan: kedua tugas mangkuk dianggap selesai.
+                if (Sudah(s, MakanBersama) && !Sudah(s, SajikanMakan)) Tandai(SajikanMakan, BereskanMangkuk);
             }
             else if (s.MalamKe == 2 && Sudah(s, SembunyiPertama)) Tandai(TenangkanLaras);
+            // Malam 3 tidak punya checkpoint di luar rumah: SceneAsal Bu Sumi di save = checkpoint rumah lama (sebelum
+            // Finishing 3 tidak dikosongkan). Kepulangan baru dari Bu Sumi tidak lewat sini (tanpa memuat save).
+            else if (s.MalamKe == 3 && Sudah(s, KunjungiSumi) && s.SceneAsal == PetaScene.RumahBuSumi) s.SceneAsal = "";
+            // Checkpoint 21.00 Malam 6 dari sebelum Finishing 4: warga sudah berkumpul, Raka langsung ke sidang.
+            else if (s.MalamKe == 6 && s.MenitGim >= JamGim.Jam21) Tandai(DengarKeributan);
         }
 
         public static string Teks(string id)
@@ -86,7 +96,9 @@ namespace TheSending.Core
                 case BukaLemari: return "Buka lemari Bapak di kamar Ibu";
                 case TaruhTas: return "Taruh tas di kamarmu";
                 case Mandi: return "Mandi dulu di kamar mandi";
-                case MakanBersama: return "Masak mi di dapur, lalu ajak Laras makan";
+                case SajikanMakan: return "Masak mi di dapur, lalu bawa dua mangkuk ke meja ruang tengah";
+                case MakanBersama: return "Ajak Laras makan di ruang tengah";
+                case BereskanMangkuk: return "Bawa mangkuk kembali ke dapur";
                 case Tidur: return "Istirahat di kamarmu";
                 case Cutscene23: return "";   // dipicu tidur, tidak pernah tampil
                 case NyalakanListrik: return "Nyalakan saklar listrik di dekat pintu depan";
@@ -105,6 +117,9 @@ namespace TheSending.Core
                 case GaliKendi: return "Gali kendi";
                 case BandingkanTanah: return "Bandingkan tanah";
                 case BicaraLaras: return "Bicara dengan Laras";
+                case NontonTv: return "Istirahat sebentar: nonton TV di ruang tengah";
+                case BeresRumah: return "Sapu dan bereskan ruang tengah";
+                case DengarKeributan: return "Ada keributan di luar: keluar lewat pintu depan";
                 case SidangWarga: return "Hadapi sidang warga di depan rumah Bu Sumi";
                 default: return "";
             }
@@ -113,20 +128,34 @@ namespace TheSending.Core
         // Satu baris untuk HUD: tujuan berikutnya, atau petunjuk obat jika semua tujuan selesai. Kosong jika tidak ada.
         public static string BarisHud(GameState s)
         {
+            if (s.MalamKe == 7)
+            {
+                if (s.JalurFitnah) return "Bertahan sampai tengah malam, sembunyi dari Sosok";
+                if (!s.LolosKejaranWiryo) return "Berangkat ke Watuireng lewat pintu depan sebelum tengah malam";
+                return s.RitualTerakhirSelesai ? "" : "Temui Bu Sumi di dapur untuk ritual terakhir";
+            }
             var id = BerikutnyaBelumSelesai(s);
             if (id == Tidur && !s.ObatSudahDiberikan && s.MenitGim < JamGim.AkhirJendelaObat(1))
                 return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(1))} di kamarnya";
+            // Malam 4-5: selama jendela obat, obat didahulukan dari aktivitas rumah.
+            if ((s.MalamKe == 4 || s.MalamKe == 5) && !s.ObatSudahDiberikan && JamGim.DalamJendelaObat(s))
+                return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";
             if (id == CabutPaku)
                 return s.MediaDitemukan[Kode.M2]
                     ? "Ambil tang di gudang, lalu cabut tujuh paku sesuai urutan hari"
                     : "Ketuk keempat tiang kayu besar di ruang tengah [E], cari yang bunyinya kosong";
-            if (id == SidangWarga)
-                return s.MenitGim >= JamGim.MulaiJendelaObat(6) && !JamGim.ObatSelesai(s)
-                    ? $"Beri obat Ibu sebelum pukul {JamGim.Format(JamGim.AkhirJendelaObat(6))} di kamarnya"
-                    : "Siapkan bukti di Jurnal [Tab] sebelum warga berkumpul pukul 21.00";
             if (id != null) return Teks(id);
             if (s.MalamKe < 1 || s.MalamKe > 6 || JamGim.ObatSelesai(s)) return "";
             return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";
+        }
+
+        // Baris tujuan HUD di Watuireng (AlurWatuireng): mengikuti langkah sanggar sampai kejaran Wiryo.
+        public static string BarisWatuireng(GameState s, bool lilinPadam)
+        {
+            if (s.PilihanAkhir != PilihanAkhir.Belum && !s.LolosKejaranWiryo) return "Lari! Keluar lewat pintu belakang sanggar, cari jalan di rumpun bambu ke gerbang kebun";
+            if (s.MediaDitemukan[Kode.M7]) return "Baca kitab primbon Wiryo di samping tempat kendi";
+            if (lilinPadam) return "Ambil kendi induk di tengah lilin sesaji";
+            return "Padamkan lilin sesaji di sanggar: Kliwon, Legi, Pahing, Pon, Wage";
         }
 }
 }

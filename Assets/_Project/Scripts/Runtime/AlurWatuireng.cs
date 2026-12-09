@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Sutradara Scene_Watuireng (Malam 7, Game Story Malam 7 butir 3-8): jalan sawah dengan Sosok membuntuti, kandang
-    // cemani, buku catatan (PemicuDialog terpisah), lilin sesaji, kendi induk (M7), lontar (pilihan terakhir), lalu checkpoint
+    // cemani, buku catatan (PemicuDialog terpisah), lilin sesaji, kendi induk (M7), kitab primbon (field lontar, pilihan terakhir), lalu checkpoint
     // dan kejaran Mbah Wiryo sampai gerbang kebun. Lolos: Balas = epilog (GameManager), Lapor = kartu pulang lalu rumah.
     public class AlurWatuireng : MonoBehaviour
     {
@@ -32,6 +32,8 @@ namespace TheSending.Runtime
         PuzzleUrutan<Pasaran> puzzle = LilinSesaji.Buat(7);
         bool berjalan, sibuk, kejarBerjalan, obatTercatat;
         float kokokBerikut;
+        bool kokokPernah;   // pikiran hanya pada kokok pertama per kunjungan
+        float sisaAbaAba = -1f;   // > 0: hitung mundur sebelum Wiryo mulai mengejar (butir 33)
 
         static GameState State => GameManager.Instance.State;
 
@@ -79,7 +81,11 @@ namespace TheSending.Runtime
             foreach (var l in lilin) l.Nyalakan(!dariCheckpoint);
             kendi.gameObject.SetActive(!dariCheckpoint);
             pembuntut.gameObject.SetActive(!dariCheckpoint);
-            if (dariCheckpoint) StartCoroutine(Kejaran(dariCheckpoint: true));
+            if (dariCheckpoint)
+            {
+                PerbaruiTujuan();
+                StartCoroutine(Kejaran(dariCheckpoint: true));
+            }
             else StartCoroutine(Datang());
         }
 
@@ -88,9 +94,13 @@ namespace TheSending.Runtime
             sibuk = true;
             pemain.Pindah(titikMulai);
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Jalan sawah ke Watuireng. Jangan sampai Mbah Wiryo tahu aku datang.");
+            yield return hud.PikirDanTunggu("Jalan sawah ke Watuireng. Jangan sampai Mbah Wiryo tahu aku datang.",
+                "Kendi induk pasti di sanggarnya. Aku jalan pelan dan menjauhi kandang ayam.");
             sibuk = false;
+            PerbaruiTujuan();
         }
+
+        void PerbaruiTujuan() => hud.TujuanSementara = TujuanMalam.BarisWatuireng(State, puzzle.Selesai);
 
         void Update()
         {
@@ -98,6 +108,7 @@ namespace TheSending.Runtime
             if (!berjalan || gm == null || gm.Dijeda) return;
             var s = gm.State;
             if (s.Ending != Ending.Belum) return;
+            if (sisaAbaAba > 0f && (sisaAbaAba -= Time.deltaTime) <= 0f) MulaiKejar();
             // ObatMalam7.Cek (di JamGim) memberi obat otomatis pukul 21.00 di jalur utama.
             if (!obatTercatat && s.ObatSudahDiberikan)
             {
@@ -116,7 +127,9 @@ namespace TheSending.Runtime
             kokokBerikut = Time.time + KokokCemani.JedaDetik;
             suaraKokok.Putar();
             JamGim.Majukan(s, KokokCemani.Menit);
-            hud.Tampilkan("Ayam cemani berkokok ribut! Mbah Wiryo bergerak dalam semadinya.");
+            if (kokokPernah) hud.Tampilkan("Ayam cemani berkokok. Waktu berjalan lebih cepat.");
+            else hud.Pikir("Ayam cemani berkokok ribut! Mbah Wiryo bergerak dalam semadinya. Aku harus menjauhi kandang.");
+            kokokPernah = true;
         }
 
         void SaatLilin(LilinPasaran l)
@@ -126,20 +139,22 @@ namespace TheSending.Runtime
             {
                 l.Nyalakan(false);
                 suaraLilin.Putar();
-                if (puzzle.Selesai) hud.Tampilkan("Lilin terakhir padam. Kendi induk bisa diambil [E].");
+                if (puzzle.Selesai) hud.Pikir("Lilin terakhir padam. Sekarang aku ambil kendi induknya.");
+                PerbaruiTujuan();
                 return;
             }
             JamGim.Majukan(State, LilinSesaji.MenitSalah);
             foreach (var x in lilin) x.Nyalakan(true);
             puzzle = LilinSesaji.Buat(7);
             suaraStinger.Putar();
-            hud.Tampilkan("Salah urutan. Mbah Wiryo makin gelisah. Ulangi dari Kliwon.");
+            hud.Pikir("Salah urutan! Mbah Wiryo makin gelisah. Aku harus mulai lagi dari Kliwon.");
+            PerbaruiTujuan();
         }
 
         void SaatKendi()
         {
             if (!berjalan || sibuk || kejarBerjalan) return;
-            if (!puzzle.Selesai) hud.Tampilkan("Lilin sesaji masih menyala di sekeliling kendi. Padamkan dulu sesuai urutan pasaran.");
+            if (!puzzle.Selesai) hud.Pikir("Lilin sesaji masih menyala di sekeliling kendi. Aku padamkan dulu sesuai urutan pasaran: Kliwon, Legi, Pahing, Pon, Wage.");
             else StartCoroutine(AmbilKendi());
         }
 
@@ -148,14 +163,15 @@ namespace TheSending.Runtime
             sibuk = true;
             yield return dialog.MulaiDanTunggu(dialogKendi);   // efek media:M7 (terfoto otomatis)
             kendi.gameObject.SetActive(false);
-            hud.Tampilkan("Ada lontar di samping tempat kendi tadi [E].");
+            PerbaruiTujuan();
+            yield return hud.PikirDanTunggu("Di samping tempat kendi ada kitab primbon Mbah Wiryo. Aku baca dulu.");
             sibuk = false;
         }
 
         void SaatLontar()
         {
             if (!berjalan || sibuk || kejarBerjalan || State.PilihanAkhir != PilihanAkhir.Belum) return;
-            if (!State.MediaDitemukan[Kode.M7]) hud.Tampilkan("Lontar tua bertulisan Jawa. Kendi induk dulu.");
+            if (!State.MediaDitemukan[Kode.M7]) hud.Pikir("Kitab primbon Wiryo, tulisannya aksara Jawa. Aku ambil kendi induknya dulu.");
             else StartCoroutine(BacaLontar());
         }
 
@@ -163,6 +179,7 @@ namespace TheSending.Runtime
         {
             sibuk = true;
             yield return dialog.MulaiDanTunggu(dialogLontar);   // efek pilihan-akhir:Lapor/Balas
+            PerbaruiTujuan();
             if (State.PilihanAkhir == PilihanAkhir.Belum)
             {
                 sibuk = false;
@@ -186,16 +203,23 @@ namespace TheSending.Runtime
             {
                 if (timelineMemergoki != null) yield return timelineMemergoki.PutarDanTunggu();
                 yield return dialog.MulaiDanTunggu(dialogMemergoki);
+                PerbaruiTujuan();
+                yield return hud.PikirDanTunggu("Mbah Wiryo bangun! Dia tahu aku mengambil kendinya.",
+                    "Aku harus lari lewat pintu belakang sanggar, menembus rumpun bambu ke gerbang kebun. Jangan sampai buntu!");
             }
             finally { adegan.Selesai(); }
             if (wiryoSemadi != null) wiryoSemadi.SetActive(false);
+            kejarBerjalan = true;
+            sisaAbaAba = 1.5f;   // Update menyalakan Wiryo sesudah aba-aba, supaya pemain sempat berlari
+            sibuk = false;
+        }
+
+        void MulaiKejar()
+        {
             wiryo.transform.SetPositionAndRotation(titikMunculWiryo.position, titikMunculWiryo.rotation);
             wiryo.gameObject.SetActive(true);
             wiryo.KejarLangsung();
             musikKejar.Putar();
-            kejarBerjalan = true;
-            hud.Tampilkan("Lari! Keluar lewat kebun ke gerbang!");
-            sibuk = false;
         }
 
         void SaatSinyal(string nama)
@@ -212,6 +236,7 @@ namespace TheSending.Runtime
         {
             if (!berjalan || !kejarBerjalan) return;
             kejarBerjalan = false;
+            sisaAbaAba = -1f;
             StartCoroutine(Lolos());
         }
 
@@ -225,9 +250,7 @@ namespace TheSending.Runtime
             PenentuEnding.LolosDariWiryo(gm.State);
             if (gm.State.Ending != Ending.Belum) yield break;   // Balas Dendam: GameManager memuat epilog
             gm.SimpanCheckpoint();   // checkpoint setelah lolos (Lapor)
-            yield return kartu.StartCoroutine(kartu.Tampilkan("",
-                "Raka berlari pulang menembus sawah. Kendi induk dan buku catatan itu ia dekap erat.", 5f));
-            yield return kartu.StartCoroutine(kartu.KeHitam());
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             gm.MuatScene(gm.SceneUntukState);
         }
 
@@ -246,8 +269,7 @@ namespace TheSending.Runtime
             adegan.Mulai();
             musikKejar.Hentikan();
             suaraStinger.Putar();
-            yield return kartu.StartCoroutine(kartu.Tampilkan("", "Mbah Wiryo menangkap Raka.", 2f));
-            yield return kartu.StartCoroutine(kartu.KeHitam());
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             gm.Tertangkap();
             // Jeda dilepas KameraAdegan.OnDisable saat scene dibongkar.
             gm.MuatScene(gm.SceneUntukState);

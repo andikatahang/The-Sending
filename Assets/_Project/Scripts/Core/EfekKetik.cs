@@ -10,6 +10,10 @@ namespace TheSending.Core
         public static int HurufTampil(float detik, int panjang) =>
             Math.Max(0, Math.Min(panjang, (int)Math.Floor(detik * HurufPerDetik)));
 
+        // Dialog otomatis (pikiran Raka): lama baris ditahan setelah selesai diketik, makin panjang makin lama.
+        public static float TahanOtomatis(int panjangTeks) =>
+            (float)Math.Max(2.5, Math.Min(7.0, 1.5 + 0.05 * panjangTeks));
+
         public static bool Selesai(float detik, int panjang) => HurufTampil(detik, panjang) >= panjang;
     }
 }

@@ -58,7 +58,7 @@ namespace TheSending.Runtime
         {
             if (!PunyaAlat)
             {
-                if (hud != null) hud.Tampilkan("Aku butuh tali dan pengait. Pinjam di pos ronda desa.");
+                if (hud != null) hud.Pikir("Aku butuh tali dan pengait. Aku pinjam di pos ronda desa.");
                 return;
             }
             menarik = true;
@@ -100,7 +100,7 @@ namespace TheSending.Runtime
             tertarik = 0f;
             GeserBungkusan();
             if (bendaMasukAir != null) bendaMasukAir.Putar();
-            if (hud != null) hud.Tampilkan("Terlalu cepat! Bungkusannya jatuh lagi. Tarik lebih pelan.");
+            if (hud != null) hud.Pikir("Terlalu cepat! Bungkusannya jatuh lagi. Aku harus menarik lebih pelan.");
         }
 
         void GeserBungkusan()

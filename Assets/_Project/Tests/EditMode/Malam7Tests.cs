@@ -72,5 +72,30 @@ namespace TheSending.Tests
             Assert.IsTrue(KokokCemani.Berkokok(2.9f));
             Assert.IsFalse(KokokCemani.Berkokok(3.1f));
         }
+
+        [Test]
+        public void BarisWatuirengMengikutiLangkah()
+        {
+            var s = Malam7(HasilSidang.Berhasil, JamGim.Jam21);
+            Assert.AreEqual("Padamkan lilin sesaji di sanggar: Kliwon, Legi, Pahing, Pon, Wage", TujuanMalam.BarisWatuireng(s, false));
+            Assert.AreEqual("Ambil kendi induk di tengah lilin sesaji", TujuanMalam.BarisWatuireng(s, true));
+            s.MediaDitemukan[Kode.M7] = true;
+            Assert.AreEqual("Baca kitab primbon Wiryo di samping tempat kendi", TujuanMalam.BarisWatuireng(s, true));
+            s.PilihanAkhir = PilihanAkhir.Lapor;
+            Assert.AreEqual("Lari! Keluar lewat pintu belakang sanggar, cari jalan di rumpun bambu ke gerbang kebun", TujuanMalam.BarisWatuireng(s, true));
+        }
+
+        [Test]
+        public void BarisHudMalam7JalurUtamaDanFitnah()
+        {
+            Assert.AreEqual("Bertahan sampai tengah malam, sembunyi dari Sosok",
+                TujuanMalam.BarisHud(Malam7(HasilSidang.Gagal, JamGim.Jam21)));
+            var s = Malam7(HasilSidang.Berhasil, JamGim.MulaiMalam);
+            Assert.AreEqual("Berangkat ke Watuireng lewat pintu depan sebelum tengah malam", TujuanMalam.BarisHud(s));
+            s.LolosKejaranWiryo = true;
+            Assert.AreEqual("Temui Bu Sumi di dapur untuk ritual terakhir", TujuanMalam.BarisHud(s));
+            s.RitualTerakhirSelesai = true;
+            Assert.AreEqual("", TujuanMalam.BarisHud(s));
+        }
     }
 }

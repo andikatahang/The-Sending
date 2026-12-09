@@ -28,8 +28,32 @@ namespace TheSending.Tests
         {
             var s = new GameState { MalamKe = 1 };
             Assert.AreEqual(TujuanMalam.TaruhTas, TujuanMalam.BerikutnyaBelumSelesai(s));
-            CollectionAssert.AreEqual(new[] { "TaruhTas", "Mandi", "MakanBersama", "BukaLemari", "Tidur", "Cutscene23", "NyalakanListrik", "PotretPaku", "IstirahatKursi" }, TujuanMalam.DaftarWajib(1));
+            CollectionAssert.AreEqual(new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama", "BereskanMangkuk", "BukaLemari", "Tidur", "Cutscene23", "NyalakanListrik", "PotretPaku", "IstirahatKursi" }, TujuanMalam.DaftarWajib(1));
             CollectionAssert.AreEqual(new[] { "BacaAksara", "PilihanWiryo", "TenangkanLaras", "SembunyiPertama" }, TujuanMalam.DaftarWajib(2));
+        }
+
+        [Test]
+        public void Malam4DanMalam5PunyaAktivitasHarianDiAkhir()
+        {
+            CollectionAssert.AreEqual(new[] { "AmbilBungkusanSumur", "LolosKejaranSumur", "Mandi", "NontonTv" }, TujuanMalam.DaftarWajib(4));
+            CollectionAssert.AreEqual(new[] { "GaliKendi", "BandingkanTanah", "BicaraLaras", "BeresRumah", "Mandi", "NontonTv" }, TujuanMalam.DaftarWajib(5));
+            Assert.AreEqual("Istirahat sebentar: nonton TV di ruang tengah", TujuanMalam.Teks(TujuanMalam.NontonTv));
+            Assert.AreEqual("Sapu dan bereskan ruang tengah", TujuanMalam.Teks(TujuanMalam.BeresRumah));
+        }
+
+        [Test]
+        public void Malam4BelumSelesaiTanpaTv()
+        {
+            // Save lama Malam 4: kedua tujuan sumur selesai, aktivitas harian belum.
+            var s = new GameState { MalamKe = 4 };
+            TujuanMalam.Selesaikan(s, TujuanMalam.AmbilBungkusanSumur);
+            TujuanMalam.Selesaikan(s, TujuanMalam.LolosKejaranSumur);
+            Assert.IsFalse(TujuanMalam.MalamSelesai(s));
+            Assert.AreEqual(TujuanMalam.Mandi, TujuanMalam.BerikutnyaBelumSelesai(s));
+            TujuanMalam.Selesaikan(s, TujuanMalam.Mandi);
+            Assert.IsFalse(TujuanMalam.MalamSelesai(s));
+            TujuanMalam.Selesaikan(s, TujuanMalam.NontonTv);
+            Assert.IsTrue(TujuanMalam.MalamSelesai(s));
         }
 
         [Test]
@@ -42,12 +66,68 @@ namespace TheSending.Tests
         }
 
         [Test]
+        public void SaveLamaSetelahMakanMenandaiSajikanDanBereskan()
+        {
+            var s = new GameState { MalamKe = 1 };
+            foreach (var id in new[] { "TaruhTas", "Mandi", "MakanBersama" }) s.TujuanSelesai.Add(id);
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.IsTrue(TujuanMalam.Sudah(s, TujuanMalam.SajikanMakan));
+            Assert.IsTrue(TujuanMalam.Sudah(s, TujuanMalam.BereskanMangkuk));
+            Assert.AreEqual(TujuanMalam.BukaLemari, TujuanMalam.BerikutnyaBelumSelesai(s));
+        }
+
+        [Test]
+        public void SaveBaruSetelahMakanTetapHarusBereskanMangkuk()
+        {
+            var s = new GameState { MalamKe = 1 };
+            foreach (var id in new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama" }) s.TujuanSelesai.Add(id);
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.AreEqual(TujuanMalam.BereskanMangkuk, TujuanMalam.BerikutnyaBelumSelesai(s));
+        }
+
+        [Test]
+        public void BarisHudMangkukMi()
+        {
+            var s = new GameState { MalamKe = 1, MenitGim = 19 * 60f };
+            foreach (var id in new[] { "TaruhTas", "Mandi" }) s.TujuanSelesai.Add(id);
+            Assert.AreEqual("Masak mi di dapur, lalu bawa dua mangkuk ke meja ruang tengah", TujuanMalam.BarisHud(s));
+            s.TujuanSelesai.Add("SajikanMakan"); s.TujuanSelesai.Add("MakanBersama");
+            Assert.AreEqual("Bawa mangkuk kembali ke dapur", TujuanMalam.BarisHud(s));
+        }
+
+        [Test]
         public void SaveLamaSetelahPotretLangsungKeKursi()
         {
             var s = new GameState { MalamKe = 1 };
             foreach (var id in new[] { "BukaLemari", "Cutscene23", "PotretPaku" }) s.TujuanSelesai.Add(id);
             TujuanMalam.SelaraskanSaveLama(s);
             Assert.AreEqual(TujuanMalam.IstirahatKursi, TujuanMalam.BerikutnyaBelumSelesai(s));
+        }
+
+        // Malam 3 tidak punya checkpoint di desa atau rumah Bu Sumi, jadi save dengan SceneAsal itu adalah checkpoint
+        // di rumah dari sebelum Finishing 3 (AlurDesaMalam3 lama tidak mengosongkannya).
+        [Test]
+        public void SaveLamaMalam3SetelahBuSumiDianggapDiRumah()
+        {
+            var s = new GameState { MalamKe = 3, SceneAsal = PetaScene.RumahBuSumi };
+            s.TujuanSelesai.Add(TujuanMalam.KunjungiSumi);
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.IsFalse(PetaScene.DiLuarRumah(s));
+            var lima = new GameState { MalamKe = 5, SceneAsal = PetaScene.RumahBuSumi };
+            TujuanMalam.SelaraskanSaveLama(lima);
+            Assert.AreEqual(PetaScene.RumahBuSumi, lima.SceneAsal);
+        }
+
+        // Checkpoint 21.00 dari sebelum Finishing 4 tidak punya DengarKeributan; tanpa itu Malam 6 tidak bisa ditutup.
+        [Test]
+        public void SaveLamaMalam6Pukul21SudahMendengarKeributan()
+        {
+            var s = new GameState { MalamKe = 6, MenitGim = JamGim.Jam21 };
+            TujuanMalam.SelaraskanSaveLama(s);
+            Assert.IsTrue(TujuanMalam.Sudah(s, TujuanMalam.DengarKeributan));
+            var awal = new GameState { MalamKe = 6, MenitGim = JamGim.MulaiMalam };
+            TujuanMalam.SelaraskanSaveLama(awal);
+            Assert.IsFalse(TujuanMalam.Sudah(awal, TujuanMalam.DengarKeributan));
         }
 
         [Test]

@@ -35,7 +35,7 @@ namespace TheSending.EditorTools
                 B("Raka", "Itu tanah peninggalan Bapak, Pakde. Bapak dulu nggak mau menjualnya."),
                 B("Pakde Darmo", "Kamu itu masih anak kecil, Le. Nggak ngerti keadaan. Tanah itu dijual, ibumu bisa berobat, kalian bisa hidup enak."),   // dikutip
                 B("Raka", "Maaf, Pakde. Tanahnya nggak akan dijual."),
-                B("Pakde Darmo", "(menghela napas keras) Ya sudah. Nanti kamu menyesal sendiri.", efek: "katanya:K4; tujuan:PakdeDatang"));
+                B("Pakde Darmo", "Ya sudah. Nanti kamu menyesal sendiri.", efek: "katanya:K4; tujuan:PakdeDatang"));
             Simpan(LarasSetelahPakde,
                 B("Laras", "Pakde tiap datang ujungnya pasti soal tanah, Mas."),
                 B("Raka", "Dari dulu begitu?"),
@@ -134,32 +134,18 @@ namespace TheSending.EditorTools
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            j.HalamanDiary[Kode.H3].Isi =
-                "Darmo datang lagi bersama orang dari tambang pasir. Kutolak di depan mereka. Darmo marah besar, " +
-                "membanting gelas, lalu bilang aku akan menyesal. Kakakku sendiri. Aku hampir tidak mengenalinya lagi.";
-            j.HalamanDiary[Kode.H4].Isi =
-                "Kalau menemukan paku di tiang rumah, jangan dicabut sembarangan. Paku santet dicabut mulai dari paku yang " +
-                "berukir hari ini, lalu urut hari berikutnya sampai ketujuhnya. Ingat, hari Jawa berganti saat magrib: " +
-                "Kamis malam sudah terhitung malam Jumat.\n\n" +
-                "Media santet dinetralkan di anglo: letakkan medianya, taburkan garam, tutup dengan daun kelor, nyalakan api, " +
-                "aduk dengan bilah bambu kuning sampai menjadi abu sambil berdoa, lalu kubur abunya di pekarangan. " +
-                "Kalau urutannya salah, ulangi dari awal.\n\n" +
-                "Garam ada di rak bumbu dapur, daun kelor di pohon pekarangan belakang, bambu kuning di gudang.";
-            j.Media[Kode.M2].Isi =
-                "Tujuh paku berkarat tertanam berbaris di tiang kayu besar ruang tengah, tertutup dempul hitam. Setiap paku " +
-                "berukir nama hari. Sama dengan paku yang dimuntahkan Ibu.";
-            j.Bukti[Kode.B1].Isi =
-                "Halaman 1 dan 3 buku harian Bapak: Darmo menyampaikan tawaran pembeli tanah dan Bapak menolak, lalu Darmo " +
-                "marah besar dan berkata Bapak akan menyesal.";
-            j.Katanya[Kode.K4].Isi = "Kata Pakde Darmo, pembeli tanah keluarga di tepi sungai sudah siap membayar.";
-            j.CatatanBapak[2].Isi =
-                "Rumah limasan beratap seperti limas yang terpancung dan bertumpu pada empat tiang utama di tengah rumah, " +
-                "yang disebut saka guru. Saka guru dianggap jantung rumah dan biasanya dibuat dari kayu terbaik, misalnya " +
-                "jati. Ruang yang dinaungi keempat saka itu dipakai keluarga untuk berkumpul.";
-            j.CatatanBapak[5].Isi =
-                "Dalam kepercayaan sebagian masyarakat Jawa, daun kelor dan bambu kuning dipercaya menolak hal-hal jahat, " +
-                "sehingga sering dipakai dalam upacara tolak bala. Di luar kepercayaan itu, daun kelor adalah sayuran bergizi " +
-                "yang biasa dimasak sebagai sayur bening. Ritual Penangkal dalam gim ini fiksi, bukan panduan nyata.";
+            j.HalamanDiary[Kode.H3] = new EntriJurnal { Judul = "Darmo mengancam Bapak",
+                Isi = "Darmo datang bersama orang tambang pasir, dan kutolak lagi. Ia marah besar dan bilang aku akan menyesal. Kakakku sendiri." };
+            j.HalamanDiary[Kode.H4] = new EntriJurnal { Judul = "Mencabut paku dan Ritual Penangkal",
+                Isi = "Paku santet dicabut mulai dari paku berukir hari ini, lalu urut hari berikutnya sampai ketujuh. " +
+                    "Hari Jawa berganti saat magrib: Kamis malam sudah terhitung malam Jumat.\n\n" +
+                    "Media santet dinetralkan di anglo dapur: letakkan medianya, taburkan garam, tutup dengan daun kelor, nyalakan api, " +
+                    "aduk dengan bambu kuning sampai jadi abu, lalu kubur abunya di pekarangan. Salah urutan, ulangi dari awal.\n\n" +
+                    "Garam dan korek di rak bumbu dapur, daun kelor di pohon pekarangan belakang, bambu kuning di gudang." };
+            j.Media[Kode.M2] = new EntriJurnal { Judul = "Tujuh paku di saka guru", Isi = "Tiap paku berukir nama hari. Urutan mencabutnya ada di Halaman 4." };
+            j.Bukti[Kode.B1] = new EntriJurnal { Judul = "Pakde Darmo mengancam Bapak",
+                Isi = "Halaman 1 dan 3: Bapak menolak menjual tanah, lalu Pakde Darmo marah dan bilang Bapak akan menyesal." };
+            j.Katanya[Kode.K4] = new EntriJurnal { Judul = "Pembeli tanah sudah siap", Isi = "Kata Pakde Darmo saat membujuk Raka menjual tanah." };
             EditorUtility.SetDirty(j);
         }
     }

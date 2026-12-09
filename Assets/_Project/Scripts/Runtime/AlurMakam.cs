@@ -4,8 +4,9 @@ using UnityEngine;
 
 namespace TheSending.Runtime
 {
-    // Sutradara Scene_Makam (Malam 5): tiga sampel tanah dibandingkan dengan tanah kendi; setelah ketiganya tidak cocok,
-    // Pak Lasno datang dan memberi B3 (tanah makam Watuireng). Gerbang keluar kembali ke desa.
+    // Sutradara makam desa (Malam 5), bagian Scene_Desa: makam dicapai lewat gerbang di barat jalan, yang dibuka
+    // AlurDesaMalam5 setelah kendi digali. Tiga sampel tanah dibandingkan dengan tanah kendi; setelah ketiganya tidak cocok,
+    // Pak Lasno datang dan memberi B3 (tanah makam Watuireng). Perbandingan tidak disimpan: berulang jika desa dimuat ulang.
     public class AlurMakam : MonoBehaviour
     {
         static readonly string[] Kendi = { "Merah bata", "Lengket, liat, menggumpal", "Anyir, seperti karat" };
@@ -20,18 +21,18 @@ namespace TheSending.Runtime
         [SerializeField] KartuTeks kartu;
         [SerializeField] PanelDialog dialog;
         [SerializeField] Hud hud;
-        [SerializeField] PemainGerak pemain;
         [SerializeField] PanelTanah panel;
         [SerializeField] PakaiAlat[] titikSampel = new PakaiAlat[3];
-        [SerializeField] InteraktifAlur nisanHadi, gerbangKeluar;
+        [SerializeField] InteraktifAlur nisanHadi;
+        [SerializeField] ZonaPemicu zonaMakam;
         [SerializeField] GameObject pakLasno;
-        [SerializeField] Transform titikMulai, titikLasno, bidikLasno;
+        [SerializeField] Transform titikLasno, bidikLasno;
         [SerializeField] DataDialog dialogNisan, dialogLasno;
-        [SerializeField] Suara suasana, suaraGali, suaraPintu;
+        [SerializeField] Suara suasana, suaraGali;
 
         readonly PerbandinganTanah perbandingan = new PerbandinganTanah();
         readonly System.Action[] saatSampel = new System.Action[3];
-        bool berjalan, sibuk, nisanSudah;
+        bool berjalan, sibuk, nisanSudah, sudahMasuk;
 
         static GameState State => GameManager.Instance.State;
 
@@ -44,50 +45,46 @@ namespace TheSending.Runtime
                 titikSampel[i].Dipakai += saatSampel[i];
             }
             nisanHadi.Ditekan += SaatNisan;
-            gerbangKeluar.Ditekan += SaatKeluar;
+            zonaMakam.Masuk += SaatMasuk;
         }
 
         void OnDisable()
         {
             for (int i = 0; i < titikSampel.Length; i++) titikSampel[i].Dipakai -= saatSampel[i];
             nisanHadi.Ditekan -= SaatNisan;
-            gerbangKeluar.Ditekan -= SaatKeluar;
+            zonaMakam.Masuk -= SaatMasuk;
         }
 
         void Start()
         {
             var gm = GameManager.Instance;
-            if (gm == null)
-            {
-                Debug.LogError("AlurMakam butuh GameManager di scene.", this);
-                enabled = false;
-                return;
-            }
+            if (gm == null) return;
             var s = gm.State;
-            kartu.HitamSeketika();
-            pemain.Pindah(titikMulai);
-            suasana.Putar();
             bool sudahBanding = TujuanMalam.Sudah(s, TujuanMalam.BandingkanTanah);
             pakLasno.SetActive(s.MalamKe == 5 && sudahBanding);
+            if (s.MalamKe != 5 || sudahBanding) foreach (var t in titikSampel) t.gameObject.SetActive(false);
             if (s.MalamKe != 5)
             {
-                foreach (var t in titikSampel) t.gameObject.SetActive(false);
                 nisanHadi.gameObject.SetActive(false);
-                hud.Tampilkan("Makam sepi.");
-                kartu.StartCoroutine(kartu.DariHitam());
                 return;
             }
             berjalan = true;
-            if (sudahBanding) foreach (var t in titikSampel) t.gameObject.SetActive(false);
-            StartCoroutine(Datang(sudahBanding));
         }
 
-        IEnumerator Datang(bool sudahBanding)
+        // Pertama kali Raka melangkah masuk makam pada kunjungan ini.
+        void SaatMasuk()
+        {
+            if (!berjalan || sudahMasuk) return;
+            sudahMasuk = true;
+            suasana.Putar();
+            if (!TujuanMalam.Sudah(State, TujuanMalam.BandingkanTanah)) StartCoroutine(Datang());
+        }
+
+        IEnumerator Datang()
         {
             sibuk = true;
-            yield return kartu.StartCoroutine(kartu.DariHitam());
-            if (!sudahBanding) hud.Tampilkan("Makam desa. Sudah lama aku tidak ziarah ke makam Bapak.");
-            if (!sudahBanding) hud.Tampilkan("Makam Bapak di bawah kamboja besar. Ambil sampel tanah di tiga titik [E].");
+            yield return hud.PikirDanTunggu("Makam desa. Sudah lama aku tidak ziarah ke makam Bapak, di bawah kamboja besar itu.",
+                "Aku ambil contoh tanah di tiga titik tanah gembur, lalu kubandingkan dengan tanah kendi.");
             sibuk = false;
         }
 
@@ -110,7 +107,7 @@ namespace TheSending.Runtime
             }
             int sisa = 0;
             for (int t = 0; t < PerbandinganTanah.JumlahTitik; t++) if (!titikSampel[t].Sudah) sisa++;
-            hud.Tampilkan($"Tidak cocok. Masih ada {sisa} titik lagi.");
+            hud.Pikir($"Tidak cocok. Masih ada {sisa} titik lagi.");
         }
 
         IEnumerator PakLasno()
@@ -127,7 +124,7 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogLasno);   // efek bukti:B3; tujuan:BandingkanTanah
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Tanah makam Watuireng. Kembali ke rumah dan bicara dengan Laras.");
+            yield return hud.PikirDanTunggu("Tanah makam Watuireng... Aku pulang dan bicara dengan Laras.");
             sibuk = false;
         }
 
@@ -143,22 +140,6 @@ namespace TheSending.Runtime
             sibuk = true;
             yield return dialog.MulaiDanTunggu(dialogNisan);
             sibuk = false;
-        }
-
-        void SaatKeluar()
-        {
-            if (sibuk) return;
-            StartCoroutine(Keluar());
-        }
-
-        IEnumerator Keluar()
-        {
-            sibuk = true;
-            adegan.Mulai();
-            suaraPintu.Putar();
-            yield return kartu.StartCoroutine(kartu.KeHitam());
-            PetaScene.CatatAsal(State, PetaScene.Makam);
-            GameManager.Instance.MuatScene(PetaScene.Desa);
         }
     }
 }

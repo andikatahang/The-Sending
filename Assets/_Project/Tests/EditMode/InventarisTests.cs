@@ -54,6 +54,12 @@ namespace TheSending.Tests
         [TestCase(Inventaris.KunciGudang)]
         [TestCase(Inventaris.Linggis)]
         [TestCase(Inventaris.Tang)]
+        [TestCase(Inventaris.Garam)]
+        [TestCase(Inventaris.DaunKelor)]
+        [TestCase(Inventaris.KorekApi)]
+        [TestCase(Inventaris.BambuKuning)]
+        [TestCase(Inventaris.Abu)]
+        [TestCase(Inventaris.MangkukMie)]
         public void SetiapBarangPunyaNamaDanKeterangan(string id)
         {
             Assert.IsTrue(Inventaris.Dikenal(id));
@@ -86,7 +92,7 @@ namespace TheSending.Tests
             Inventaris.Tambah(s, Inventaris.TaliTambang);
             Assert.IsTrue(Inventaris.Punya(s, Inventaris.TaliTambang));
         }
-    
+
         [TestCase(Inventaris.Pacul)]
         [TestCase(Inventaris.Galah)]
         [TestCase(Inventaris.TehHangat)]
@@ -97,6 +103,47 @@ namespace TheSending.Tests
             Assert.IsTrue(Inventaris.Dikenal(id));
             Assert.IsNotEmpty(Inventaris.Nama(id));
             Assert.IsNotEmpty(Inventaris.Keterangan(id));
+        }
+
+        [Test]
+        public void SetiapMediaPunyaBarangDenganNamaDanKeterangan()
+        {
+            for (int m = 0; m < Kode.JumlahMedia; m++)
+            {
+                string id = Inventaris.Media(m);
+                Assert.IsTrue(Inventaris.Dikenal(id), id);
+                Assert.IsNotEmpty(Inventaris.Nama(id));
+                Assert.IsNotEmpty(Inventaris.Keterangan(id));
+            }
+            Assert.AreEqual(Inventaris.MediaM1, Inventaris.Media(Kode.M1));
+            Assert.AreEqual(Inventaris.MediaM7, Inventaris.Media(Kode.M7));
+        }
+
+        [Test]
+        public void TambahMenaruhBarangBisaDipegangDiKotakKosong()
+        {
+            var s = new GameState();
+            Inventaris.Tambah(s, Inventaris.ObatIbu);
+            Inventaris.Tambah(s, Inventaris.Tang);
+            CollectionAssert.AreEqual(new[] { Inventaris.Tang, null, null, null }, s.Hotbar);
+        }
+
+        [Test]
+        public void HapusJugaMengosongkanKotakHotbar()
+        {
+            var s = new GameState();
+            Inventaris.Tambah(s, Inventaris.Tang);
+            Inventaris.Hapus(s, Inventaris.Tang);
+            CollectionAssert.AreEqual(new string[4], s.Hotbar);
+        }
+
+        [Test]
+        public void TehDiberikanKeLarasHilangDariHotbar()
+        {
+            var s = new GameState { LarasMengunciDiri = true };
+            Inventaris.Tambah(s, Inventaris.TehHangat);
+            Assert.IsTrue(KesaksianLaras.BeriTeh(s));
+            CollectionAssert.DoesNotContain(s.Hotbar, Inventaris.TehHangat);
         }
     }
 }

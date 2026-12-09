@@ -7,15 +7,14 @@ using UnityEngine;
 
 namespace TheSending.EditorTools
 {
-    // Aset dialog Malam 6 (rumah keluarga dan sidang warga) dan Catatan Raka tentang main hakim sendiri.
+    // Aset dialog Malam 6 (rumah keluarga dan sidang warga).
     // Kutipan Game Story ditandai "dikutip"; sisanya DRAF R6: tim menyunting di file ini lalu The Sending > Perbarui Aset.
     // Batchmode: -executeMethod TheSending.EditorTools.PembuatDataFase6.Buat
     public static class PembuatDataFase6
     {
         const string Folder = "Assets/_Project/Data/Fase6";
-        const string JalurJurnal = "Assets/_Project/Data/Jurnal.asset";
 
-        internal const string Kerasukan = "Kerasukan", LarasMasuk = "LarasMasuk", LarasMasukTanpaObat = "LarasMasukTanpaObat",
+        internal const string Kerasukan = "Kerasukan",
             SidangPembuka = "SidangPembuka", Tuduhan1 = "Tuduhan1", Tuduhan2 = "Tuduhan2", Tuduhan3 = "Tuduhan3",
             Benar1 = "Benar1", Benar2 = "Benar2", Benar3 = "Benar3", Salah1 = "Salah1", Salah2 = "Salah2", Salah3 = "Salah3",
             SidangBerhasil = "SidangBerhasil", SidangGagal = "SidangGagal", SidangDiam = "SidangDiam", SidangMenuduh = "SidangMenuduh";
@@ -31,15 +30,7 @@ namespace TheSending.EditorTools
                 B("Ibu (suara berat)", "Ojo ngganggu. Omah iki wis dadi duwekku.", "Jangan mengganggu. Rumah ini sudah jadi milikku."),
                 B("Laras", "Mas! Itu bukan suara Ibu!"),
                 B("Ibu (suara berat)", "Selasa Kliwon... kabeh rampung.", "Selasa Kliwon... semuanya selesai."),
-                B("Raka", "(Ibu terkulai. Napasnya kembali pelan.) Bu... Ibu dengar aku?"));
-            Simpan(LarasMasuk,
-                B("Laras", "Mas! Mas Raka! Warga bawa obor ke rumah Bu Sumi!"),
-                B("Laras", "Pak Joko di depan. Mereka teriak mau bakar rumahnya!"),
-                B("Raka", "Ras, jaga Ibu. Mas ke sana sekarang."));
-            Simpan(LarasMasukTanpaObat,
-                B("Laras", "Mas! Mas Raka! Warga bawa obor ke rumah Bu Sumi!"),
-                B("Laras", "Obat Ibu belum diminum, biar aku saja. Mas cepat ke sana!"),
-                B("Raka", "Ras, jaga Ibu. Mas ke sana sekarang."));
+                B("Raka", "Bu... Ibu dengar aku?"));
 
             // Sidang (AlurDesaMalam6)
             Simpan(SidangPembuka,
@@ -70,15 +61,13 @@ namespace TheSending.EditorTools
                 B("Warga", "Bakar! Bakar!"),
                 B("Bu Sumi", "Aku ora salah... Aku ora salah...", "Aku tidak salah... Aku tidak salah..."));   // dikutip
             Simpan(SidangDiam,
-                B("Raka", "(Raka menunduk. Kata-katanya hilang.)"),
                 B("Pak Joko", "Mas Raka saja diam. Sudah jelas."));
             Simpan(SidangMenuduh,
                 B("Raka", "...Mungkin memang benar. Semua mulai sejak Bu Sumi..."),
                 B("Warga", "Nah! Anaknya sendiri bilang begitu!"));
 
-            IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 6 dibuat: 17 dialog di {Folder}, Catatan Raka main hakim sendiri.");
+            Debug.Log($"Data Fase 6 dibuat: 17 dialog di {Folder}.");
         }
 
         internal static DataDialog Muat(string nama) =>
@@ -112,29 +101,6 @@ namespace TheSending.EditorTools
             }
             data.Baris = baris;
             EditorUtility.SetDirty(data);
-        }
-
-        // Aman diulang: hanya menambah jika judul belum ada.
-        static void IsiJurnal()
-        {
-            var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
-                ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            const string judul = "Main hakim sendiri (DRAF, dicek ulang Fase 8)";
-            const string isi =
-                "Menghakimi orang tanpa proses hukum (membakar rumah, memukuli) adalah tindak pidana: perusakan, penganiayaan, " +
-                "pembakaran, bahkan pembunuhan. Ikut beramai-ramai tidak menghapus tanggung jawab.\n\n" +
-                "KUHP baru (UU 1/2023, berlaku sejak 2 Januari 2026) Pasal 252 mempidana orang yang mengaku punya kekuatan gaib " +
-                "lalu menawarkan jasa untuk mencelakai orang lain. Yang dihukum adalah perbuatannya, lewat proses hukum, " +
-                "bukan oleh warga.\n\nJika ada tuduhan santet: kumpulkan bukti, lapor ke Bhabinkamtibmas, Babinsa, atau polsek.";
-            bool ada = false;
-            foreach (var e in j.CatatanRaka)
-                if (e != null && e.Judul == judul) { e.Isi = isi; ada = true; }
-            if (!ada)
-            {
-                Array.Resize(ref j.CatatanRaka, j.CatatanRaka.Length + 1);
-                j.CatatanRaka[j.CatatanRaka.Length - 1] = new EntriJurnal { Judul = judul, Isi = isi };
-            }
-            EditorUtility.SetDirty(j);
         }
     }
 }

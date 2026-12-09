@@ -291,6 +291,12 @@ namespace TheSending.EditorTools
             }),
             ("KorekApi", new[] { K("Kertas", 0f, 0.01f, 0f, 0.05f, 0.02f, 0.035f), K("Karat", 0.026f, 0.01f, 0f, 0.002f, 0.018f, 0.03f) }),
             ("BambuKuning", new[] { K("BambuKuning", 0f, 0.6f, 0f, 0.05f, 1.2f, 0.03f, 0f, 0f, 8f) }),
+            ("Abu", new[]   // abu anglo dibungkus sobekan kain (barang Abu: ikon dan tangan)
+            {
+                K("Kain", 0f, 0.003f, 0f, 0.16f, 0.006f, 0.16f, 0f, 20f),
+                T("Tembok", 0f, 0.02f, 0f, 0.11f, 0.016f, 0.1f),
+                B("Hangus", 0.02f, 0.035f, -0.01f, 0.04f),
+            }),
             ("PohonKelor", new[]
             {
                 T("KayuTua", 0f, 1.1f, 0f, 0.12f, 1.1f, 0.12f),
@@ -492,6 +498,13 @@ namespace TheSending.EditorTools
                 B("Kertas", 0f, 0.05f, 0f, 0.15f),                             // nasi
             }),
             ("TumpukanTanah", new[] { B("Tanah", 0f, 0f, 0f, 0.8f) }),
+            // Malam 4-5: sapu lidi tegak (AktivitasRumah), gagang bambu 1,2 m di atas ikatan lidi 0,4 m.
+            ("Sapu", new[]
+            {
+                T("BambuKuning", 0f, 0.2f, 0f, 0.16f, 0.2f, 0.16f),           // ikatan lidi
+                T("Kain", 0f, 0.38f, 0f, 0.09f, 0.025f, 0.09f),                // tali pengikat
+                T("Bambu", 0f, 1f, 0f, 0.035f, 0.6f, 0.035f),                  // gagang
+            }),
             // Malam 6
             ("PuingRumahKecil", new[]
             {
@@ -530,6 +543,13 @@ namespace TheSending.EditorTools
                 K("Bambu", 0f, 0.01f, 0f, 0.5f, 0.02f, 0.1f),
                 K("Kertas", 0f, 0.025f, 0f, 0.46f, 0.008f, 0.08f),
                 K("Karat", 0f, 0.031f, 0f, 0.38f, 0.002f, 0.015f),             // tulisan
+            }),
+            // Kitab primbon Wiryo di atas penyangga kayu, setinggi meja supaya terlihat di sanggar (objek logika Lontar).
+            ("KitabPrimbon", new[]
+            {
+                K("KayuTua", 0f, 0.25f, 0f, 0.35f, 0.5f, 0.3f),                // penyangga
+                K("KayuGelap", 0f, 0.525f, 0f, 0.24f, 0.05f, 0.32f),           // sampul
+                K("Kertas", 0f, 0.554f, 0f, 0.22f, 0.008f, 0.3f),              // halaman terbuka di atas sampul
             }),
             ("BukuCatatan", new[]
             {

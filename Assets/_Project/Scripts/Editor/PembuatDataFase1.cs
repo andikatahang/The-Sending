@@ -18,7 +18,7 @@ namespace TheSending.EditorTools
             IbuProlog = "IbuProlog", MakanBersama = "MakanBersama", IbuSetelahObat = "IbuSetelahObat",
             TeguranObat = "TeguranObat", FotoKeluarga = "FotoKeluarga", PenutupMalam1 = "PenutupMalam1",
             Kalender = "Kalender", TeleponLaras = "TeleponLaras",
-            LarasPanik = "LarasPanik", IbuDiam = "IbuDiam", LarasListrik = "LarasListrik", LarasTeplok = "LarasTeplok";
+            LarasPanik = "LarasPanik", IbuDiam = "IbuDiam", LarasListrik = "LarasListrik", LarasTeplok = "LarasTeplok", AjakMakan = "AjakMakan";
 
         // Game Story 10.3: Halaman 2 adalah tabel aksara Jawa. Gambar tabelnya tampil di panel aksara (Malam 2, K10);
         // di Jurnal halaman ini berisi urutan baca dan sandhangan.
@@ -38,7 +38,7 @@ namespace TheSending.EditorTools
             // Prolog
             Simpan(TeleponLaras,
                 B("Raka", "Halo, Ras? Tumben telepon malam-malam."),
-                B("Laras", "Mas... Mas Raka... (terisak)"),
+                B("Laras", "Mas... Mas Raka..."),
                 B("Raka", "Ras? Kamu kenapa? Kok nangis?"),
                 B("Laras", "Ibu, Mas. Ibu sakit. Sudah dua minggu nggak mau makan, badannya dingin terus."),
                 B("Raka", "Sudah dibawa ke puskesmas?"),
@@ -65,6 +65,9 @@ namespace TheSending.EditorTools
                 B("Raka", "Ibu kok diam saja... Ya sudah, Bu, istirahat dulu."));
 
             // Malam 1
+            Simpan(AjakMakan,
+                B("Raka", "Ras, mi-nya sudah matang. Makan bareng yuk di ruang tengah."),
+                B("Laras", "Iya, Mas. Aku keluar sekarang."));
             Simpan(MakanBersama,
                 B("Raka", "Makan dulu, Ras. Kamu kelihatan capek banget."),
                 B("Laras", "Makasih, Mas. Sudah lama aku nggak makan bareng orang."),
@@ -91,21 +94,20 @@ namespace TheSending.EditorTools
                 B("Raka", "Kamu istirahat di kamarmu, ya. Biar aku yang jaga Ibu malam ini."),
                 B("Laras", "Mas yakin? ...Ya sudah. Aku doain Ibu dari kamar."));
             Simpan(LarasPanik,
-                B("Laras (dari jauh)", "Mas! Mas Raka! Ibu, Mas!"));
+                B("Laras (dari kamar Ibu)", "Mas! Mas Raka! Ibu, Mas!"));
             Simpan(IbuDiam,
                 B("Raka", "Bu? Ibu... ini Raka. Ibu dengar aku?"),
-                B("Ibu", "..."),
-                B("Raka", "(Ibu cuma menatap kosong ke langit-langit.)"));
+                B("Ibu", "..."));
             Simpan(LarasListrik,
                 B("Laras", "Mas! Listriknya mati! Saklarnya di kotak dekat pintu depan, Mas. Tolong nyalakan, aku jaga Ibu."));
             Simpan(LarasTeplok,
-                B("Laras (dari kamar Ibu)", "Nggak apa-apa, Mas, aku nyalakan teplok saja."));
+                B("Laras (dari kamar Ibu)", "Nggak apa-apa, Mas, aku nyalakan lilin saja."));
             Simpan(Kalender,
                 B("Raka", "Selasa, Malam Rabu Wage. Hari pertama aku di rumah lagi."));
 
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 1 dibuat: 15 dialog di {Folder}, 4 isi Jurnal.");
+            Debug.Log($"Data Fase 1 dibuat: 15 dialog di {Folder}, Halaman 1-2.");
         }
 
         internal static DataDialog Muat(string nama) =>
@@ -138,17 +140,15 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Di sini hanya empat isi yang terbuka di Fase 1 yang diisi.
+        // Halaman 1 dan 2 (K61: Jurnal hanya berisi petunjuk puzzle dan bukti, singkat).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            string h1 = "Kang Darmo datang lagi sore ini membawa tawaran dari seorang pembeli tanah. Harganya besar, katanya. Aku tolak. Tanah ini warisan, bukan barang dagangan. Darmo pergi dengan muka masam, dan aku tahu ini belum selesai.", c1 = "Dehidrasi terjadi saat tubuh kekurangan cairan. Tandanya mulut kering, lemas, pusing, dan buang air kecil sedikit. Cairan seperti oralit perlu diberikan sedikit demi sedikit tapi rutin.", c2 = "Orang sakit perlu dirujuk ke rumah sakit bila tidak mau makan atau minum, terus lemas, atau keadaannya memburuk meski sudah dirawat di rumah. Jangan menunda. Bawa ke puskesmas atau rumah sakit.";
-            TanpaPenanda("Jurnal", h1, c1, c2);
-            j.HalamanDiary[Kode.H1].Isi = h1;
-            j.HalamanDiary[Kode.H2].Isi = IsiHalaman2;
-            j.CatatanRaka[0].Isi = c1;
-            j.CatatanRaka[1].Isi = c2;
+            j.HalamanDiary[Kode.H1] = new EntriJurnal { Judul = "Bapak menolak menjual tanah",
+                Isi = "Kang Darmo datang lagi membawa tawaran pembeli tanah. Aku tolak: tanah ini warisan, bukan barang dagangan. Darmo pergi dengan muka masam." };
+            j.HalamanDiary[Kode.H2] = new EntriJurnal { Judul = "Tabel aksara Jawa", Isi = IsiHalaman2 };
+            TanpaPenanda("Jurnal", j.HalamanDiary[Kode.H1].Isi);
             EditorUtility.SetDirty(j);
         }
 

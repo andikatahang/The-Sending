@@ -19,7 +19,7 @@ namespace TheSending.Runtime
         public Genggaman Genggaman { get; } = new Genggaman();
 
         Vector3 posisiAwal;
-        int jumlahBarang = -1;
+        int jumlahBarang = -1, frameBarangBaru = -1;
         float fase, ayun;
         const float AmbangGulir = 1f, JedaGulirDetik = 0.25f;
         float akumulasiGulir, jedaGulir;
@@ -37,13 +37,17 @@ namespace TheSending.Runtime
             if (GameManager.Instance != null) GameManager.Instance.Berubah -= SaatBerubah;
         }
 
-        // Inventaris.Tambah menaruh barang baru di akhir daftar.
-        // Perubahan.Barang juga datang saat barang dihapus (teh di KesaksianLaras.BeriTeh): hanya penambahan yang mengganti tangan.
+        // Inventaris.Tambah menaruh barang baru di akhir daftar; hanya penambahan yang mengganti tangan.
+        // Satu aksi bisa menambah beberapa barang dalam satu frame (garam + korek): pegang yang pertama.
         void SaatBerubah(Perubahan p)
         {
             if (p != Perubahan.Barang) return;
             var s = GameManager.Instance.State;
-            if (s.Barang.Count > jumlahBarang && s.Barang.Count > 0) Genggaman.BarangBaru(s, s.Barang[s.Barang.Count - 1]);
+            if (s.Barang.Count > jumlahBarang && s.Barang.Count > 0 && Time.frameCount != frameBarangBaru)
+            {
+                Genggaman.BarangBaru(s, s.Barang[s.Barang.Count - 1]);
+                frameBarangBaru = Time.frameCount;
+            }
             jumlahBarang = s.Barang.Count;
         }
 
@@ -55,6 +59,9 @@ namespace TheSending.Runtime
             {
                 Genggaman.Periksa(gm.State);   // Inventaris.Hapus tidak mengumumkan (misalnya tang Malam 3)
                 if (jumlahBarang < 0 || gm.State.Barang.Count < jumlahBarang) jumlahBarang = gm.State.Barang.Count;   // awal, Hapus, atau save dimuat
+                if (tampil && !gm.Dijeda)   // dialog pilihan 1-4 dan panel menjeda, jadi tidak bentrok
+                    for (int i = 0; i < gm.Kontrol.Hotbar.Length; i++)
+                        if (gm.Kontrol.Hotbar[i].WasPressedThisFrame()) Genggaman.Pilih(gm.State, i);
                 float roda = gm.Kontrol.Gulir.ReadValue<float>();
                 // Trackpad mengirim banyak nilai kecil + momentum; satu ayunan = satu langkah. Takik mouse (Windows 120, Mac >= 1) selalu >= 1.
                 if (Time.unscaledTime < jedaGulir || !tampil || gm.Dijeda) akumulasiGulir = 0f;

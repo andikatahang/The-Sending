@@ -17,7 +17,7 @@ namespace TheSending.Tests
         [Test] public void BelumBukanEnding() => Assert.AreEqual(0, CatatanEnding.Tambah(0, Ending.Belum));
         [Test] public void JudulSesuaiGameStory()
         {
-            Assert.AreEqual("Ending Sejati", CatatanEnding.Judul(Ending.Sejati)); Assert.AreEqual("Terang", CatatanEnding.Subjudul(Ending.Sejati));
+            Assert.AreEqual("Ending Terbaik", CatatanEnding.Judul(Ending.Sejati)); Assert.AreEqual("Terang", CatatanEnding.Subjudul(Ending.Sejati));
             Assert.AreEqual("Ending Fitnah", CatatanEnding.Judul(Ending.Fitnah)); Assert.AreEqual("Api", CatatanEnding.Subjudul(Ending.Fitnah));
             Assert.AreEqual("Ending Balas Dendam", CatatanEnding.Judul(Ending.BalasDendam)); Assert.AreEqual("Santet Balik", CatatanEnding.Subjudul(Ending.BalasDendam));
             Assert.AreEqual("Ending Terlambat", CatatanEnding.Judul(Ending.Terlambat)); Assert.AreEqual("Malam Ketujuh", CatatanEnding.Subjudul(Ending.Terlambat));

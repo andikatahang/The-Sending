@@ -25,13 +25,33 @@ namespace TheSending.Core
             this.media = media;
         }
 
+        bool diletakkan;
+
+        // Ritual terputus atau gagal: media yang sudah di anglo kembali ke inventaris. Aman diulang.
+        public void Batalkan()
+        {
+            if (!diletakkan || Selesai) return;
+            diletakkan = false;
+            Inventaris.Tambah(s, Inventaris.Media(media));
+        }
+
         public bool Lakukan(LangkahRitual l)
         {
             if (Selesai) return false;
             bool benar = langkah.Pilih(l);
+            if (benar && l == LangkahRitual.LetakkanMedia && langkah.Kemajuan == 1)
+            {
+                diletakkan = true;
+                Inventaris.Hapus(s, Inventaris.Media(media));
+            }
+            else if (!benar) Batalkan();
             if (Selesai)
             {
                 MediaSantet.Netralkan(s, media);
+                int kotakAbu = Array.IndexOf(s.Hotbar, Inventaris.Abu);
+                Inventaris.Hapus(s, Inventaris.Abu);   // abu sudah dikubur; bahan lain tidak habis
+                if (kotakAbu >= 0 && Array.IndexOf(s.Hotbar, Inventaris.BambuKuning) < 0)
+                    Genggaman.Tukar(s, kotakAbu + 1, Inventaris.BambuKuning);   // bambu kembali ke kotak abu (ditolak bila tak dipunya)
                 if (s.MalamKe == 3) TujuanMalam.Selesaikan(s, TujuanMalam.RitualPertama);   // tutorial Malam 3 (K20)
             }
             return benar;
@@ -42,17 +62,38 @@ namespace TheSending.Core
         {
             s.RitualDiketahui = true;
             if (dariBuSumi)
-                for (int i = 0; i < s.BahanRitual.Length; i++) s.BahanRitual[i] = true;
+                for (int i = 0; i < s.BahanRitual.Length; i++) BeriBahan(s, (BahanRitual)i);
             s.Umumkan(Perubahan.Ritual);
         }
 
         public static void AmbilBahan(GameState s, BahanRitual bahan)
         {
-            s.BahanRitual[(int)bahan] = true;
+            BeriBahan(s, bahan);
             s.Umumkan(Perubahan.Ritual);
         }
 
-        public static bool BahanLengkap(GameState s) => Array.TrueForAll(s.BahanRitual, x => x);
+        // Tanda lama BahanRitual tetap diisi (AmbilBahan Runtime dan save lama memakainya). Garam datang bersama korek api.
+        internal static void BeriBahan(GameState s, BahanRitual bahan)
+        {
+            s.BahanRitual[(int)bahan] = true;
+            foreach (var id in BarangBahan(bahan)) Inventaris.Tambah(s, id, TakDipakaiLagi(s));
+        }
+
+        // Hotbar penuh: bahan mengambil kotak barang yang tidak dipakai lagi (gudang sudah terbuka, papan sudah dibongkar).
+        // Tang, media, dan bahan lain tidak pernah diganti.
+        static string TakDipakaiLagi(GameState s) =>
+            Array.IndexOf(s.Hotbar, Inventaris.KunciGudang) >= 0 ? Inventaris.KunciGudang
+            : Array.IndexOf(s.Hotbar, Inventaris.Linggis) >= 0 ? Inventaris.Linggis
+            : null;
+
+        static string[] BarangBahan(BahanRitual bahan) =>
+            bahan == BahanRitual.Garam ? new[] { Inventaris.Garam, Inventaris.KorekApi }
+            : bahan == BahanRitual.Kelor ? new[] { Inventaris.DaunKelor }
+            : new[] { Inventaris.BambuKuning };
+
+        public static readonly string[] Bahan = { Inventaris.Garam, Inventaris.DaunKelor, Inventaris.KorekApi, Inventaris.BambuKuning };
+
+        public static bool BahanLengkap(GameState s) => Array.TrueForAll(Bahan, id => Inventaris.Punya(s, id));
 
         // Paku (M2) baru bisa dibakar setelah ketujuhnya tercabut dari saka.
         public static bool BisaMulai(GameState s, int media) =>

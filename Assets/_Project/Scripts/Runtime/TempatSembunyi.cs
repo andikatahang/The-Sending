@@ -23,6 +23,8 @@ namespace TheSending.Runtime
             frameMasuk = Time.frameCount;   // E yang dipakai masuk tidak ikut mengeluarkan
         }
 
+        PanelDialog panel;
+
         void Update()
         {
             if (!dipakai) return;
@@ -33,6 +35,8 @@ namespace TheSending.Runtime
             }
             var gm = GameManager.Instance;
             if (gm == null || gm.Dijeda || Time.frameCount == frameMasuk || !gm.Kontrol.Interaksi.WasPressedThisFrame()) return;
+            if (panel == null) panel = FindAnyObjectByType<PanelDialog>();
+            if (panel != null && panel.TerbukaTanpaJeda) return;   // E melanjutkan pikiran Raka, bukan keluar
             dipakai = false;
             pemain.Pindah(titikKeluar);
         }

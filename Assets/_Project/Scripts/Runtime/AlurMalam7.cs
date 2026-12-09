@@ -28,9 +28,11 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] PemainGerak pemain;
         [SerializeField] Transform titikMulai, titikPulang, bidikRanjang, bidikAnglo, titikBuSumiDapur;
-        [SerializeField] InteraktifAlur pintuDepan, buSumi;   // buSumi: tokoh dengan collider, dipindah ke dapur saat pulang
+        [SerializeField] InteraktifAlur buSumi;   // buSumi: tokoh dengan collider, dipindah ke dapur saat pulang
         [SerializeField] GameObject laras, lingkaranGaram, kendiDiAnglo, apiInduk, sosokJendela;
+        [SerializeField] PintuKamar pintuBelakang;   // Sosok di pekarangan terlihat lewat pintu belakang dapur
         [SerializeField] SosokSantet sosok;                    // Sosok Malam 2 (jalur Fitnah)
+        [SerializeField] ZonaRumah zona;   // pintu depan: jalur utama E "Berangkat ke Watuireng"; selain itu terkunci (PintuDepanRumah)
         [SerializeField] PemutarTimeline timelineRitual;
         [SerializeField] DataDialog dialogLingkaranGaram, dialogRitualTerakhir;
         [SerializeField] Suara suaraPintuDepan, suaraApi, suaraStinger, suaraDetak, musikTegang;
@@ -41,7 +43,7 @@ namespace TheSending.Runtime
 
         void OnEnable()
         {
-            pintuDepan.Ditekan += SaatPintuDepan;
+            zona.PintuDepan.Dialihkan += SaatPintuDepan;
             buSumi.Ditekan += SaatBuSumi;
             timelineRitual.Sinyal += SaatSinyal;
             sosok.Menangkap += SaatTertangkap;
@@ -49,7 +51,7 @@ namespace TheSending.Runtime
 
         void OnDisable()
         {
-            pintuDepan.Ditekan -= SaatPintuDepan;
+            zona.PintuDepan.Dialihkan -= SaatPintuDepan;
             buSumi.Ditekan -= SaatBuSumi;
             timelineRitual.Sinyal -= SaatSinyal;
             sosok.Menangkap -= SaatTertangkap;
@@ -77,21 +79,12 @@ namespace TheSending.Runtime
             buSumi.gameObject.SetActive(!s.JalurFitnah);
             laras.SetActive(!s.JalurFitnah);
             lingkaranGaram.SetActive(false);
-            if (s.JalurFitnah)
-            {
-                pintuDepan.UbahPrompt("Pintu depan");
-                StartCoroutine(Fitnah());
-            }
-            else if (s.LolosKejaranWiryo)
-            {
-                pintuDepan.UbahPrompt("Pintu depan");
-                StartCoroutine(Pulang());
-            }
-            else
-            {
-                pintuDepan.UbahPrompt("Berangkat ke Watuireng");
-                StartCoroutine(Pembuka());
-            }
+            // Sejak butir 33 sidang gagal langsung ending Fitnah di Malam 6; jalur ini hanya untuk save lama di Malam 7.
+            zona.PintuDepan.PromptAlih = () =>
+                berjalan && !sibuk && !State.JalurFitnah && !State.LolosKejaranWiryo ? "Berangkat ke Watuireng" : null;
+            if (s.JalurFitnah) StartCoroutine(Fitnah());
+            else if (s.LolosKejaranWiryo) StartCoroutine(Pulang());
+            else StartCoroutine(Pembuka());
         }
 
         // Jalur utama, awal malam: kartu bab lalu lingkaran garam dan kelor (Game Story Malam 7 butir 1-2).
@@ -108,7 +101,7 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogLingkaranGaram);
             }
             finally { adegan.Selesai(); }
-            hud.Tampilkan("Berangkat ke Watuireng lewat pintu depan.");
+            yield return hud.PikirDanTunggu("Kendi induk ada di rumah Mbah Wiryo di Watuireng. Aku berangkat lewat pintu depan, sebelum tengah malam.");
             sibuk = false;
         }
 
@@ -122,7 +115,7 @@ namespace TheSending.Runtime
             buSumi.UbahPrompt("Bakar kendi induk bersama Bu Sumi");
             pemain.Pindah(titikPulang);
             yield return kartu.StartCoroutine(kartu.DariHitam());
-            hud.Tampilkan("Bu Sumi menunggu di dapur. Kendi induk harus dibakar sebelum tengah malam.");
+            yield return hud.PikirDanTunggu("Bu Sumi menunggu di dapur. Aku harus membakar kendi induk bersamanya sebelum tengah malam.");
             sibuk = false;
         }
 
@@ -130,7 +123,7 @@ namespace TheSending.Runtime
         {
             if (!berjalan || sibuk) return;
             if (State.LolosKejaranWiryo) StartCoroutine(RitualTerakhir());
-            else hud.Tampilkan("Bu Sumi menyuruhku segera berangkat ke Watuireng. Waktunya tidak banyak.");
+            else hud.Pikir("Bu Sumi menyuruhku segera berangkat ke Watuireng lewat pintu depan. Waktunya tidak banyak.");
         }
 
         // Game Story Malam 7 butir 9: Ritual Penangkal terakhir bersama Bu Sumi. Checkpoint dulu, lalu cutscene.
@@ -143,6 +136,7 @@ namespace TheSending.Runtime
             // Catatan 0B: Bu Sumi melengkapi pengetahuan dan bahan ritual jika belum.
             if (!s.RitualDiketahui || !RitualPenangkal.BahanLengkap(s)) RitualPenangkal.Pelajari(s, dariBuSumi: true);
             adegan.Mulai(bidikAnglo);
+            pintuBelakang.AturLangsung(true);
             yield return dialog.MulaiDanTunggu(dialogRitualTerakhir);
             yield return timelineRitual.PutarDanTunggu();
             sosokJendela.SetActive(false);
@@ -220,20 +214,16 @@ namespace TheSending.Runtime
             musikTegang.Hentikan();
             suaraDetak.Hentikan();
             suaraStinger.Putar();
-            yield return kartu.StartCoroutine(kartu.Tampilkan("", "Sosok itu menemukan Raka.", 2f));
-            yield return kartu.StartCoroutine(kartu.KeHitam());
+            yield return kartu.StartCoroutine(kartu.Kedip(2f, true));
             gm.Tertangkap();
             // Jeda dilepas KameraAdegan.OnDisable saat scene dibongkar.
             gm.MuatScene(gm.SceneUntukState);
         }
 
+        // Hanya jalur utama sebelum berangkat (PromptAlih); jalur lain ditolak aturan PintuDepanRumah.
         void SaatPintuDepan()
         {
-            if (!berjalan || sibuk) return;
-            var s = State;
-            if (s.JalurFitnah) hud.Tampilkan("Aku tidak boleh meninggalkan Ibu malam ini.");
-            else if (s.LolosKejaranWiryo) hud.Tampilkan("Bu Sumi menunggu di dapur. Kendi induk harus dibakar sekarang.");
-            else StartCoroutine(KeWatuireng());
+            if (berjalan && !sibuk) StartCoroutine(KeWatuireng());
         }
 
         IEnumerator KeWatuireng()

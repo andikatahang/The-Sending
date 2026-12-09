@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TheSending.Runtime
 {
     // Daun pintu kamar berengsel: objek ini = engsel (sumbu Y), daun dan collider padatnya anak/komponen di sini.
-    // E membuka/menutup. Mulai terbuka. Sosok Santet (juga anjing Pakde) dalam 1,5 m membuka pintu yang tertutup.
+    // E membuka/menutup. Keadaan awal dari mulaiTertutup (semua pintu kamar di scene mulai tertutup). Sosok Santet (juga anjing Pakde) dalam 1,5 m membuka pintu yang tertutup.
     // Collider pintu diabaikan LantaiNavMesh supaya NavMesh tidak terpotong di ambang.
     public class PintuKamar : Interaktif
     {
@@ -19,6 +19,12 @@ namespace TheSending.Runtime
 
         // Diisi sutradara saat jalan (tidak disimpan). Ada dan false = terkunci: E hanya menampilkan pesan, Sosok tidak membuka.
         public Func<bool> SyaratBuka;
+        // Diisi sutradara (pintu depan rumah): teks = terkunci dengan pesan itu; pintu yang terbuka menutup sendiri
+        // begitu tidak ada pemain di daerah ayunannya.
+        public Func<string> AlasanTerkunci;
+        // Diisi sutradara: jika mengembalikan teks, prompt diganti dan E memicu Dialihkan, bukan membuka (Malam 7 ke Watuireng).
+        public Func<string> PromptAlih;
+        public event Action Dialihkan;
 
         // Dipicu setiap daun mulai membuka (E, Sosok, atau Atur); AturLangsung tidak memicunya.
         public event Action Dibuka;
@@ -29,9 +35,10 @@ namespace TheSending.Runtime
         bool terbuka = true;
         float sudut, cekBerikut;
 
-        public override string Prompt => Terkunci ? "Pintu terkunci" : terbuka ? "Tutup pintu" : "Buka pintu";
+        public override string Prompt => PromptAlih?.Invoke() ?? (Terkunci ? "Pintu terkunci" : terbuka ? "Tutup pintu" : "Buka pintu");
 
-        bool Terkunci => !terbuka && SyaratBuka != null && !SyaratBuka();
+        string Alasan => AlasanTerkunci?.Invoke();
+        bool Terkunci => !terbuka && (SyaratBuka != null && !SyaratBuka() || Alasan != null);
 
         void Awake()
         {
@@ -44,11 +51,16 @@ namespace TheSending.Runtime
         // Tidak menutup selama pemain (CharacterController) berada di daerah ayunan daun, supaya tidak terjepit.
         public override void Interaksi()
         {
+            if (PromptAlih?.Invoke() != null)
+            {
+                Dialihkan?.Invoke();
+                return;
+            }
             if (terbuka && PemainDiAyunan()) return;
             if (Terkunci)
             {
                 if (hud == null) hud = FindFirstObjectByType<Hud>();
-                if (hud != null) hud.Tampilkan(pesanTerkunci);
+                if (hud != null) hud.Tampilkan(Alasan ?? pesanTerkunci);
                 return;
             }
             Atur(!terbuka);
@@ -92,8 +104,13 @@ namespace TheSending.Runtime
                 sudut = Mathf.MoveTowards(sudut, target, KecepatanSudut * Time.deltaTime);
                 transform.localRotation = tertutup * Quaternion.Euler(0f, sudut, 0f);
             }
-            if (terbuka || Time.time < cekBerikut) return;
+            if (Time.time < cekBerikut) return;
             cekBerikut = Time.time + JedaCek;
+            if (terbuka)
+            {
+                if (Alasan != null && !PemainDiAyunan()) Atur(false);
+                return;
+            }
             foreach (var s in FindObjectsByType<SosokSantet>(FindObjectsSortMode.None))
                 if ((s.transform.position - transform.position).sqrMagnitude < JarakOtomatis * JarakOtomatis && !Terkunci)
                 {

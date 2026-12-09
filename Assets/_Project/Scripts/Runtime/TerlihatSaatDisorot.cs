@@ -36,7 +36,7 @@ namespace TheSending.Runtime
             tampilan.enabled = disorot;
             if (!disorot || sudahDiberitahu) return;
             sudahDiberitahu = true;
-            if (hud != null) hud.Tampilkan(pesan);
+            if (hud != null) hud.Pikir(pesan);
         }
     }
 }

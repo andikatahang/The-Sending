@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TheSending.Core;
 using UnityEngine;
@@ -24,7 +25,8 @@ namespace TheSending.Runtime
 
         VisualElement hotbar;
         string hotbarTerakhir;
-        VisualElement blokIbu, jamBlok, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
+        int frameBarangBaru = -1;
+        VisualElement petunjukTombol, blokIbu, jamBlok, senterBaris, prompt, notifikasi, blokNapas, blokKerekan, titik;
         VisualElement isiIbu, isiBaterai, isiNapas, isiTarik, penandaTempo;
         Label jam, malam, hitungMundur, tujuan, teksNotifikasi, teksPrompt;
         bool barIbuDipanggil;   // instance, bukan static: bar Ibu tampil di prolog sejak sambutan Laras
@@ -34,8 +36,16 @@ namespace TheSending.Runtime
         bool obatSelesaiTerakhir;   // Perubahan.Jam datang tiap frame; baris tujuan hanya dihitung ulang saat status obat berubah
         float sisaNotifikasi;
         string pesanTerakhir;   // pesan terakhir yang masuk antrean; null setelah semua selesai tampil
+        PanelDialog panel;       // pikiran Raka tampil di panel dialog (K62); tanpa panel jatuh ke notifikasi
+        KartuTeks kartu;
+        readonly Queue<string[]> antreanPikir = new Queue<string[]>();
+        string pikirTerakhir;
+        // Barang yang sudah dilihat HUD. Inventaris.Hapus tidak mengumumkan, jadi diselaraskan di setiap perubahan.
+        readonly HashSet<string> barangLama = new HashSet<string>();
 
         public void TampilkanBarIbu() => barIbuDipanggil = true;
+        // Barang di tangan kanan Raka (kotak hotbar terpilih); null = tangan kosong atau scene tanpa tangan.
+        public string Dipegang => tangan != null ? tangan.Genggaman.Dipegang : null;
 
         // Dipanggil sutradara Malam 4 tiap frame. Sumbu bar tempo 0..1,25 x KecepatanTarikMaks: aman sampai 0,75, hati-hati sampai 1,0, bahaya di atasnya.
         public void Kerekan(bool menarik, float progres01, float kecepatan)
@@ -86,17 +96,17 @@ namespace TheSending.Runtime
             t.style.fontSize = 44;
 
             blokIbu = UiTk.Kotak(akar);
-            Pos(blokIbu, kiri: 58, atas: 54);
+            Pos(blokIbu, kiri: 24, atas: 24);
             blokIbu.style.width = 300;
             var lbl = UiTk.Teks(blokIbu, "Keadaan Ibu");
             lbl.style.fontSize = 22; lbl.style.color = Terang; lbl.style.marginBottom = 8; Bayang(lbl);
             Bar(blokIbu, out isiIbu, 8, Darah);
             hitungMundur = UiTk.Teks(akar, "");
-            Pos(hitungMundur, kiri: 58, atas: 112);
+            Pos(hitungMundur, kiri: 24, atas: 82);
             hitungMundur.style.fontSize = 20; hitungMundur.style.color = Redup; Bayang(hitungMundur);
 
             jamBlok = UiTk.Kotak(akar);
-            Pos(jamBlok, kiri: 0, kanan: 0, atas: 43);
+            Pos(jamBlok, kiri: 0, kanan: 0, atas: 13);
             jamBlok.style.alignItems = Align.Center;
             jam = UiTk.Teks(jamBlok, "");
             jam.style.fontSize = 36; jam.style.color = Terang; Bayang(jam);
@@ -104,14 +114,14 @@ namespace TheSending.Runtime
             malam.style.fontSize = 20; malam.style.color = Redup; Bayang(malam);
 
             tujuan = UiTk.Teks(akar, "");
-            Pos(tujuan, kanan: 58, atas: 54);
+            Pos(tujuan, kanan: 24, atas: 24);
             tujuan.style.width = 510;
             tujuan.style.fontSize = 22; tujuan.style.color = Terang; Bayang(tujuan);
             tujuan.style.whiteSpace = WhiteSpace.Normal;
             tujuan.style.unityTextAlign = TextAnchor.UpperRight;
 
             senterBaris = UiTk.Kotak(akar);
-            Pos(senterBaris, kanan: 58, bawah: 54);
+            Pos(senterBaris, kanan: 24, bawah: 24);
             senterBaris.style.flexDirection = FlexDirection.Row;
             senterBaris.style.alignItems = Align.Center;
             var sl = UiTk.Teks(senterBaris, "Senter");
@@ -125,7 +135,7 @@ namespace TheSending.Runtime
             teksPrompt.style.fontSize = 24; teksPrompt.style.color = Terang; Bayang(teksPrompt);
 
             notifikasi = UiTk.Kotak(akar);
-            Pos(notifikasi, kiri: 58, bawah: 124);   // di atas hotbar (bawah 24 + tinggi <= 84)
+            Pos(notifikasi, kiri: 24, bawah: 104);   // di atas label petunjuk tombol (bawah 24 + 3 baris sekitar 66 + jarak)
             notifikasi.style.maxWidth = Length.Percent(40);
             notifikasi.style.backgroundColor = Latar;
             notifikasi.style.paddingLeft = 14; notifikasi.style.paddingRight = 14;
@@ -173,6 +183,14 @@ namespace TheSending.Runtime
             pk.style.fontSize = 22; pk.style.color = Terang; Bayang(pk);
             blokKerekan.style.display = DisplayStyle.None;
 
+            petunjukTombol = UiTk.Kotak(akar);
+            Pos(petunjukTombol, kiri: 24, bawah: 24);
+            foreach (var baris in new[] { "[WASD] jalan  [Shift] lari", "[E] interaksi  [F] senter  [Q] foto  [C] kompas", "[I] inventaris  [Tab] jurnal  [1-5] barang  [Esc] jeda" })
+            {
+                var pt = UiTk.Teks(petunjukTombol, baris);
+                pt.style.fontSize = 16; pt.style.color = new Color(1f, 1f, 1f, 0.7f);
+            }
+
             hotbar = UiTk.Kotak(akar);
             Pos(hotbar, kiri: 0, kanan: 0, bawah: 24);
             hotbar.style.flexDirection = FlexDirection.Row;
@@ -181,34 +199,46 @@ namespace TheSending.Runtime
             Abaikan(akar);
         }
 
-        // Kotak tangan kosong lalu satu kotak per barang yang bisa dipegang; dibangun ulang hanya saat daftar atau pilihan berubah.
+        public const string IkonTangan = "Tangan";
+
+        // Lima kotak tetap (Genggaman.Slot): tangan kosong lalu GameState.Hotbar; dibangun ulang hanya saat isi atau pilihan berubah.
         void PerbaruiHotbar(GameManager gm, DisplayStyle tampil)
         {
             var slot = Genggaman.Slot(gm.State);
-            bool ada = tangan != null && !gm.Dijeda && slot.Count > 0 && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
+            bool ada = tangan != null && !gm.Dijeda && !(pemain != null && pemain.Bersembunyi) && gm.State.Ending == Ending.Belum;
             hotbar.style.display = ada ? tampil : DisplayStyle.None;
             if (!ada) return;
-            string dipegang = tangan.Genggaman.Dipegang;
-            string kunci = dipegang + "|" + string.Join(",", slot);
+            int dipilih = tangan.Genggaman.Indeks;
+            string kunci = dipilih + "|" + string.Join(",", slot);
             if (kunci == hotbarTerakhir) return;
             hotbarTerakhir = kunci;
             hotbar.Clear();
-            for (int i = 0; i <= slot.Count; i++)
+            for (int i = 0; i < slot.Count; i++)
             {
-                string id = i == 0 ? null : slot[i - 1];
+                string id = slot[i];
                 var k = UiTk.Kotak(hotbar);
                 k.style.width = k.style.height = 72;
                 k.style.marginLeft = k.style.marginRight = 4;
                 k.style.alignItems = Align.Center;
                 k.style.justifyContent = Justify.Center;
-                bool pilih = id == dipegang;
+                bool pilih = i == dipilih;
                 k.style.backgroundColor = Latar;
                 k.style.borderTopWidth = k.style.borderBottomWidth = k.style.borderLeftWidth = k.style.borderRightWidth = pilih ? 3 : 0;
                 k.style.borderTopColor = k.style.borderBottomColor = k.style.borderLeftColor = k.style.borderRightColor = Terang;
-                if (id == null) { var x = UiTk.Teks(k, "—"); x.style.color = Redup; x.style.fontSize = 26; continue; }
-                var g = new Image { image = IkonUntuk(id), scaleMode = ScaleMode.ScaleToFit };
-                g.style.width = g.style.height = 52;
-                k.Add(g);
+                // Kotak 1 = tangan kosong (ikon "Tangan" dari PembuatIkonBarang); kotak barang yang kosong tanpa gambar.
+                var gambar = i == 0 ? IkonUntuk(IkonTangan) : id == null ? null : IkonUntuk(id);
+                if (gambar != null)
+                {
+                    var g = new Image { image = gambar, scaleMode = ScaleMode.ScaleToFit };
+                    g.style.width = g.style.height = 52;
+                    if (i == 0 && !pilih) g.style.opacity = 0.6f;
+                    k.Add(g);
+                }
+                var angka = UiTk.Teks(k, (i + 1).ToString());
+                angka.style.position = Position.Absolute;
+                angka.style.left = 5; angka.style.top = 1;
+                angka.style.fontSize = 15;
+                angka.style.color = pilih ? Terang : Redup;
             }
             Abaikan(hotbar);
         }
@@ -227,6 +257,91 @@ namespace TheSending.Runtime
             z.style.backgroundColor = warna;
         }
 
+        void Start()
+        {
+            panel = FindAnyObjectByType<PanelDialog>();
+            kartu = FindAnyObjectByType<KartuTeks>();
+        }
+
+        // Pikiran Raka (K62): dialog "Raka" tanpa jeda (pemain tetap bisa bergerak), lanjut sendiri (E mempercepat). Diantre sampai tidak ada dialog, kartu, adegan, atau
+        // panel lain yang menjeda. Pikiran kembar berurutan cukup tampil sekali.
+        public void Pikir(params string[] baris)
+        {
+            baris = Bersihkan(baris);
+            if (baris.Length == 0) return;
+            // Pikiran tidak boleh membekukan kejaran: selama Sosok mengejar atau menyelidiki, cukup notifikasi.
+            if (SosokMemburu())
+            {
+                foreach (var b in baris) Tampilkan(b);
+                return;
+            }
+            string kunci = string.Join("\n", baris);
+            if (kunci == pikirTerakhir) return;
+            pikirTerakhir = kunci;
+            antreanPikir.Enqueue(baris);
+        }
+
+        // Untuk koroutin sutradara: tampil segera setelah panel bebas, juga selama adegan sutradara itu sendiri.
+        public IEnumerator PikirDanTunggu(params string[] baris)
+        {
+            baris = Bersihkan(baris);
+            if (baris.Length == 0) yield break;
+            if (panel == null) panel = FindAnyObjectByType<PanelDialog>();   // dipanggil sebelum Start
+            if (kartu == null) kartu = FindAnyObjectByType<KartuTeks>();
+            if (panel == null) { foreach (var b in baris) Tampilkan(b); yield break; }
+            var d = BuatPikiran(baris);
+            while (panel.Terbuka || (kartu != null && kartu.Tampil)) yield return null;
+            // Di tengah adegan (gim sudah terjeda) pikiran ikut menjeda; selain itu pemain tetap bisa bergerak.
+            var gm = GameManager.Instance;
+            bool jeda = gm != null && (gm.Dijeda || gm.Sinematik);
+            while (!panel.Mulai(d, () => Destroy(d), jeda: jeda, otomatis: true))
+            {
+                if (d == null) yield break;   // data salah: PanelDialog sudah mencatat dan memanggil callback
+                yield return null;
+            }
+            while (panel.Terbuka) yield return null;
+        }
+
+        static bool SosokMemburu()
+        {
+            foreach (var s in FindObjectsByType<SosokSantet>(FindObjectsSortMode.None))
+                if (s.Keadaan != KeadaanSantet.Patroli) return true;
+            return false;
+        }
+
+        // Teks kosong (field scene yang belum diisi) tidak boleh menjadi baris dialog.
+        static string[] Bersihkan(string[] baris) =>
+            baris == null ? new string[0] : System.Array.FindAll(baris, b => !string.IsNullOrEmpty(b));
+
+        static DataDialog BuatPikiran(string[] baris)
+        {
+            var d = ScriptableObject.CreateInstance<DataDialog>();
+            d.Baris = new BarisDialog[baris.Length];
+            for (int i = 0; i < baris.Length; i++)
+                d.Baris[i] = new BarisDialog { Pembicara = "Raka", Teks = baris[i], Akhir = i == baris.Length - 1 };
+            return d;
+        }
+
+        void PutarPikir(GameManager gm)
+        {
+            if (antreanPikir.Count == 0) return;
+            if (panel != null && (panel.Terbuka || gm.Dijeda || gm.Sinematik || (kartu != null && (kartu.Tampil || kartu.LayarHitam)))) return;
+            // Pikiran yang diantre sebelum kejaran tidak boleh membekukan kejaran saat akhirnya terbuka.
+            if (panel == null || SosokMemburu())
+            {
+                foreach (var b in antreanPikir.Dequeue()) Tampilkan(b);
+                if (antreanPikir.Count == 0) pikirTerakhir = null;
+                return;
+            }
+            var d = BuatPikiran(antreanPikir.Dequeue());
+            // Callback menghancurkan d, juga saat Mulai gagal karena data salah; tanpa Destroy kedua di sini.
+            panel.Mulai(d, jeda: false, otomatis: true, saatSelesai: () =>
+            {
+                Destroy(d);
+                if (antreanPikir.Count == 0) pikirTerakhir = null;   // pikiran yang sama boleh tampil lagi nanti
+            });
+        }
+
         void OnEnable()
         {
             var gm = GameManager.Instance;
@@ -237,6 +352,8 @@ namespace TheSending.Runtime
             }
             gm.Berubah += SaatBerubah;
             gm.StateDiganti += SaatStateDiganti;
+            barangLama.Clear();
+            barangLama.UnionWith(gm.State.Barang);
             PerbaruiTujuan();
         }
 
@@ -252,18 +369,30 @@ namespace TheSending.Runtime
         void SaatStateDiganti()
         {
             antrean.Clear();
+            antreanPikir.Clear();
+            pikirTerakhir = null;
             AturNotifikasi("");
             sisaNotifikasi = 0f;
             pesanTerakhir = null;
+            barangLama.Clear();
+            barangLama.UnionWith(GameManager.Instance.State.Barang);
             PerbaruiTujuan();
+        }
+
+        // Teks tujuan sementara dari sutradara (mis. "Kembali ke kamar Ibu"); null = kembali ke TujuanMalam.BarisHud.
+        string tujuanSementara;
+        public string TujuanSementara
+        {
+            get => tujuanSementara;
+            set { tujuanSementara = value; PerbaruiTujuan(); }
         }
 
         void PerbaruiTujuan()
         {
             var gm = GameManager.Instance;
-            if (gm == null) return;
+            if (gm == null || tujuan == null) return;
             obatSelesaiTerakhir = JamGim.ObatSelesai(gm.State);
-            string baris = TujuanMalam.BarisHud(gm.State);
+            string baris = tujuanSementara ?? TujuanMalam.BarisHud(gm.State);
             tujuan.text = string.IsNullOrEmpty(baris) ? "" : "Tujuan: " + baris;
         }
 
@@ -277,6 +406,7 @@ namespace TheSending.Runtime
 
         void SaatBerubah(Perubahan p)
         {
+            barangLama.IntersectWith(GameManager.Instance.State.Barang);   // barang dihapus (abu dikubur) = baru lagi bila didapat lagi
             if (p == Perubahan.Jam) { if (JamGim.ObatSelesai(GameManager.Instance.State) != obatSelesaiTerakhir) PerbaruiTujuan(); }
             else PerbaruiTujuan();
             switch (p)
@@ -284,9 +414,31 @@ namespace TheSending.Runtime
                 case Perubahan.Bukti: Tampilkan("Bukti baru masuk Papan Bukti (Jurnal [Tab])."); break;
                 case Perubahan.Katanya: Tampilkan("Papan Bukti diperbarui (Jurnal [Tab])."); break;
                 case Perubahan.Diary: Tampilkan("Halaman buku harian ditemukan. Baca di Jurnal [Tab]."); break;
-                case Perubahan.Media: Tampilkan("Catatan media santet diperbarui."); break;
-                case Perubahan.Barang: Tampilkan("Barang baru masuk inventaris [I]."); break;
+                case Perubahan.Media: Tampilkan("Media santet masuk Papan Bukti (Jurnal [Tab])."); break;
+                case Perubahan.Barang: BarangBaru(GameManager.Instance.State); break;
                 case Perubahan.Foto: Tampilkan("Foto masuk Papan Bukti (Jurnal [Tab])."); break;
+            }
+        }
+
+        // Barang media sudah diumumkan Perubahan.Media. Satu aksi bisa menambah beberapa barang dalam satu frame
+        // (garam + korek): cukup satu pesan. Inventaris.Hapus tidak mengumumkan, jadi Barang = penambahan.
+        void BarangBaru(GameState s)
+        {
+            HotbarPenuh(s);
+            if (s.Barang.Count == 0 || Time.frameCount == frameBarangBaru) return;
+            if (s.Barang[s.Barang.Count - 1].StartsWith("Media", System.StringComparison.Ordinal)) return;
+            frameBarangBaru = Time.frameCount;
+            Tampilkan("Barang baru masuk inventaris [I].");
+        }
+
+        // Barang bisa-dipegang yang baru ditambah tetapi tidak muat di hotbar (termasuk media, yang harus dipegang di anglo)
+        // diberi tahu sekali per barang. Semua barang sejak perubahan terakhir diperiksa (garam + korek sekaligus).
+        void HotbarPenuh(GameState s)
+        {
+            foreach (string id in s.Barang)
+            {
+                if (barangLama.Add(id) && Genggaman.BisaDipegang(id) && System.Array.IndexOf(s.Hotbar, id) < 0)
+                    Tampilkan($"Kotak barang penuh. Buka [I] lalu seret {Inventaris.Nama(id)} ke kotak 2-5.");
             }
         }
 
@@ -309,8 +461,10 @@ namespace TheSending.Runtime
             bool barIbu = s.MalamKe >= 1 || barIbuDipanggil;
             blokIbu.style.display = barIbu ? tampil : DisplayStyle.None;
             titik.style.display = jamBlok.style.display = senterBaris.style.display = prompt.style.display = tampil;
+            petunjukTombol.style.display = gm.State.Ending == Ending.Belum ? tampil : DisplayStyle.None;
             tujuan.style.display = tujuan.text.Length == 0 ? DisplayStyle.None : tampil;
             PerbaruiHotbar(gm, tampil);
+            PutarPikir(gm);
             isiIbu.style.width = Length.Percent(Mathf.Clamp(s.KondisiIbu, 0, 100));
             string mundur = TeksHitungMundur(s);
             hitungMundur.text = mundur;
@@ -367,10 +521,7 @@ namespace TheSending.Runtime
             string teks = sisa == 0 ? "Malam ini Selasa Kliwon" : $"Selasa Kliwon: {sisa} malam lagi";
             if (s.MalamKe == 7)
                 return $"Malam ini Selasa Kliwon\nTengah malam: {Mathf.CeilToInt(JamGim.SisaDetikMalam7(s) / 60f)} menit lagi";
-            if (s.MalamKe != 6 || s.HasilSidang != HasilSidang.Belum) return teks;
-            // Menit nyata sampai warga berkumpul pukul 21.00 (Malam 6 punya laju jam sendiri).
-            int menit = Mathf.CeilToInt((JamGim.Batas(6) - s.MenitGim) * JamGim.DetikPerJamGim(6) / 60f / 60f);
-            return teks + "\n" + (menit <= 0 ? "Warga berkumpul sekarang!" : $"Warga berkumpul pukul 21.00: {menit} menit lagi");
+            return teks;
         }
     }
 }

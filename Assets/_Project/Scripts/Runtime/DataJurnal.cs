@@ -19,7 +19,5 @@ namespace TheSending.Runtime
         public EntriJurnal[] Katanya = new EntriJurnal[Kode.JumlahKatanya];
         public EntriJurnal[] Media = new EntriJurnal[Kode.JumlahMedia];
         public EntriJurnal[] HalamanDiary = new EntriJurnal[Kode.JumlahHalaman];
-        public EntriJurnal[] CatatanBapak = new EntriJurnal[0];
-        public EntriJurnal[] CatatanRaka = new EntriJurnal[0];
     }
 }

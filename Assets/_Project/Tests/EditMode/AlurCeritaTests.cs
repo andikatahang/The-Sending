@@ -178,17 +178,32 @@ namespace TheSending.Tests
             StringAssert.Contains("21.00", TujuanMalam.BarisHud(s));
             s.ObatSudahDiberikan = true;
             Assert.AreEqual("", TujuanMalam.BarisHud(s));
-            Assert.AreEqual("", TujuanMalam.BarisHud(new GameState { MalamKe = 7 }));
+            Assert.AreEqual("", TujuanMalam.BarisHud(new GameState { MalamKe = 7, LolosKejaranWiryo = true, RitualTerakhirSelesai = true }));
         }
 
         [Test]
         public void BarisHudTidurMenyuruhObatDulu()
         {
             var s = new GameState { MalamKe = 1, MenitGim = 20 * 60f };
-            foreach (var id in new[] { "TaruhTas", "Mandi", "MakanBersama", "BukaLemari" }) s.TujuanSelesai.Add(id);
+            foreach (var id in new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama", "BereskanMangkuk", "BukaLemari" }) s.TujuanSelesai.Add(id);
             StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
             s.ObatSudahDiberikan = true;
             Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.Tidur), TujuanMalam.BarisHud(s));
+        }
+
+        [Test]
+        public void BarisHudMalam4Dan5MenyuruhObatSelamaJendelaObat()
+        {
+            foreach (var malam in new[] { 4, 5 })
+            {
+                var s = new GameState { MalamKe = malam, MenitGim = 20 * 60f };
+                var tujuan = TujuanMalam.BarisHud(s);
+                StringAssert.DoesNotContain("obat", tujuan);
+                s.MenitGim = 21 * 60f + 30f;
+                StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
+                s.ObatSudahDiberikan = true;
+                Assert.AreEqual(tujuan, TujuanMalam.BarisHud(s));
+            }
         }
 
         [Test]
@@ -202,20 +217,12 @@ namespace TheSending.Tests
         }
 
         [Test]
-        public void BarisHudMalam6SebelumSidangMenyuruhMenyiapkanBukti()
+        public void BarisHudMalam6MenyuruhKeluarLaluMenghadapiWarga()
         {
-            var s = new GameState { MalamKe = 6, MenitGim = 19 * 60f };
-            StringAssert.Contains("bukti", TujuanMalam.BarisHud(s));
-            StringAssert.Contains("21.00", TujuanMalam.BarisHud(s));
-        }
-
-        [Test]
-        public void BarisHudMalam6MengingatkanObatDalamJendela()
-        {
-            var s = new GameState { MalamKe = 6, MenitGim = JamGim.Jam20 + 5f };
-            StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
-            KondisiIbu.BeriObat(s);
-            StringAssert.Contains("bukti", TujuanMalam.BarisHud(s));
+            var s = new GameState { MalamKe = 6, MenitGim = 18 * 60f + 10f };
+            Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.DengarKeributan), TujuanMalam.BarisHud(s));
+            TujuanMalam.Selesaikan(s, TujuanMalam.DengarKeributan);
+            Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.SidangWarga), TujuanMalam.BarisHud(s));
         }
 }
 }

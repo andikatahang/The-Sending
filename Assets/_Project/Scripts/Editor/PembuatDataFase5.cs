@@ -18,7 +18,7 @@ namespace TheSending.EditorTools
         internal const string Laras = "Laras", LarasTerkunci = "LarasTerkunci", LarasTeh = "LarasTeh", GaliKendi = "GaliKendi",
             KainKafan = "KainKafan", KalenderMalam5 = "KalenderMalam5", AmbilTeh = "AmbilTeh", NisanHadi = "NisanHadi",
             PakLasno = "PakLasno", SumiDingin = "SumiDingin", SumiKesaksian = "SumiKesaksian", SumiMinyakSereh = "SumiMinyakSereh",
-            SumiPamit = "SumiPamit", PotTeras = "PotTeras", LaciPakde = "LaciPakde";
+            SumiPamit = "SumiPamit", PotTeras = "PotTeras", LaciPakde = "LaciPakde", BeritaMalam5 = "BeritaMalam5";
 
         [MenuItem("The Sending/Buat Data Fase 5")]
         public static void Buat()
@@ -29,18 +29,16 @@ namespace TheSending.EditorTools
             // Rumah keluarga (AlurMalam5)
             Simpan(Laras,
                 B("Raka", "Ras... boleh Mas masuk?"),
-                B("Laras", "..."),
-                P(B("Raka", "(Laras menatap lantai. Tangannya gemetar.)"),
-                    ("Ras, kamu nggak salah apa-apa. Cerita saja, Mas di sini.", "", 3),   // dikutip GS 607
-                    ("Kamu nyembunyiin sesuatu, kan? Ngomong sekarang!", "laras-kunci", 6)),   // dikutip GS 608
+                P(B("Laras", "..."),
+                    ("Ras, kamu nggak salah apa-apa. Cerita saja, Mas di sini.", "", 2),   // dikutip GS 607
+                    ("Kamu nyembunyiin sesuatu, kan? Ngomong sekarang!", "laras-kunci", 5)),   // dikutip GS 608
                 B("Laras", "Aku lihat Mbah Wiryo di sumur, Mas. Tengah malam. Dia bilang kalau aku cerita, Ibu cepat mati..."),   // dikutip
                 B("Laras", "Ini... aku nemu di lemari Ibu. Tulisan Bapak.", efek: "bukti:B4; halaman:H6; tujuan:BicaraLaras"),
                 B("Raka", "Makasih, Ras. Sekarang Mas yang jaga.", akhir: true),
                 B("Laras", "Aku nggak nyembunyiin apa-apa! Keluar, Mas!"));
-            Simpan(LarasTerkunci, B("Laras", "(Dari balik pintu) Pergi, Mas. Aku nggak mau ngomong."));
+            Simpan(LarasTerkunci, B("Laras (dari balik pintu)", "Pergi, Mas. Aku nggak mau ngomong."));
             Simpan(LarasTeh,
-                B("Raka", "Ras, Mas bawain teh anget. Mas minta maaf tadi kasar."),
-                B("Laras", "(Pintu terbuka pelan. Laras menerima gelasnya.)"));
+                B("Raka", "Ras, Mas bawain teh anget. Mas minta maaf tadi kasar."));
             Simpan(GaliKendi,
                 B("Raka", "Ada yang keras di bawah akar... kendi kecil. Isinya tanah merah, lengket.", efek: "media:M5; tujuan:GaliKendi"),
                 B("Raka", "Tanah di sini cokelat. Tanah merah ini dibawa dari tempat lain."));
@@ -52,7 +50,7 @@ namespace TheSending.EditorTools
             // Makam (AlurMakam)
             Simpan(NisanHadi,
                 B("Raka", "Hadi Santoso bin Karto. Pak, aku pulang."),
-                B("Raka", "Tanah di makam ini hitam berpasir. Persis kata catatan Bapak."));
+                B("Raka", "Tanah di makam ini hitam berpasir. Bukan tanah merah seperti di kendi."));
             Simpan(PakLasno,
                 B("Pak Lasno", "Mas Raka? Anaknya Pak Hadi to? Malam-malam kok di sini."),
                 B("Raka", "Pak, tanah merah ini dari mana? Ditemukan di rumah kami."),
@@ -80,9 +78,16 @@ namespace TheSending.EditorTools
                 B("Raka", "Kuitansi uang muka dari perusahaan tambang. Atas nama Pakde Darmo."),
                 B("Raka", "Dan buku catatan: \"W, tiga juta, lunas setelah selesai.\" W... Wiryo?", efek: "bukti:B6"));
 
+            // DRAF: siaran berita TV di ruang tengah (AktivitasRumah).
+            Simpan(BeritaMalam5,
+                B("Pembawa berita", "Selamat malam, Pemirsa. Wakil Presiden meninjau posko bantuan bencana di Jawa Timur."),
+                B("Pembawa berita", "Doa dan bantuan terus mengalir dari berbagai daerah untuk para korban."),
+                B("Pembawa berita", "Di sebuah desa di Jawa Tengah, warga menghakimi seorang lansia yang dituduh dukun santet. Polisi mengimbau warga tidak main hakim sendiri."),
+                B("Pembawa berita", "Sekian berita malam ini. Selamat beristirahat."));
+
             IsiJurnal();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Data Fase 5 dibuat: 15 dialog di {Folder}, isi Jurnal Malam 5.");
+            Debug.Log($"Data Fase 5 dibuat: 16 dialog di {Folder}, isi Jurnal Malam 5.");
         }
 
         internal static DataDialog Muat(string nama) =>
@@ -118,36 +123,27 @@ namespace TheSending.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        // Isi Jurnal yang terbuka di Malam 5 (draf R7).
+        // Isi Jurnal yang terbuka di Malam 5 (K61: singkat).
         static void IsiJurnal()
         {
             var j = AssetDatabase.LoadAssetAtPath<DataJurnal>(JalurJurnal)
                 ?? throw new FileNotFoundException($"{JalurJurnal} tidak ada. Pulihkan dari git.");
-            j.HalamanDiary[Kode.H6].Isi =
-                "Aku sudah bicara dengan notaris soal wasiat. Tanah di tepi sungai tidak akan kujual. Soal ini harus " +
-                "diselesaikan lewat musyawarah keluarga, bukan dengan jalan lain. Wiryo sempat menawarkan 'jasanya' " +
-                "untuk mengurus tanah itu; aku tidak mau berurusan dengannya.";
-            j.HalamanDiary[Kode.H7].Isi =
-                "Mbok Sumi, aku minta maaf atas kata-kataku waktu itu. Aku marah dan salah menuduh. Kalau sesuatu terjadi " +
-                "padaku, tolong jangan benci anak-anakku.";
-            j.Media[Kode.M5].Isi = "Kendi kecil berisi tanah merah, terkubur di bawah akar pohon asem di pekarangan.";
-            j.Media[Kode.M6].Isi = "Kain kafan bertulis rajah dengan tinta hitam.";
-            j.Bukti[Kode.B3].Isi = "Pak Lasno: tanah merah itu tanah makam Watuireng, bukan tanah desa ini.";
-            j.Bukti[Kode.B4].Isi = "Laras melihat Mbah Wiryo di sumur tengah malam dan diancam supaya diam.";
-            j.Bukti[Kode.B5].Isi = "Bu Sumi: sisirnya hilang sesudah Mbah Wiryo mampir bulan lalu.";
-            j.Bukti[Kode.B6].Isi = "Kuitansi uang muka tambang atas nama Pakde Darmo, dan catatan 'W, tiga juta, lunas setelah selesai'.";
-            TambahCatatanBapak(j, "Tanah makam",
-                "Tanah makam Sumberwangi hitam berpasir, sisa letusan gunung dulu. Tanah merah hanya ada di makam desa seberang sawah.");
+            j.HalamanDiary[Kode.H6] = new EntriJurnal { Judul = "Wiryo menawarkan jasanya",
+                Isi = "Tanah di tepi sungai tidak akan kujual; urusan ini harus lewat musyawarah keluarga. Wiryo menawarkan 'jasanya' untuk mengurus tanah itu, dan aku menolak." };
+            j.HalamanDiary[Kode.H7] = new EntriJurnal { Judul = "Surat maaf Bapak untuk Bu Sumi",
+                Isi = "Mbok Sumi, aku minta maaf. Aku marah dan salah menuduh. Kalau sesuatu terjadi padaku, tolong jangan benci anak-anakku." };
+            j.Media[Kode.M5] = new EntriJurnal { Judul = "Kendi tanah merah", Isi = "Terkubur di bawah pohon asem. Tanahnya bukan tanah desa ini." };
+            j.Media[Kode.M6] = new EntriJurnal { Judul = "Kain kafan berajah", Isi = "Tersangkut di dahan pohon asem." };
+            j.Bukti[Kode.B3] = new EntriJurnal { Judul = "Tanah merah dari makam Watuireng",
+                Isi = "Pak Lasno: tanah merah di kendi itu tanah makam Watuireng, bukan tanah desa ini." };
+            j.Bukti[Kode.B4] = new EntriJurnal { Judul = "Laras melihat Mbah Wiryo di sumur",
+                Isi = "Laras melihat Mbah Wiryo di sumur tengah malam, lalu diancam supaya diam." };
+            j.Bukti[Kode.B5] = new EntriJurnal { Judul = "Sisir Bu Sumi dicuri", Isi = "Bu Sumi: sisirnya hilang sesudah Mbah Wiryo mampir bulan lalu." };
+            j.Bukti[Kode.B6] = new EntriJurnal { Judul = "Kuitansi Pakde untuk \"W\"",
+                Isi = "Pakde Darmo menerima uang muka tambang dan mencatat \"W, tiga juta, lunas setelah selesai\"." };
+            j.Bukti[Kode.B7] = new EntriJurnal { Judul = "Surat maaf Bapak untuk Bu Sumi",
+                Isi = "Bapak sudah minta maaf kepada Bu Sumi, dan Bu Sumi sudah memaafkannya." };
             EditorUtility.SetDirty(j);
-        }
-
-        // Aman diulang: hanya menambah jika judul belum ada.
-        static void TambahCatatanBapak(DataJurnal j, string judul, string isi)
-        {
-            foreach (var e in j.CatatanBapak)
-                if (e != null && e.Judul == judul) { e.Isi = isi; return; }
-            Array.Resize(ref j.CatatanBapak, j.CatatanBapak.Length + 1);
-            j.CatatanBapak[j.CatatanBapak.Length - 1] = new EntriJurnal { Judul = judul, Isi = isi };
         }
     }
 }

@@ -22,8 +22,8 @@ namespace TheSending.Runtime
             var akar = UiTk.BuatDokumen(transform, "AlatUji", 12);
             info = UiTk.Teks(akar, "");
             info.style.position = Position.Absolute;
-            info.style.left = 58;
-            info.style.top = 215;   // di bawah bar Ibu dan hitung mundur HUD
+            info.style.left = 24;
+            info.style.top = 185;   // di bawah bar Ibu dan hitung mundur HUD
             info.style.fontSize = 20;
             info.pickingMode = PickingMode.Ignore;
         }

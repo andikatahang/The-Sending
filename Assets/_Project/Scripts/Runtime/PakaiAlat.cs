@@ -35,7 +35,7 @@ namespace TheSending.Runtime
         {
             if (!Punya)
             {
-                if (hud != null) hud.Tampilkan(pesanKurang);
+                if (hud != null) hud.Pikir(pesanKurang);
                 return;
             }
             if (sekaliSaja) Sudah = true;
