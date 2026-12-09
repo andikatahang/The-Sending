@@ -124,6 +124,7 @@ Gim horor puzzle 3D first person tentang santet di desa Jawa. Unity 6000.6.4f1 (
 | Finishing 2 (feedback `docs/testing-v1.md`) | sebelum Fase 8 | 7 Des | [~] Selesai di kode (479 EditMode test lulus). Menunggu cek Play Mode Finishing 2 oleh tim (daftar di bawah); build Windows belum dibuat ulang |
 | Finishing 3 (feedback `docs/testing-v2.md` 3–12) | sebelum Fase 8 | 8 Des | [~] Selesai di kode (495 EditMode test lulus). Menunggu cek Play Mode Finishing 3 oleh tim (daftar di bawah); build Windows belum dibuat ulang |
 | Finishing 4 (feedback `docs/testing-v2.md` 13–33) | sebelum Fase 8 | 9 Des | [~] Selesai di kode (513 EditMode test lulus). Menunggu cek Play Mode Finishing 4 oleh tim (daftar di bawah); build Windows belum dibuat ulang |
+| Finishing 5 (feedback `docs/testing-v2.md` 34–37) | sebelum Fase 8 | 9 Des | [~] Selesai di kode (514 EditMode test lulus). Menunggu cek Play Mode Finishing 5 oleh tim (daftar di bawah); build Windows belum dibuat ulang |
 | 8. Polish & Rilis | H20–H21 | 5–6 Des | [ ] Belum mulai |
 
 Isi setiap fase: lihat Bagian 6 dokumen desain.
@@ -892,6 +893,19 @@ Prasyarat: pull cabang `finishing-4`, buka editor (scene disunting Claude lewat 
 
 Hasil cek: belum dicek (menunggu tim).
 
+## Daftar Cek Play Mode Finishing 5 (dikerjakan tim)
+
+Prasyarat: pull `main`, buka editor. Tombol uji: **F5** checkpoint, **F6** jam +30 menit, **F9** tertangkap. Butir 1–4 = feedback 34–37 di `docs/testing-v2.md`. Catat nomor butir yang gagal.
+
+1. (34) Keempat ending: layar tetap hitam, kartu judul ending (Spasi), lalu teks putih di tengah bergaya telepon Prolog dengan efek ketik dan suara ketik, E lanjut; tidak ada set atau kamera bergerak. SFX per bagian (api, kokok, gerimis, detak, paku, stinger, gemerincing, dentang, muntah) terdengar dan tidak tertutup musik. Terjemahan Wiryo tampil miring. Daftar Ending tetap bergambar.
+2. (35) Kartu judul dan Daftar Ending menulis "Ending Terbaik" (bukan Sejati).
+3. (36) Di luar rumah (desa, makam, pos ronda, Watuireng) jarak pandang sekitar 7–10 m, senter terasa perlu; masuk rumah kabut menipis dalam sekitar 1 detik, keluar menebal lagi. Pekarangan belakang ikut tipis (bagian dari zona rumah). Prolog: kabut naik setelah azan seperti biasa. Cek masih terbaca: adegan jendela Bu Sumi (Prolog), kerumunan dan sidang Malam 6, Sosok membuntuti di jalan sawah Watuireng (kini 8 m di belakang).
+4. (37) Watuireng setelah memilih: dari pintu belakang sanggar ke gerbang kebun lewat labirin rumpun bambu (6 x 7 sel, jalur sekitar 21 sel, banyak jalan buntu). Bambu tidak bisa ditembus, lorong cukup lebar (rumpun di persimpangan menyempitkan ke sekitar 1,35 m), Wiryo tidak macet. Kebun hanya bisa dimasuki lewat pintu belakang. Catat keadilan (berapa kali tertangkap di jalan buntu) dan FPS (1.240 batang bambu berbayang).
+5. Regresi: Prolog sampai Malam 7 dan keempat ending bisa diselesaikan; tidak ada error merah di Console.
+6. Build Windows (Fase 8): FPS labirin dan tampilan kabut di laptop Windows.
+
+Hasil cek: belum dicek (menunggu tim).
+
 ## Log Progres
 
 - **2026-11-15:** Brainstorming selesai. Dokumen desain ditulis, repo git dibuat. Berikutnya: rencana implementasi Fase 0.
@@ -923,3 +937,4 @@ Hasil cek: belum dicek (menunggu tim).
 - **2026-12-07:** Finishing 2 selesai di kode (cabang `finishing-2`, 36 butir feedback `docs/testing-v1.md`, keputusan K60–K66): kartu tanpa teks (`KartuTeks.Kedip`) selain judul Prolog, Malam N, dan epilog; pikiran Raka di panel dialog (`Hud.Pikir`); petunjuk tombol kiri bawah dan HUD lebih ke tepi; hotbar 5 kotak tetap dengan tombol 1–5 dan seret di [I]; bahan ritual dan media sebagai barang, ritual dengan barang dipegang di anglo, ambil abu; tas dan mangkuk mi transparan di Malam 1; musik tegang di celah gudang, Laras menghadap Wiryo dan duduk; pintu kamar tertutup, pintu belakang rumah keluarga dan Bu Sumi, ubin barat kamar mandi; pikiran dan petunjuk Malam 4–7; Malam 4 dibuka Laras dan warga di pintu depan; makam di `Scene_Desa` (`Scene_Makam` dihapus, indeks build bergeser); Jurnal dua pembatas; sidang lewat pilihan dialog, gagal = ending Fitnah; dialog Pakde di epilog, pesan penutup dihapus; "Lanjutkan" dari awal malam setelah ending (`awal-malam.json`); `GerakTokoh` memakai Animator ber-controller sehingga kerumunan Malam 6 dan Laras Malam 6 berjalan beranimasi. Scene disunting lewat skrip sekali-jalan batchmode. 479 EditMode test lulus. Menunggu cek Play Mode Finishing 2; build Windows belum dibuat ulang.
 - **2026-12-08:** Finishing 3 selesai di kode (cabang `finishing-3`, feedback `docs/testing-v2.md` butir 3–12): rumah keluarga digabung ke `Scene_Desa` (`Scene_RumahKeluarga` dihapus, indeks build bergeser), jendela dan atap pelana sederhana, `CahayaBulan` bayangan Hard, pintu depan Core `PintuDepanRumah` + `ZonaRumah` menggantikan `PintuDepanMalamN`, tamu Malam 2–4 ditemui di teras setelah E di pintu, pikiran Raka lanjut sendiri (`EfekKetik.TahanOtomatis`), latar dialog 90%, Malam 1 (Laras di kamarnya, `Raka_Duduk`, cutscene dan dialog lilin di ambang pintu kamar Ibu), kunci gudang di `LaciMejaRaka`. 495 EditMode test lulus. Menunggu cek Play Mode Finishing 3; build Windows belum dibuat ulang.
 - **2026-12-09:** Finishing 4 selesai di kode (cabang `finishing-4`, feedback `docs/testing-v2.md` butir 13-33): musik menu, izin masuk kamar Laras dan Malam 3 mulai di kamar Raka, prioritas suara ketik, NavMesh dapur (ambang y 2,20), kaca bening, dialog Raka-saja maju sendiri, media keluar dari inventaris di anglo, mandi dan TV Malam 4/5 (`AktivitasRumah`), Malam 6 dibuka keributan (tanpa 21.00, `PemanggilSidang`, dan Laras berlari), kusen pintu, kerumunan mulus dengan `CrowdOfPeople`, tujuan dan aba-aba Watuireng, Kitab primbon Wiryo, Wiryo gigih (maks 3,6 m/s). 513 EditMode test lulus. Menunggu cek Play Mode Finishing 4; build Windows belum dibuat ulang.
+- **2026-12-09:** Finishing 5 selesai di kode (cabang `finishing-5`, feedback `docs/testing-v2.md` 34–37): epilog teks saja bergaya telepon dengan SFX per bagian, "Ending Terbaik" (enum tetap `Sejati`), kabut luar 0,13 (desa) dan 0,14 (Watuireng) dengan kabut dalam rumah 0,06 lewat `ZonaRumah`, labirin bambu di kebun Watuireng untuk kejaran Wiryo. 514 EditMode test lulus. Digabung ke `main`. Menunggu cek Play Mode Finishing 5; build Windows belum dibuat ulang.
