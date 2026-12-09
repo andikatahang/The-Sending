@@ -35,6 +35,8 @@ namespace TheSending.Runtime
         }
 
         static bool MalamIni(GameState s) => s.MalamKe == 4 || s.MalamKe == 5;
+        // Malam 4: aktivitas baru mulai setelah warga menuduh di pintu depan (K3).
+        static bool Siap(GameState s) => s.MalamKe != 4 || s.KatanyaDiketahui[Kode.K3];
 
         void Update()
         {
@@ -46,7 +48,7 @@ namespace TheSending.Runtime
                 tv.Aktif = sapu.Aktif = false;
                 return;
             }
-            var id = TujuanMalam.BerikutnyaBelumSelesai(s);
+            var id = Siap(s) ? TujuanMalam.BerikutnyaBelumSelesai(s) : null;
             bak.Aktif = !sibuk && id == TujuanMalam.Mandi;
             tv.Aktif = !sibuk && id == TujuanMalam.NontonTv;
             sapu.Aktif = !sibuk && id == TujuanMalam.BeresRumah;
@@ -55,7 +57,7 @@ namespace TheSending.Runtime
         bool Giliran(string id)
         {
             var s = GameManager.Instance.State;
-            return !sibuk && MalamIni(s) && TujuanMalam.BerikutnyaBelumSelesai(s) == id;
+            return !sibuk && MalamIni(s) && Siap(s) && TujuanMalam.BerikutnyaBelumSelesai(s) == id;
         }
 
         void SaatMandi()

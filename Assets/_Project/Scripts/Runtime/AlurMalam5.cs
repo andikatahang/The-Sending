@@ -26,7 +26,7 @@ namespace TheSending.Runtime
         [SerializeField] DataDialog dialogLaras, dialogLarasTerkunci, dialogLarasTeh;
         [SerializeField] Suara suaraGali, suaraGelas;
 
-        bool berjalan, sibuk, petunjukObat, gantiDimulai;
+        bool berjalan, sibuk, gantiDimulai;
 
         static GameState State => GameManager.Instance.State;
 
@@ -88,15 +88,7 @@ namespace TheSending.Runtime
             if (!berjalan || gm == null || gm.Dijeda) return;
             var s = gm.State;
             if (sibuk || s.MalamKe != 5 || s.Ending != Ending.Belum || !TujuanMalam.MalamSelesai(s) || !zona.RakaDiDalam) return;
-            if (!JamGim.ObatSelesai(s))
-            {
-                if (!petunjukObat)
-                {
-                    petunjukObat = true;
-                    hud.Pikir($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(5))}. Aku tunggu di kursi kamar Ibu saja.");
-                }
-                return;
-            }
+            if (!JamGim.ObatSelesai(s)) return;   // nonton TV (tujuan terakhir) sudah mengingatkan obat
             if (!gantiDimulai && PergantianMalam.BisaLanjut(s)) StartCoroutine(GantiMalam(s));
         }
 

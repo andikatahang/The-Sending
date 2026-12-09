@@ -137,6 +137,9 @@ namespace TheSending.Core
             var id = BerikutnyaBelumSelesai(s);
             if (id == Tidur && !s.ObatSudahDiberikan && s.MenitGim < JamGim.AkhirJendelaObat(1))
                 return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(1))} di kamarnya";
+            // Malam 4-5: selama jendela obat, obat didahulukan dari aktivitas rumah.
+            if ((s.MalamKe == 4 || s.MalamKe == 5) && !s.ObatSudahDiberikan && JamGim.DalamJendelaObat(s))
+                return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";
             if (id == CabutPaku)
                 return s.MediaDitemukan[Kode.M2]
                     ? "Ambil tang di gudang, lalu cabut tujuh paku sesuai urutan hari"

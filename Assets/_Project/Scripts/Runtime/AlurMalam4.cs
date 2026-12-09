@@ -36,7 +36,7 @@ namespace TheSending.Runtime
         [SerializeField] PemutarTimeline cutsceneKejar;   // boleh kosong: Sosok langsung muncul
         [SerializeField] Suara suaraStinger, suaraDetak, musikTegang, suaraKetuk;
 
-        bool berjalan, sibuk, diLuar, petunjukObat, gantiDimulai, kejarBerjalan, detakBerbunyi;
+        bool berjalan, sibuk, diLuar, gantiDimulai, kejarBerjalan, detakBerbunyi;
 
         static GameState State => GameManager.Instance.State;
 
@@ -152,15 +152,7 @@ namespace TheSending.Runtime
             if (sibuk || s.MalamKe != 4 || s.Ending != Ending.Belum || !zona.RakaDiDalam) return;
             if (kejarBerjalan) AturDetak();
             if (kejarBerjalan || !TujuanMalam.MalamSelesai(s)) return;
-            if (!JamGim.ObatSelesai(s))
-            {
-                if (!petunjukObat)
-                {
-                    petunjukObat = true;
-                    hud.Pikir($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(4))}. Aku tunggu di kursi kamar Ibu saja.");
-                }
-                return;
-            }
+            if (!JamGim.ObatSelesai(s)) return;   // nonton TV (tujuan terakhir) sudah mengingatkan obat
             if (!gantiDimulai && PergantianMalam.BisaLanjut(s)) StartCoroutine(GantiMalam(s));
         }
 

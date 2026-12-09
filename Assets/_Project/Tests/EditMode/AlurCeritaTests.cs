@@ -192,6 +192,21 @@ namespace TheSending.Tests
         }
 
         [Test]
+        public void BarisHudMalam4Dan5MenyuruhObatSelamaJendelaObat()
+        {
+            foreach (var malam in new[] { 4, 5 })
+            {
+                var s = new GameState { MalamKe = malam, MenitGim = 20 * 60f };
+                var tujuan = TujuanMalam.BarisHud(s);
+                StringAssert.DoesNotContain("obat", tujuan);
+                s.MenitGim = 21 * 60f + 30f;
+                StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
+                s.ObatSudahDiberikan = true;
+                Assert.AreEqual(tujuan, TujuanMalam.BarisHud(s));
+            }
+        }
+
+        [Test]
         public void BarisHudCabutPakuMenyuruhMengetukSakaSebelumDitemukan()
         {
             var s = new GameState { MalamKe = 3 };
