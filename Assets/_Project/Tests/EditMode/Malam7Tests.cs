@@ -82,7 +82,7 @@ namespace TheSending.Tests
             s.MediaDitemukan[Kode.M7] = true;
             Assert.AreEqual("Baca kitab primbon Wiryo di samping tempat kendi", TujuanMalam.BarisWatuireng(s, true));
             s.PilihanAkhir = PilihanAkhir.Lapor;
-            Assert.AreEqual("Lari! Keluar lewat pintu belakang sanggar ke gerbang kebun", TujuanMalam.BarisWatuireng(s, true));
+            Assert.AreEqual("Lari! Keluar lewat pintu belakang sanggar, cari jalan di rumpun bambu ke gerbang kebun", TujuanMalam.BarisWatuireng(s, true));
         }
 
         [Test]

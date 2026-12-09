@@ -205,7 +205,7 @@ namespace TheSending.Runtime
                 yield return dialog.MulaiDanTunggu(dialogMemergoki);
                 PerbaruiTujuan();
                 yield return hud.PikirDanTunggu("Mbah Wiryo bangun! Dia tahu aku mengambil kendinya.",
-                    "Aku harus lari lewat pintu belakang sanggar ke gerbang kebun. Jangan sampai tertangkap!");
+                    "Aku harus lari lewat pintu belakang sanggar, menembus rumpun bambu ke gerbang kebun. Jangan sampai buntu!");
             }
             finally { adegan.Selesai(); }
             if (wiryoSemadi != null) wiryoSemadi.SetActive(false);

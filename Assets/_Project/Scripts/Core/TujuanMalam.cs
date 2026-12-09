@@ -152,7 +152,7 @@ namespace TheSending.Core
         // Baris tujuan HUD di Watuireng (AlurWatuireng): mengikuti langkah sanggar sampai kejaran Wiryo.
         public static string BarisWatuireng(GameState s, bool lilinPadam)
         {
-            if (s.PilihanAkhir != PilihanAkhir.Belum && !s.LolosKejaranWiryo) return "Lari! Keluar lewat pintu belakang sanggar ke gerbang kebun";
+            if (s.PilihanAkhir != PilihanAkhir.Belum && !s.LolosKejaranWiryo) return "Lari! Keluar lewat pintu belakang sanggar, cari jalan di rumpun bambu ke gerbang kebun";
             if (s.MediaDitemukan[Kode.M7]) return "Baca kitab primbon Wiryo di samping tempat kendi";
             if (lilinPadam) return "Ambil kendi induk di tengah lilin sesaji";
             return "Padamkan lilin sesaji di sanggar: Kliwon, Legi, Pahing, Pon, Wage";
