@@ -19,7 +19,7 @@ namespace TheSending.Core
 
         public static string Judul(Ending e) => e switch
         {
-            Ending.Sejati => "Ending Sejati",
+            Ending.Sejati => "Ending Terbaik",
             Ending.Fitnah => "Ending Fitnah",
             Ending.BalasDendam => "Ending Balas Dendam",
             Ending.Terlambat => "Ending Terlambat",

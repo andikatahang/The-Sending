@@ -2,25 +2,24 @@ using System;
 using System.Collections;
 using TheSending.Core;
 using UnityEngine;
-using UnityEngine.Playables;
 
 namespace TheSending.Runtime
 {
-    // Satu bidikan epilog: kartu teks (layar hitam) lalu set kecil dengan kamera bergerak (Timeline).
-    // Dengan dialog: tanpa kartu; dialog gaya telepon (teks putih tanpa panel) di atas set selama kamera bergerak.
+    // Satu bidikan epilog (butir 34): suara (opsional) lalu teks gaya telepon Prolog (teks putih di layar hitam, E lanjut).
+    // set + timeline hanya untuk gambar Daftar Ending (pose awal kamera); set tidak pernah tampil lagi.
     [Serializable]
     public class BidikanEpilog
     {
-        public GameObject set;              // null = kartu saja
-        public PemutarTimeline timeline;    // null = tanpa bidikan
+        public GameObject set;
+        public PemutarTimeline timeline;    // hanya pose kamera untuk gambar
         public bool pagi;
-        public string judul;
-        [TextArea] public string teks;
-        public float detik = 6f;
-        public DataDialog dialog;           // opsional
+        public string judul;                // pembicara; tanpa teks = judul saja yang tampil
+        [TextArea] public string teks;      // "kalimat\n(terjemahan)" dipisah menjadi terjemahan
+        public DataDialog dialog;           // opsional, menggantikan judul/teks
+        public Suara suara;                 // opsional
     }
 
-    // Sutradara Scene_Epilog (K50-A): GameManager memuat scene ini begitu State.Ending terisi. Memutar bidikan ending itu,
+    // Sutradara Scene_Epilog (K50-A): GameManager memuat scene ini begitu State.Ending terisi. Kartu judul ending lalu teks per bidikan (gaya telepon),
     // lalu save menjadi awal malam ending itu atau dihapus jika Daftar Ending penuh (K52, K66) dan kembali ke menu utama. Tidak ada pemain. Kartu pesan penutup dihapus (butir 35).
     public class AlurEpilog : MonoBehaviour
     {
@@ -67,46 +66,46 @@ namespace TheSending.Runtime
         {
             var ending = gm.State.Ending;
             PenyimpanEnding.Catat(ending);
-            bool sudahDitangkap = false;
-            if (musik != null) musik.Putar();
-            foreach (var b in Daftar(ending))
+            var daftar = Daftar(ending);
+            // Gambar Daftar Ending diambil diam-diam di balik layar hitam dari bidikan pertama yang punya set.
+            foreach (var b in daftar)
             {
+                if (b.set == null) continue;
                 Siapkan(b);
-                var director = b.timeline != null ? b.timeline.GetComponent<PlayableDirector>() : null;
                 if (b.timeline != null) b.timeline.EvaluasiAwal();
-                // Kartu memudar keluar ke set (atau ke latar hitam bila tanpa set).
-                if (!string.IsNullOrEmpty(b.judul) || !string.IsNullOrEmpty(b.teks)) yield return kartu.Tampilkan(b.judul, b.teks, b.detik);
-                else yield return kartu.DariHitam();
-                // Gambar Daftar Ending: bidikan pertama yang punya set, begitu kartunya selesai.
-                if (!sudahDitangkap && b.set != null)
-                {
-                    sudahDitangkap = true;
-                    TangkapGambar(ending);
-                }
-                if (b.dialog != null && panelDialog != null)
-                {
-                    // Kamera bergerak (Timeline unscaled) selama dialog menjeda; lalu tunggu timeline selesai.
-                    var putar = b.timeline != null ? StartCoroutine(b.timeline.PutarDanTunggu()) : null;
-                    yield return panelDialog.MulaiDanTunggu(b.dialog, telepon: true);
-                    if (putar != null)
-                    {
-                        yield return putar;
-                        director.time = director.duration;
-                        director.Evaluate();
-                    }
-                }
-                else if (b.timeline != null)
-                {
-                    yield return b.timeline.PutarDanTunggu();
-                    director.time = director.duration;   // tahan pose akhir kamera selama memudar ke hitam
-                    director.Evaluate();
-                }
-                yield return kartu.KeHitam();
-                if (director != null) director.Stop();
+                TangkapGambar(ending);
+                break;
+            }
+            foreach (var x in daftar) if (x.set != null) x.set.SetActive(false);
+            if (musik != null) musik.Putar();
+            yield return kartu.Tampilkan($"{CatatanEnding.Judul(ending)}: {CatatanEnding.Subjudul(ending)}", "", 0f, tetapHitam: true);
+            foreach (var b in daftar)
+            {
+                if (b.suara != null) b.suara.Putar();
+                var data = b.dialog != null ? b.dialog : DialogDari(b);
+                if (data != null) yield return panelDialog.MulaiDanTunggu(data, telepon: true);
+                if (data != null && data != b.dialog) Destroy(data);
             }
             gm.SetelahEnding();   // K66: daftar ending belum penuh = Lanjutkan dari awal malam ending ini
             gm.MulaiBaru();
             gm.MuatScene(GameManager.SceneMenuUtama);
+        }
+
+        // Satu baris telepon dari judul/teks bidikan. Teks "kalimat\n(terjemahan)" dipisah.
+        static DataDialog DialogDari(BidikanEpilog b)
+        {
+            string pembicara = b.judul ?? "", teks = b.teks ?? "", terjemahan = "";
+            if (teks == "") { teks = pembicara; pembicara = ""; }
+            if (teks == "") return null;
+            int i = teks.LastIndexOf("\n(", StringComparison.Ordinal);
+            if (i > 0 && teks.EndsWith(")"))
+            {
+                terjemahan = teks.Substring(i + 2, teks.Length - i - 3);
+                teks = teks.Substring(0, i).TrimEnd();
+            }
+            var d = ScriptableObject.CreateInstance<DataDialog>();
+            d.Baris = new[] { new BarisDialog { Pembicara = pembicara, Teks = teks, Terjemahan = terjemahan, Akhir = true } };
+            return d;
         }
 
         void TangkapGambar(Ending e)
