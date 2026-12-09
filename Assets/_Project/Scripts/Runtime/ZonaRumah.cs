@@ -13,6 +13,7 @@ namespace TheSending.Runtime
     public class ZonaRumah : MonoBehaviour
     {
         const float LamaPudar = 1f;
+        const float KabutDalam = 0.06f;   // di dalam rumah dan pekarangan kabut setipis dulu; di luar nilai scene (lebih tebal)
 
         [SerializeField] PemainGerak pemain;
         [SerializeField] PintuKamar pintuDepan;
@@ -25,13 +26,14 @@ namespace TheSending.Runtime
 
         BoxCollider kotak;
         bool siap, diDalam;
-        float faktorDalam;
+        float faktorDalam, kabutLuar;
         float[] volumeLuar;
 
         void Awake()
         {
             kotak = GetComponent<BoxCollider>();
             volumeLuar = Volume(suasanaLuar);
+            kabutLuar = RenderSettings.fogDensity;   // Awake sebelum AlurProlog.Start mengubahnya
             pintuDepan.AlasanTerkunci = () =>
                 adaTamu || GameManager.Instance == null ? null
                 : RakaDiDalam ? PintuDepanRumah.AlasanTerkunci(GameManager.Instance.State, FindAnyObjectByType<SosokSantet>() != null)
@@ -99,6 +101,9 @@ namespace TheSending.Runtime
             faktorDalam = Mathf.MoveTowards(faktorDalam, diDalam ? 1f : 0f, Time.unscaledDeltaTime / LamaPudar);
             for (int i = 0; i < suasanaLuar.Length; i++)
                 if (suasanaLuar[i] != null) suasanaLuar[i].volume = volumeLuar[i] * (1f - faktorDalam);
+            // Prolog di luar rumah: AlurProlog yang mengatur kabut (turun setelah azan).
+            bool prologDiLuar = faktorDalam <= 0f && (GameManager.Instance == null || GameManager.Instance.State.MalamKe == 0);
+            if (!prologDiLuar) RenderSettings.fogDensity = Mathf.Lerp(kabutLuar, KabutDalam, faktorDalam);
         }
     }
 }

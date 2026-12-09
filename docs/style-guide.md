@@ -31,8 +31,8 @@ Epilog siang/pagi: Volume lokal terpisah di scene epilog, tetap memakai kabut da
 
 | Aspek | Nilai |
 |---|---|
-| Kabut | Exponential Squared, `#1A1F24`, kepadatan 0.06 (jarak pandang sekitar 15 m) |
-| Kabut Prolog (pengecualian) | Di `Scene_Desa` selama Prolog kabut mulai 0.02, lalu naik ke 0.06 dalam 20 detik setelah azan (`AlurProlog.KabutSebelumMagrib`, `DetikKabutTurun`). Semua scene dan bab lain 0.06 sejak awal |
+| Kabut | Exponential Squared, `#1A1F24`. Luar rumah: `Scene_Desa` 0.13, `Scene_Watuireng` 0.14 (jarak pandang sekitar 7-10 m, senter wajib; Finishing 5). Dalam rumah keluarga dan pekarangannya 0.06 (`ZonaRumah` memudarkan kabut dalam 1 detik saat Raka masuk/keluar). `Scene_RumahBuSumi` dan `Scene_RumahPakde` 0.06 |
+| Kabut Prolog (pengecualian) | Di `Scene_Desa` selama Prolog kabut mulai 0.02, lalu naik ke nilai scene (0.13) dalam 20 detik setelah azan (`AlurProlog.KabutSebelumMagrib`, `DetikKabutTurun`); selama Prolog di luar rumah `ZonaRumah` tidak menyentuh kabut |
 | Latar kamera | Solid Color `#1A1F24` (sama dengan kabut) |
 | Ambient | Flat `#05070A` |
 | Cahaya | Realtime. Senter = spotlight dengan bayangan. Bake lightmap opsional di Fase 8 |
