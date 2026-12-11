@@ -107,7 +107,12 @@ namespace TheSending.Runtime
                 yield return Tahan(2f);
                 if (suaraDering != null)
                 {
-                    for (int i = 0; i < 2; i++) { suaraDering.Putar(); yield return Tahan(suaraDering.Durasi); }
+                    for (int i = 0; i < 2; i++)
+                    {
+                        suaraDering.Putar();
+                        yield return Tahan(suaraDering.Durasi);
+                        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) break;   // satu Spasi melewati kedua dering
+                    }
                     suaraDering.Hentikan();   // dering yang dilewati Spasi tidak menumpuk dengan dialog
                 }
                 yield return dialog.MulaiDanTunggu(dialogTelepon, telepon: true);
