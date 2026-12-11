@@ -257,7 +257,7 @@ namespace TheSending.Runtime
                 return;
             }
             PutarLatar("MenuSuasanaMalam", "Ambience", 1f);
-            PutarLatar("MusikMalam", "Music", 0.35f);
+            PutarLatar("LobbyMusic", "Music", 0.35f);
             tombolLanjutkan.style.display = gm.AdaSave ? DisplayStyle.Flex : DisplayStyle.None;
             if (gm.PeringatanSudahTampil)
             {
