@@ -100,12 +100,16 @@ namespace TheSending.Runtime
 
         IEnumerator Pembuka()
         {
-            // Telepon: layar hitam (dari Start) 1 detik, dering, percakapan teks putih, hitam 2 detik; Spasi melewati jeda.
+            // Telepon: layar hitam (dari Start) 2 detik, dering dua kali, percakapan teks putih, hitam 2 detik; Spasi melewati jeda.
             adegan.Mulai(bidikGapura);
             try
             {
-                yield return Tahan(1f);
-                if (suaraDering != null) suaraDering.Putar();   // null sampai scene dibangun ulang
+                yield return Tahan(2f);
+                if (suaraDering != null)
+                {
+                    for (int i = 0; i < 2; i++) { suaraDering.Putar(); yield return Tahan(suaraDering.Durasi); }
+                    suaraDering.Hentikan();   // dering yang dilewati Spasi tidak menumpuk dengan dialog
+                }
                 yield return dialog.MulaiDanTunggu(dialogTelepon, telepon: true);
                 yield return Tahan(2f);
                 yield return kartu.StartCoroutine(kartu.DariHitam());

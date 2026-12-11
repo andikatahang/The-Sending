@@ -10,6 +10,8 @@ namespace TheSending.Runtime
         [SerializeField] Hud hud;
         [SerializeField] string teksPengganti;
 
+        public float Durasi => sumber != null && sumber.clip != null ? sumber.clip.length : 0f;
+
         public void Putar()
         {
             if (sumber != null && sumber.clip != null)
