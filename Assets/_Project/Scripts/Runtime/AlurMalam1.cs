@@ -206,7 +206,7 @@ namespace TheSending.Runtime
             else if (id == TujuanMalam.BereskanMangkuk && SemuaTerisi(mangkukDapur))
             {
                 TujuanMalam.Selesaikan(s, TujuanMalam.BereskanMangkuk);
-                hud.Pikir("Lemari Bapak di kamar Ibu masih digembok. Mungkin ada catatan Bapak di dalamnya. Aku coba buka.");
+                hud.Pikir("Kata Laras, lemari Bapak di kamar Ibu harus dibuka. Aku lihat sekarang.");
             }
         }
 
@@ -286,7 +286,7 @@ namespace TheSending.Runtime
         {
             var s = GameManager.Instance.State;
             if (!TujuanMalam.Sudah(s, TujuanMalam.BukaLemari))
-                hud.Pikir("Jangan tidur dulu. Lemari Bapak di kamar Ibu belum kubuka. Kodenya tahun rumah ini berdiri.");
+                hud.Pikir("Jangan tidur dulu. Lemari Bapak di kamar Ibu belum kubuka. Kodenya pasti di tempat gelap, aku senter sekeliling rumah.");
             else if (!JamGim.ObatSelesai(s))
                 hud.Pikir("Nanti dulu. Obat Ibu jam sembilan, aku tunggu sampai Ibu minum obat.");
             else StartCoroutine(Tidur());

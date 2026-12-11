@@ -18,7 +18,8 @@ namespace TheSending.EditorTools
             IbuProlog = "IbuProlog", MakanBersama = "MakanBersama", IbuSetelahObat = "IbuSetelahObat",
             TeguranObat = "TeguranObat", FotoKeluarga = "FotoKeluarga", PenutupMalam1 = "PenutupMalam1",
             Kalender = "Kalender", TeleponLaras = "TeleponLaras",
-            LarasPanik = "LarasPanik", IbuDiam = "IbuDiam", LarasListrik = "LarasListrik", LarasTeplok = "LarasTeplok", AjakMakan = "AjakMakan";
+            LarasPanik = "LarasPanik", IbuDiam = "IbuDiam", LarasListrik = "LarasListrik", LarasTeplok = "LarasTeplok", AjakMakan = "AjakMakan",
+            LemariDigembok = "LemariDigembok";
 
         // Game Story 10.3: Halaman 2 adalah tabel aksara Jawa. Gambar tabelnya tampil di panel aksara (Malam 2, K10);
         // di Jurnal halaman ini berisi urutan baca dan sandhangan.
@@ -78,8 +79,18 @@ namespace TheSending.EditorTools
                 B("Laras", "Bukan cuma itu, Mas. Sejak Ibu sakit, orang desa pada bisik-bisik soal Bu Sumi."),
                 B("Raka", "Gosip lagi. Aku nggak percaya hal begitu."),
                 B("Laras", "Terserah Mas. Tapi lihat sendiri dulu keadaan rumah ini, baru bilang."),
+                B("Laras", "Mas, satu lagi. Waktu ngigau, Ibu sering nyebut lemari Bapak di kamarnya."),
+                B("Laras", "Kata Ibu ada barang Bapak yang disimpan di situ. Lemari itu harus dibuka, Mas."),
+                B("Raka", "Nanti habis beres-beres aku lihat."),
                 B("Laras", "Mas... jangan pergi lagi ya, selama Ibu sakit. Aku takut sendirian."),
                 B("Raka", "Aku di sini, Ras. Nggak ke mana-mana."));
+            Simpan(LemariDigembok,
+                B("Raka", "Digembok. Gembok angka, empat digit. Nggak bisa dibuka begitu saja."),
+                B("Raka", "Ras! Kamu tahu kode gembok lemari Bapak?"),
+                B("Laras (dari luar kamar)", "Nggak tahu, Mas. Bapak nggak pernah bilang ke siapa-siapa."),
+                B("Laras (dari luar kamar)", "Tapi Bapak suka nyelipin catatan di barang-barang rumah. Coba Mas periksa satu-satu."),
+                B("Laras (dari luar kamar)", "Bapak juga suka nulis angka di tempat yang gelap, yang nggak kelihatan kalau nggak disenter. Bawa senter HP, Mas."),
+                B("Raka", "Oke. Aku cari dulu kodenya."));
             Simpan(IbuSetelahObat,
                 B("Ibu", "Hadi... ojo didol...", "Hadi... jangan dijual..."));
             Simpan(TeguranObat,

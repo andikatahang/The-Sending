@@ -192,6 +192,18 @@ namespace TheSending.Tests
         }
 
         [Test]
+        public void BarisHudLemariSetelahDicobaMemberiPetunjukKode()
+        {
+            var s = new GameState { MalamKe = 1, MenitGim = 19 * 60f };
+            foreach (var id in new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama", "BereskanMangkuk" }) s.TujuanSelesai.Add(id);
+            Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.BukaLemari), TujuanMalam.BarisHud(s));
+            s.LemariDicoba = true;
+            Assert.AreEqual("Cari kode gembok: periksa benda di rumah, senter tempat yang gelap", TujuanMalam.BarisHud(s));
+            s.TujuanSelesai.Add("BukaLemari");
+            StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
+        }
+
+        [Test]
         public void BarisHudMalam4Dan5MenyuruhObatSelamaJendelaObat()
         {
             foreach (var malam in new[] { 4, 5 })

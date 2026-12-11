@@ -140,6 +140,7 @@ namespace TheSending.Core
             // Malam 4-5: selama jendela obat, obat didahulukan dari aktivitas rumah.
             if ((s.MalamKe == 4 || s.MalamKe == 5) && !s.ObatSudahDiberikan && JamGim.DalamJendelaObat(s))
                 return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";
+            if (id == BukaLemari && s.LemariDicoba) return "Cari kode gembok: periksa benda di rumah, senter tempat yang gelap";
             if (id == CabutPaku)
                 return s.MediaDitemukan[Kode.M2]
                     ? "Ambil tang di gudang, lalu cabut tujuh paku sesuai urutan hari"
