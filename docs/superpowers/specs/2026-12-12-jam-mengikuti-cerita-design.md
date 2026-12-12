@@ -1,6 +1,6 @@
 # Desain: Jam mengikuti cerita (feedback `docs/testing-v3.md` butir 3)
 
-Status: menunggu persetujuan tim. Cabang `finishing-7` dari `finishing-6` (karena menyentuh `AlurMalam1` dan `TujuanMalam.BarisHud` yang diubah Finishing 6).
+Status: disetujui tim 12 Des 2026, dikerjakan di Finishing 7. Cabang `finishing-7` dari `finishing-6` (karena menyentuh `AlurMalam1` dan `TujuanMalam.BarisHud` yang diubah Finishing 6).
 
 ## Maksud
 
@@ -38,7 +38,7 @@ Pemain bosan: setelah semua tujuan malam selesai, ia harus menunggu jam tertentu
 
 1. **Jam berhenti sendiri di Malam 0–6.** `JamGim.Maju` (waktu nyata) hanya memajukan jam di Malam 7. Jam di Malam 0–6 hanya berubah lewat langkah cerita yang sudah ada: `LompatAktivitas` (tas, mandi, masak, mangkuk, mandi Malam 4–5), `LompatNontonTv` (21.15), `TidurSampai23`, lompatan 21.00 sesudah Mbah Wiryo, dan momen obat baru di bawah. `Majukan` tetap (dipakai Malam 7 dan alat uji F6).
 2. **Momen obat.** Core `JamGim.SaatnyaObat(s)`: benar bila obat belum diberikan, jam masih sebelum 21.00, dan langkah cerita sebelum obat sudah selesai:
-   - Malam 1: `BukaLemari` selesai dan `Tidur` belum.
+   - Malam 1: tujuan berikutnya `Tidur` (semua langkah sebelum tidur, termasuk lemari, selesai; keputusan saat pengerjaan supaya membuka lemari lebih awal tidak memotong aktivitas).
    - Malam 3: semua tujuan wajib selesai (`MalamSelesai`).
    - Malam 2 (lompatan 21.00 sesudah Wiryo) dan Malam 4–5 (TV melompat ke 21.15) sudah mengalir; tidak berubah. Malam 6 tanpa obat seperti sekarang (Raka keluar ke keributan sebelum jam obat).
    Sutradara malamnya (`AlurMalam1`, `AlurMalam3`) memeriksa ini saat Raka di dalam rumah dan tidak ada adegan/dialog: layar `Kedip(2f)`, jam diset 21.00, lalu pikiran Raka "Sudah jam sembilan. Waktunya obat Ibu." Pengingat HP dan dentang dari `JadwalObat` yang sudah ada ikut berbunyi karena jam masuk jendela obat. Karena jam berhenti di 21.00, jendela obat tetap terbuka sampai obat diberikan; `KondisiIbu.BeriObat` tidak perlu diubah.
