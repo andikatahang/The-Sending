@@ -36,11 +36,25 @@ namespace TheSending.Tests
             Assert.AreEqual(125f, JamGim.DetikPerJamGim(5));
         }
 
+        // Semua tujuan Malam 1 sampai BukaLemari selesai: berikutnya Tidur.
         static GameState Malam1SetelahLemari(float menit)
         {
             var s = new GameState { MalamKe = 1, MenitGim = menit };
-            TujuanMalam.Selesaikan(s, TujuanMalam.BukaLemari);
+            foreach (var id in TujuanMalam.DaftarWajib(1))
+            {
+                TujuanMalam.Selesaikan(s, id);
+                if (id == TujuanMalam.BukaLemari) break;
+            }
             return s;
+        }
+
+        // Lemari dibuka lebih awal (kode dari blandar) sebelum tas, mandi, dan makan: momen obat menunggu.
+        [Test]
+        public void SaatnyaObatMalam1TidakSebelumLangkahSebelumTidur()
+        {
+            var s = new GameState { MalamKe = 1, MenitGim = JamGim.MulaiMalam };
+            TujuanMalam.Selesaikan(s, TujuanMalam.BukaLemari);
+            Assert.IsFalse(JamGim.SaatnyaObat(s));
         }
 
         [Test]

@@ -148,7 +148,7 @@ namespace TheSending.Runtime
                 obatDiumumkan = true;
                 hud.Pikir("Ibu sudah minum obat. Aku istirahat sebentar di kamarku.");
             }
-            if (JamGim.SaatnyaObat(s))   // setelah lemari dibuka, sebelum tidur
+            if (JamGim.SaatnyaObat(s))   // semua langkah sebelum tidur selesai
             {
                 if (!dialog.Terbuka && !hud.PikiranMenunggu) StartCoroutine(MomenObat(s));
                 return;

@@ -56,10 +56,10 @@ namespace TheSending.Core
         public static bool DalamJendelaObat(GameState s) =>
             s.MalamKe >= 1 && s.MenitGim >= MulaiJendelaObat(s.MalamKe) && s.MenitGim < AkhirJendelaObat(s.MalamKe);
 
-        // Momen obat dipicu cerita: Malam 1 setelah lemari dibuka (sebelum tidur), Malam 3-5 setelah semua tujuan wajib.
+        // Momen obat dipicu cerita: Malam 1 saat langkah berikutnya Tidur (lemari bisa dibuka lebih awal), Malam 3-5 setelah semua tujuan wajib.
         public static bool SaatnyaObat(GameState s) =>
             !s.ObatSudahDiberikan && s.MenitGim < Jam21
-            && (s.MalamKe == 1 ? TujuanMalam.Sudah(s, TujuanMalam.BukaLemari) && !TujuanMalam.Sudah(s, TujuanMalam.Tidur)
+            && (s.MalamKe == 1 ? TujuanMalam.BerikutnyaBelumSelesai(s) == TujuanMalam.Tidur
                 : s.MalamKe >= 3 && s.MalamKe <= 5 && TujuanMalam.MalamSelesai(s));
 
         // Aktivitas (mandi, makan, dan sebagainya) memajukan jam tetapi tidak melompati jam obat; Malam 1 berhenti 23.00.
