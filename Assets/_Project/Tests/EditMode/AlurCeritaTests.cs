@@ -175,7 +175,7 @@ namespace TheSending.Tests
             var s = new GameState { MalamKe = 3, MenitGim = JamGim.MulaiMalam };
             Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.PakdeDatang), TujuanMalam.BarisHud(s));
             foreach (var id in TujuanMalam.DaftarWajib(3)) TujuanMalam.Selesaikan(s, id);
-            StringAssert.Contains("21.00", TujuanMalam.BarisHud(s));
+            Assert.AreEqual("Beri obat Ibu di kamarnya", TujuanMalam.BarisHud(s));
             s.ObatSudahDiberikan = true;
             Assert.AreEqual("", TujuanMalam.BarisHud(s));
             Assert.AreEqual("", TujuanMalam.BarisHud(new GameState { MalamKe = 7, LolosKejaranWiryo = true, RitualTerakhirSelesai = true }));
@@ -186,7 +186,7 @@ namespace TheSending.Tests
         {
             var s = new GameState { MalamKe = 1, MenitGim = 20 * 60f };
             foreach (var id in new[] { "TaruhTas", "Mandi", "SajikanMakan", "MakanBersama", "BereskanMangkuk", "BukaLemari" }) s.TujuanSelesai.Add(id);
-            StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
+            Assert.AreEqual("Beri obat Ibu di kamarnya", TujuanMalam.BarisHud(s));
             s.ObatSudahDiberikan = true;
             Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.Tidur), TujuanMalam.BarisHud(s));
         }
@@ -200,7 +200,7 @@ namespace TheSending.Tests
             s.LemariDicoba = true;
             Assert.AreEqual("Cari kode gembok: periksa benda di rumah, senter tempat yang gelap", TujuanMalam.BarisHud(s));
             s.TujuanSelesai.Add("BukaLemari");
-            StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
+            Assert.AreEqual("Beri obat Ibu di kamarnya", TujuanMalam.BarisHud(s));
         }
 
         [Test]
@@ -212,7 +212,7 @@ namespace TheSending.Tests
                 var tujuan = TujuanMalam.BarisHud(s);
                 StringAssert.DoesNotContain("obat", tujuan);
                 s.MenitGim = 21 * 60f + 30f;
-                StringAssert.Contains("obat", TujuanMalam.BarisHud(s));
+                Assert.AreEqual("Beri obat Ibu di kamarnya", TujuanMalam.BarisHud(s));
                 s.ObatSudahDiberikan = true;
                 Assert.AreEqual(tujuan, TujuanMalam.BarisHud(s));
             }

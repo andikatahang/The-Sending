@@ -25,7 +25,8 @@ namespace TheSending.Core
 
         public static void Maju(GameState s, float detikNyata)
         {
-            if (detikNyata <= 0f) return;
+            // Malam 0-6: jam hanya berubah lewat momen cerita (desain 2026-12-12); hanya Malam 7 berjalan nyata.
+            if (detikNyata <= 0f || s.MalamKe != 7) return;
             Majukan(s, detikNyata * 60f / DetikPerJamGim(s.MalamKe));
         }
 
@@ -55,17 +56,11 @@ namespace TheSending.Core
         public static bool DalamJendelaObat(GameState s) =>
             s.MalamKe >= 1 && s.MenitGim >= MulaiJendelaObat(s.MalamKe) && s.MenitGim < AkhirJendelaObat(s.MalamKe);
 
-        // "Duduk menunggu" melompat ke kejadian berwaktu berikutnya.
-        // Malam 1 (K4 opsi B): obat 21.00, cutscene 23.00. Malam 2 (K11-A): setelah tulisan boneka terbaca dan sebelum
-        // Mbah Wiryo datang, menunggu jam obat 21.00. Malam 3 (K19-A): setelah semua tujuan wajib selesai, menunggu jam obat.
-        // Null jika tidak ada yang ditunggu, atau obat sedang harus diberikan.
-        public static float? KejadianBerikutnya(GameState s)
-        {
-            if (s.MalamKe == 2) return TungguMalam2(s);
-            if (s.MalamKe >= 3 && s.MalamKe <= 5) return TujuanMalam.MalamSelesai(s) && !ObatSelesai(s) && s.MenitGim < Jam21 ? Jam21 : (float?)null;
-            if (s.MalamKe != 1 || !TujuanMalam.Sudah(s, TujuanMalam.MakanBersama)) return null;
-            return s.MenitGim < Jam21 && !s.ObatSudahDiberikan ? Jam21 : (float?)null;
-        }
+        // Momen obat dipicu cerita: Malam 1 setelah lemari dibuka (sebelum tidur), Malam 3-5 setelah semua tujuan wajib.
+        public static bool SaatnyaObat(GameState s) =>
+            !s.ObatSudahDiberikan && s.MenitGim < Jam21
+            && (s.MalamKe == 1 ? TujuanMalam.Sudah(s, TujuanMalam.BukaLemari) && !TujuanMalam.Sudah(s, TujuanMalam.Tidur)
+                : s.MalamKe >= 3 && s.MalamKe <= 5 && TujuanMalam.MalamSelesai(s));
 
         // Aktivitas (mandi, makan, dan sebagainya) memajukan jam tetapi tidak melompati jam obat; Malam 1 berhenti 23.00.
         public static void LompatAktivitas(GameState s, float menit)
@@ -96,10 +91,6 @@ namespace TheSending.Core
             s.Umumkan(Perubahan.Jam);
         }
 
-        static float? TungguMalam2(GameState s) =>
-            TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo) && !s.ObatSudahDiberikan && s.MenitGim < Jam21
-                ? Jam21 : (float?)null;
-
         // Mbah Wiryo mengetuk pintu langsung setelah tulisan boneka terbaca.
         public static bool SaatnyaWiryoDatang(GameState s) =>
             s.MalamKe == 2 && TujuanMalam.Sudah(s, TujuanMalam.BacaAksara) && !TujuanMalam.Sudah(s, TujuanMalam.PilihanWiryo);
@@ -109,15 +100,6 @@ namespace TheSending.Core
 
         // Malam 3 (Game Story): Ibu menjerit setiap kali jam dinding berdentang, yaitu setiap jam penuh.
         public static bool JamBerdentang(float sebelum, float sesudah) => Math.Floor(sesudah / 60f) > Math.Floor(sebelum / 60f);
-
-        public static bool Tunggu(GameState s)
-        {
-            var sampai = KejadianBerikutnya(s);
-            if (sampai == null) return false;
-            s.MenitGim = sampai.Value;
-            s.Umumkan(Perubahan.Jam);
-            return true;
-        }
 
         public static float SisaDetikMalam7(GameState s) =>
             s.MalamKe != 7 ? 0f : Math.Max(0f, (TengahMalam - s.MenitGim) * DetikPerJamGim(7) / 60f);

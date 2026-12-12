@@ -12,12 +12,80 @@ namespace TheSending.Tests
             Assert.AreEqual(PenentuEnding.TengahMalam, JamGim.TengahMalam);
         }
 
-        [Test]
-        public void SatuJamGimSama125DetikNyata()
+
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)] [TestCase(5)] [TestCase(6)]
+        public void JamBerhentiDiMalam0Sampai6(int malam)
         {
-            var s = new GameState { MalamKe = 3, MenitGim = JamGim.MulaiMalam };
-            JamGim.Maju(s, 125f);
-            Assert.AreEqual(19 * 60f, s.MenitGim, 0.001f);
+            var s = new GameState { MalamKe = malam, MenitGim = 19 * 60f };
+            JamGim.Maju(s, 600f);
+            Assert.AreEqual(19 * 60f, s.MenitGim);
+        }
+
+        [Test]
+        public void JamBerjalanDiMalam7()
+        {
+            var s = new GameState { MalamKe = 7, MenitGim = JamGim.MulaiMalam };
+            JamGim.Maju(s, 250f);
+            Assert.AreEqual(JamGim.MulaiMalam + 60f, s.MenitGim, 0.001f);
+        }
+
+        [Test]
+        public void LajuJamMalam6SetengahMalamLain()
+        {
+            Assert.AreEqual(250f, JamGim.DetikPerJamGim(6));
+            Assert.AreEqual(125f, JamGim.DetikPerJamGim(5));
+        }
+
+        static GameState Malam1SetelahLemari(float menit)
+        {
+            var s = new GameState { MalamKe = 1, MenitGim = menit };
+            TujuanMalam.Selesaikan(s, TujuanMalam.BukaLemari);
+            return s;
+        }
+
+        [Test]
+        public void SaatnyaObatMalam1SetelahLemari()
+        {
+            Assert.IsTrue(JamGim.SaatnyaObat(Malam1SetelahLemari(19.5f * 60f)));
+            Assert.IsFalse(JamGim.SaatnyaObat(new GameState { MalamKe = 1, MenitGim = 19.5f * 60f }));
+            var tidur = Malam1SetelahLemari(19.5f * 60f);
+            TujuanMalam.Selesaikan(tidur, TujuanMalam.Tidur);
+            Assert.IsFalse(JamGim.SaatnyaObat(tidur));
+            var obat = Malam1SetelahLemari(19.5f * 60f);
+            obat.ObatSudahDiberikan = true;
+            Assert.IsFalse(JamGim.SaatnyaObat(obat));
+            Assert.IsFalse(JamGim.SaatnyaObat(Malam1SetelahLemari(JamGim.Jam21)));
+        }
+
+        static GameState TujuanSelesai(int malam, float menit)
+        {
+            var s = new GameState { MalamKe = malam, MenitGim = menit };
+            foreach (var id in TujuanMalam.DaftarWajib(malam)) TujuanMalam.Selesaikan(s, id);
+            return s;
+        }
+
+        [TestCase(3)] [TestCase(4)] [TestCase(5)]
+        public void SaatnyaObatMalam3Sampai5SetelahSemuaTujuan(int malam)
+        {
+            Assert.IsTrue(JamGim.SaatnyaObat(TujuanSelesai(malam, 19 * 60f)));
+            var s = new GameState { MalamKe = malam, MenitGim = 19 * 60f };
+            var daftar = new System.Collections.Generic.List<string>(TujuanMalam.DaftarWajib(malam));
+            for (int i = 0; i < daftar.Count - 1; i++) TujuanMalam.Selesaikan(s, daftar[i]);
+            Assert.IsFalse(JamGim.SaatnyaObat(s));
+        }
+
+        [TestCase(0)] [TestCase(2)] [TestCase(6)] [TestCase(7)]
+        public void SaatnyaObatTidakDiMalam0_2_6_7(int malam)
+        {
+            Assert.IsFalse(JamGim.SaatnyaObat(TujuanSelesai(malam, 19 * 60f)));
+        }
+
+        [Test]
+        public void JendelaObatTetapTerbukaKarenaJamBerhenti()
+        {
+            var s = new GameState { MalamKe = 3, MenitGim = JamGim.Jam21 + 30f, KondisiIbu = 40 };
+            JamGim.Maju(s, 10000f);
+            Assert.IsTrue(KondisiIbu.BeriObat(s));
         }
 
         [TestCase(1, 1380f)]   // Malam 1 berhenti 23.00 sebelum Tidur
@@ -27,7 +95,7 @@ namespace TheSending.Tests
         public void JamBerhentiDiBatasSetiapMalam(int malam, float batas)
         {
             var s = new GameState { MalamKe = malam, MenitGim = JamGim.MulaiMalam };
-            JamGim.Maju(s, 100000f);
+            JamGim.Majukan(s, 100000f);
             Assert.AreEqual(batas, s.MenitGim);
         }
 
@@ -110,40 +178,6 @@ namespace TheSending.Tests
             return s;
         }
 
-        // K4 opsi B: duduk menunggu di kursi samping ranjang Ibu (Malam 1), baru ada setelah makan bersama.
-        [TestCase(19 * 60f)]
-        [TestCase(20 * 60f + 59f)]
-        public void Malam1SebelumObatMenungguSampai21(float menit)
-        {
-            var s = Malam1SetelahMakan(menit);
-            Assert.AreEqual(JamGim.Jam21, JamGim.KejadianBerikutnya(s));
-            Assert.IsTrue(JamGim.Tunggu(s));
-            Assert.AreEqual(JamGim.Jam21, s.MenitGim);
-        }
-
-        [Test]
-        public void KursiMalam1BaruAdaSetelahMakan()
-        {
-            Assert.IsNull(JamGim.KejadianBerikutnya(new GameState { MalamKe = 1, MenitGim = 19 * 60f }));
-            Assert.AreEqual(JamGim.Jam21, JamGim.KejadianBerikutnya(Malam1SetelahMakan(19 * 60f)));
-            Assert.IsNull(JamGim.KejadianBerikutnya(Malam1SetelahMakan(19 * 60f, obat: true)));
-        }
-
-        [Test]
-        public void TidakBisaMenungguMelewatiObatYangBelumDiberikan()
-        {
-            var s = Malam1SetelahMakan(JamGim.Jam21 + 10f);
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-            Assert.IsFalse(JamGim.Tunggu(s));
-            Assert.AreEqual(JamGim.Jam21 + 10f, s.MenitGim);
-        }
-
-        [Test]
-        public void SetelahObatMalam1TidakAdaLagiYangDitunggu()
-        {
-            Assert.IsNull(JamGim.KejadianBerikutnya(Malam1SetelahMakan(JamGim.Jam21 + 10f, obat: true)));
-            Assert.IsNull(JamGim.KejadianBerikutnya(Malam1SetelahMakan(JamGim.Jam22 + 5f)));
-        }
 
         [Test]
         public void JamMalam1BerhentiDi23SebelumTidur()
@@ -190,33 +224,6 @@ namespace TheSending.Tests
             Assert.AreEqual(akhir, s.MenitGim);
         }
 
-        [TestCase(0)]
-        [TestCase(2)]
-        public void MenungguHanyaDiMalam1(int malam)
-        {
-            var s = new GameState { MalamKe = malam, MenitGim = 19 * 60f };
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-            Assert.IsFalse(JamGim.Tunggu(s));
-        }
-
-        [Test]
-        public void Malam2SebelumAksaraTidakAdaYangDitunggu()
-        {
-            var s = new GameState { MalamKe = 2, MenitGim = JamGim.MulaiMalam };
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-        }
-
-        [Test]
-        public void KursiMalam2MenungguObatSetelahWiryo()
-        {
-            var s = new GameState { MalamKe = 2, MenitGim = 20 * 60f };
-            TujuanMalam.Selesaikan(s, TujuanMalam.BacaAksara);
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-            TujuanMalam.Selesaikan(s, TujuanMalam.PilihanWiryo);
-            Assert.AreEqual(JamGim.Jam21, JamGim.KejadianBerikutnya(s));
-            s.ObatSudahDiberikan = true;
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-        }
 
         [Test]
         public void WiryoDatangLangsungSetelahAksara()
@@ -248,89 +255,5 @@ namespace TheSending.Tests
             var s = new GameState { MalamKe = 3, MenitGim = menit, ObatSudahDiberikan = obat };
             Assert.AreEqual(selesai, JamGim.ObatSelesai(s));
         }
-
-        static GameState Malam3TujuanSelesai(float menit)
-        {
-            var s = new GameState { MalamKe = 3, MenitGim = menit };
-            foreach (var id in TujuanMalam.DaftarWajib(3)) TujuanMalam.Selesaikan(s, id);
-            return s;
-        }
-
-        [Test]
-        public void Malam3SebelumTujuanSelesaiTidakMenunggu()
-        {
-            Assert.IsNull(JamGim.KejadianBerikutnya(new GameState { MalamKe = 3, MenitGim = 19 * 60f }));
-        }
-
-        [Test]
-        public void Malam3SetelahTujuanSelesaiMenungguJamObat()
-        {
-            Assert.AreEqual(JamGim.Jam21, JamGim.KejadianBerikutnya(Malam3TujuanSelesai(19 * 60f)));
-        }
-
-        [Test]
-        public void Malam3DalamJendelaObatTidakMelompat()
-        {
-            Assert.IsNull(JamGim.KejadianBerikutnya(Malam3TujuanSelesai(JamGim.Jam21 + 10f)));
-        }
-
-        [Test]
-        public void Malam4SetelahSemuaTujuanMenungguJamObat()
-        {
-            var s = new GameState { MalamKe = 4, MenitGim = 60f };
-            foreach (var id in TujuanMalam.DaftarWajib(4)) TujuanMalam.Selesaikan(s, id);
-            Assert.AreEqual(JamGim.MulaiJendelaObat(4), JamGim.KejadianBerikutnya(s));
-        }
-
-        [Test]
-        public void Malam4SebelumTujuanSelesaiTidakMenunggu()
-        {
-            var s = new GameState { MalamKe = 4, MenitGim = 60f };
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-        }
-
-        [Test]
-        public void Malam4SetelahObatTidakMenunggu()
-        {
-            var s = new GameState { MalamKe = 4, MenitGim = 60f, ObatSudahDiberikan = true };
-            foreach (var id in TujuanMalam.DaftarWajib(4)) TujuanMalam.Selesaikan(s, id);
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-        }
-    
-        [Test]
-        public void Malam5SetelahSemuaTujuanMenungguJamObat()
-        {
-            var s = new GameState { MalamKe = 5, MenitGim = 60f };
-            foreach (var id in TujuanMalam.DaftarWajib(5)) TujuanMalam.Selesaikan(s, id);
-            Assert.AreEqual(JamGim.MulaiJendelaObat(5), JamGim.KejadianBerikutnya(s));
-        }
-    
-        // K41-A: Malam 6 memakai laju lama (250 detik nyata per jam gim), malam lain 125.
-        [Test]
-        public void Malam6BerjalanSetengahLajuMalamLain()
-        {
-            Assert.AreEqual(250f, JamGim.DetikPerJamGim(6));
-            Assert.AreEqual(125f, JamGim.DetikPerJamGim(5));
-            var m6 = new GameState { MalamKe = 6, MenitGim = JamGim.MulaiMalam };
-            var m5 = new GameState { MalamKe = 5, MenitGim = JamGim.MulaiMalam };
-            JamGim.Maju(m6, 125f);
-            JamGim.Maju(m5, 125f);
-            Assert.AreEqual(JamGim.MulaiMalam + 30f, m6.MenitGim, 0.001f);
-            Assert.AreEqual(JamGim.MulaiMalam + 60f, m5.MenitGim, 0.001f);
-        }
-
-        [Test]
-        public void Malam6KursiTidakMenunggu()
-        {
-            Assert.IsNull(JamGim.KejadianBerikutnya(new GameState { MalamKe = 6, MenitGim = 19 * 60f }));
-            Assert.IsNull(JamGim.KejadianBerikutnya(new GameState { MalamKe = 6, MenitGim = JamGim.Jam20 + 30f }));
-        }
-
-        [Test]
-        public void Malam6TidakMenungguSetelahSidang()
-        {
-            var s = new GameState { MalamKe = 6, MenitGim = 19 * 60f, HasilSidang = HasilSidang.Berhasil };
-            Assert.IsNull(JamGim.KejadianBerikutnya(s));
-        }
-}
+    }
 }
