@@ -131,7 +131,7 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 1: Paku Pertama",
                 "Malam Rabu Wage\n\nTujuan: Mengenal rumah, memberi obat, dan mencari tahu apa yang terjadi", 5f));
-            hud.Tampilkan("Obat Ibu harus diberikan pukul 21.00. Lihat jam di kanan atas.");
+            hud.Tampilkan("Obat Ibu harus diberikan pukul 21.00.");   // jam tidak tampil di HUD sebelum Malam 7
             sibuk = false;
         }
 
@@ -147,6 +147,11 @@ namespace TheSending.Runtime
             {
                 obatDiumumkan = true;
                 hud.Pikir("Ibu sudah minum obat. Aku istirahat sebentar di kamarku.");
+            }
+            if (JamGim.SaatnyaObat(s))   // setelah lemari dibuka, sebelum tidur
+            {
+                if (!dialog.Terbuka && !hud.PikiranMenunggu) StartCoroutine(MomenObat(s));
+                return;
             }
             if (!TujuanMalam.Sudah(s, TujuanMalam.Cutscene23))
             {
@@ -288,8 +293,24 @@ namespace TheSending.Runtime
             if (!TujuanMalam.Sudah(s, TujuanMalam.BukaLemari))
                 hud.Pikir("Jangan tidur dulu. Lemari Bapak di kamar Ibu belum kubuka. Kodenya pasti di tempat gelap, aku senter sekeliling rumah.");
             else if (!JamGim.ObatSelesai(s))
-                hud.Pikir("Nanti dulu. Obat Ibu jam sembilan, aku tunggu sampai Ibu minum obat.");
+                hud.Pikir("Nanti dulu. Obat Ibu belum kuberikan.");
             else StartCoroutine(Tidur());
+        }
+
+        // Desain 2026-12-12: jam Malam 0-6 berhenti; cerita memajukannya ke 21.00 (JadwalObat lalu mengingatkan lewat HP).
+        // Sekali per malam: sesudahnya jam 21.00 sehingga SaatnyaObat false.
+        IEnumerator MomenObat(GameState s)
+        {
+            sibuk = true;
+            adegan.Mulai();
+            try
+            {
+                JamGim.Majukan(s, JamGim.Jam21 - s.MenitGim);
+                yield return kartu.StartCoroutine(kartu.Kedip(2f));
+            }
+            finally { adegan.Selesai(); }
+            yield return hud.PikirDanTunggu("Sudah jam sembilan. Waktunya obat Ibu.");
+            sibuk = false;
         }
 
         IEnumerator Tidur()

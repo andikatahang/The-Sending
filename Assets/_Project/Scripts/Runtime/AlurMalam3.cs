@@ -34,8 +34,8 @@ namespace TheSending.Runtime
         [SerializeField] Suara suaraMotorDatang, suaraMotorPergi, suaraKetuk, suaraDentang, suaraJerit, suaraCabut;
         [SerializeField] Suara suaraStinger, suaraDetak, musikTegang;
 
-        bool berjalan, sibuk, diLuar, petunjukKalender, jeritanPertama, petunjukBuSumi, petunjukObat, gantiDimulai, sosokBerjalan, detakBerbunyi;
-        float menitTerakhir, sisaSosok;
+        bool berjalan, sibuk, diLuar, petunjukKalender, jeritanPertama, petunjukBuSumi, gantiDimulai, sosokBerjalan, detakBerbunyi;
+        float sisaSosok, detikDentang;
 
         static GameState State => GameManager.Instance.State;
 
@@ -96,7 +96,6 @@ namespace TheSending.Runtime
             petunjukKalender = s.HalamanDiary[Kode.H4];
             petunjukBuSumi = TujuanMalam.Sudah(s, TujuanMalam.CabutPaku);
             sosok.gameObject.SetActive(false);
-            menitTerakhir = s.MenitGim;
         }
 
         void TampilkanPaku(bool ditemukan)
@@ -248,24 +247,23 @@ namespace TheSending.Runtime
                     "Aku teringat Bu Sumi, peracik jamu dekat jembatan. Aku ke rumahnya lewat pintu depan.");
             }
             if (sosokBerjalan || !TujuanMalam.MalamSelesai(s)) return;
-            if (!JamGim.ObatSelesai(s))   // K19-A
+            if (JamGim.SaatnyaObat(s))
             {
-                if (!petunjukObat)
-                {
-                    petunjukObat = true;
-                    hud.Pikir($"Obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(3))}. Aku tunggu di kursi kamar Ibu saja.");
-                }
+                if (!dialog.Terbuka && !hud.PikiranMenunggu) StartCoroutine(MomenObat(s));
                 return;
             }
+            if (!JamGim.ObatSelesai(s)) return;   // K19-A
             if (!gantiDimulai && PergantianMalam.BisaLanjut(s)) StartCoroutine(GantiMalam(s));
         }
 
         // Game Story Malam 3 butir 3: setiap kali jam dinding berdentang, Ibu menjerit seperti ditusuk (sampai paku dicabut).
+        // Jam Malam 3 berhenti (desain 2026-12-12): dentang tiap DetikNyataPerJamGim detik main nyata sejak jeritan pertama.
         void JamBerdentang(GameState s)
         {
-            bool dentang = JamGim.JamBerdentang(menitTerakhir, s.MenitGim);
-            menitTerakhir = s.MenitGim;
-            if (!dentang || !jeritanPertama || TujuanMalam.Sudah(s, TujuanMalam.CabutPaku)) return;
+            if (!jeritanPertama || TujuanMalam.Sudah(s, TujuanMalam.CabutPaku)) return;
+            detikDentang += Time.deltaTime;
+            if (detikDentang < JamGim.DetikNyataPerJamGim) return;
+            detikDentang = 0f;
             suaraDentang.Putar();
             suaraJerit.Putar();
             hud.Tampilkan("Jam berdentang. Ibu menjerit seperti ditusuk.");   // tiap jam: notifikasi saja, bukan pikiran yang menjeda
@@ -286,6 +284,22 @@ namespace TheSending.Runtime
             finally { adegan.Selesai(); }
             yield return hud.PikirDanTunggu("Setiap kali jam dinding berdentang, Ibu menjerit seperti ditusuk.",
                 "Aku coba pakai kompas. Jarumnya mungkin berputar dekat salah satu tiang kayu besar di ruang tengah.");
+            sibuk = false;
+        }
+
+        // Desain 2026-12-12: jam Malam 0-6 berhenti; setelah semua tujuan, cerita memajukannya ke 21.00 (JadwalObat lalu
+        // mengingatkan lewat HP). Sekali per malam: sesudahnya jam 21.00 sehingga SaatnyaObat false.
+        IEnumerator MomenObat(GameState s)
+        {
+            sibuk = true;
+            adegan.Mulai();
+            try
+            {
+                JamGim.Majukan(s, JamGim.Jam21 - s.MenitGim);
+                yield return kartu.StartCoroutine(kartu.Kedip(2f));
+            }
+            finally { adegan.Selesai(); }
+            yield return hud.PikirDanTunggu("Sudah jam sembilan. Waktunya obat Ibu.");
             sibuk = false;
         }
 

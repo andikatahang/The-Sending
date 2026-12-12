@@ -236,16 +236,6 @@ namespace TheSending.Tests
             Assert.IsFalse(JamGim.SaatnyaWiryoDatang(s));
         }
 
-        // Malam 3: Ibu menjerit setiap jam dinding berdentang.
-        [TestCase(1139f, 1141f, true)]    // 18.59 -> 19.01
-        [TestCase(1141f, 1199f, false)]
-        [TestCase(1199f, 1260f, true)]    // kursi tunggu melompat lewat 20.00
-        [TestCase(1200f, 1200f, false)]
-        public void JamBerdentangSetiapJamPenuh(float sebelum, float sesudah, bool dentang)
-        {
-            Assert.AreEqual(dentang, JamGim.JamBerdentang(sebelum, sesudah));
-        }
-
         // K19-A: Malam 3 tidak ditutup sebelum obat diberikan atau jendela obat lewat.
         [TestCase(false, 1200f, false)]   // 20.00, belum waktunya
         [TestCase(true, 1265f, true)]     // obat sudah diberikan

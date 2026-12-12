@@ -98,9 +98,6 @@ namespace TheSending.Core
         // K19-A: malam tidak ditutup sebelum obat diberikan atau jendela obatnya lewat.
         public static bool ObatSelesai(GameState s) => s.ObatSudahDiberikan || s.MenitGim >= AkhirJendelaObat(s.MalamKe);
 
-        // Malam 3 (Game Story): Ibu menjerit setiap kali jam dinding berdentang, yaitu setiap jam penuh.
-        public static bool JamBerdentang(float sebelum, float sesudah) => Math.Floor(sesudah / 60f) > Math.Floor(sebelum / 60f);
-
         public static float SisaDetikMalam7(GameState s) =>
             s.MalamKe != 7 ? 0f : Math.Max(0f, (TengahMalam - s.MenitGim) * DetikPerJamGim(7) / 60f);
 

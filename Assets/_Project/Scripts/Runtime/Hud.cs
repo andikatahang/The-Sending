@@ -44,6 +44,8 @@ namespace TheSending.Runtime
         readonly HashSet<string> barangLama = new HashSet<string>();
 
         public void TampilkanBarIbu() => barIbuDipanggil = true;
+        // Pikiran diantre yang belum terbuka: sutradara menunggu sebelum memulai momen otomatis (urutan tetap).
+        public bool PikiranMenunggu => antreanPikir.Count > 0;
         // Barang di tangan kanan Raka (kotak hotbar terpilih); null = tangan kosong atau scene tanpa tangan.
         public string Dipegang => tangan != null ? tangan.Genggaman.Dipegang : null;
 
@@ -473,6 +475,7 @@ namespace TheSending.Runtime
             AturPrompt(pemain != null && pemain.Bersembunyi ? "[E] Keluar     [Spasi] Tahan napas"
                 : interaksi != null && interaksi.Sasaran != null ? $"[E] {interaksi.Sasaran.Prompt}" : "");
             jam.text = JamGim.Format(s.MenitGim);
+            jam.style.display = s.MalamKe == 7 ? DisplayStyle.Flex : DisplayStyle.None;   // Malam 0-6: jam mengikuti cerita, tidak tampil
             malam.text = s.MalamKe >= 1 ? KalenderJawa.JudulMalam(s.MalamKe) : "";
             malam.style.display = malam.text.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
 
