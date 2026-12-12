@@ -7,7 +7,7 @@ namespace TheSending.Runtime
     // Sutradara Malam 3 (Game Story, Malam 3): Pakde Darmo datang membujuk menjual tanah, Halaman 3 di kotak sepatu,
     // Ibu menjerit setiap jam berdentang, kompas ke saka guru, tujuh paku (salah urutan: Sosok Santet muncul), pintu depan
     // ke jalan desa menuju rumah Bu Sumi, lalu Ritual Penangkal. Ketukan saka (KetukSaka), paku (PakuDiSaka), tang
-    // (AmbilBarang), bahan (AmbilBahan), ritual (RitualDapur, BendaRitual), abu (KuburAbu), obat, dan kursi berjalan sendiri.
+    // (AmbilBarang), bahan (AmbilBahan), ritual (RitualDapur, BendaRitual), abu (KuburAbu), dan obat berjalan sendiri.
     public class AlurMalam3 : MonoBehaviour
     {
         const float LamaJerit = 2.5f, KuatJerit = 0.02f;

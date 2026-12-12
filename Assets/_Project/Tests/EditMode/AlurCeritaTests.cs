@@ -182,6 +182,17 @@ namespace TheSending.Tests
         }
 
         [Test]
+        public void BarisHudMalam2LarasMenolakSebelumObat()
+        {
+            var s = new GameState { MalamKe = 2, MenitGim = 19 * 60f };
+            foreach (var id in new[] { "BacaAksara", "PilihanWiryo" }) s.TujuanSelesai.Add(id);
+            s.TujuanSelesai.Add("SembunyiPertama");
+            Assert.AreEqual("Beri obat Ibu di kamarnya", TujuanMalam.BarisHud(s));
+            s.ObatSudahDiberikan = true;
+            Assert.AreEqual(TujuanMalam.Teks(TujuanMalam.TenangkanLaras), TujuanMalam.BarisHud(s));
+        }
+
+        [Test]
         public void BarisHudTidurMenyuruhObatDulu()
         {
             var s = new GameState { MalamKe = 1, MenitGim = 20 * 60f };

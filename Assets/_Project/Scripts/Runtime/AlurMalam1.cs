@@ -131,7 +131,7 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 1: Paku Pertama",
                 "Malam Rabu Wage\n\nTujuan: Mengenal rumah, memberi obat, dan mencari tahu apa yang terjadi", 5f));
-            hud.Tampilkan("Obat Ibu harus diberikan pukul 21.00.");   // jam tidak tampil di HUD sebelum Malam 7
+            hud.Tampilkan("Obat Ibu diberikan malam nanti, sesudah urusan rumah beres.");   // jam tidak tampil di HUD sebelum Malam 7
             sibuk = false;
         }
 
@@ -211,7 +211,8 @@ namespace TheSending.Runtime
             else if (id == TujuanMalam.BereskanMangkuk && SemuaTerisi(mangkukDapur))
             {
                 TujuanMalam.Selesaikan(s, TujuanMalam.BereskanMangkuk);
-                hud.Pikir("Kata Laras, lemari Bapak di kamar Ibu harus dibuka. Aku lihat sekarang.");
+                if (!TujuanMalam.Sudah(s, TujuanMalam.BukaLemari))
+                    hud.Pikir("Kata Laras, lemari Bapak di kamar Ibu harus dibuka. Aku lihat sekarang.");
             }
         }
 

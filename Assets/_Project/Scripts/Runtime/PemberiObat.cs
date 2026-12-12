@@ -36,7 +36,7 @@ namespace TheSending.Runtime
             }
             float mulai = JamGim.MulaiJendelaObat(s.MalamKe);
             string pikir = s.ObatSudahDiberikan ? "Obat Ibu malam ini sudah kuberikan."
-                : s.MenitGim < mulai ? $"Belum waktunya. Obat Ibu diminum pukul {JamGim.Format(mulai)}."
+                : s.MenitGim < mulai ? (s.MalamKe == 6 ? "Nanti saja, ada keributan di luar." : "Belum waktunya. Aku beri obatnya setelah urusanku beres.")
                 : "Jam obat Ibu sudah lewat.";
             if (hud != null) hud.Pikir(pikir);
         }

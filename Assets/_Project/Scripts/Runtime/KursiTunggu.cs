@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace TheSending.Runtime
 {
-    // Malam 1, setelah foto paku: kursi samping ranjang Ibu menjadi tujuan IstirahatKursi (tidak ada lagi menunggu jam).
     public class KursiTunggu : Interaktif
     {
         [SerializeField] KartuTeks kartu;

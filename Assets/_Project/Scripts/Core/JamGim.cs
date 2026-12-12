@@ -7,9 +7,8 @@ namespace TheSending.Core
     public static class JamGim
     {
         public const float DetikNyataPerJamGim = 125f;
-        public const float DetikNyataPerJamGimMalam6 = 250f;   // K41-A: 18.00-21.00 sekitar 12,5 menit nyata
         public const float DetikNyataPerJamGimMalam7 = 250f;
-        public static float DetikPerJamGim(int malam) => malam == 6 ? DetikNyataPerJamGimMalam6 : malam == 7 ? DetikNyataPerJamGimMalam7 : DetikNyataPerJamGim;
+        public static float DetikPerJamGim(int malam) => malam == 7 ? DetikNyataPerJamGimMalam7 : DetikNyataPerJamGim;
         public const float MulaiProlog = 17 * 60 + 30f;
         public const float MulaiMalam = 18 * 60f;
         public const float Jam20 = 20 * 60f, Jam21 = 21 * 60f, Jam22 = 22 * 60f, Jam23 = 23 * 60f;
@@ -56,11 +55,11 @@ namespace TheSending.Core
         public static bool DalamJendelaObat(GameState s) =>
             s.MalamKe >= 1 && s.MenitGim >= MulaiJendelaObat(s.MalamKe) && s.MenitGim < AkhirJendelaObat(s.MalamKe);
 
-        // Momen obat dipicu cerita: Malam 1 saat langkah berikutnya Tidur (lemari bisa dibuka lebih awal), Malam 3-5 setelah semua tujuan wajib.
+        // Momen obat dipicu cerita: Malam 1 saat langkah berikutnya Tidur (lemari bisa dibuka lebih awal), Malam 3 setelah semua tujuan wajib.
         public static bool SaatnyaObat(GameState s) =>
             !s.ObatSudahDiberikan && s.MenitGim < Jam21
             && (s.MalamKe == 1 ? TujuanMalam.BerikutnyaBelumSelesai(s) == TujuanMalam.Tidur
-                : s.MalamKe >= 3 && s.MalamKe <= 5 && TujuanMalam.MalamSelesai(s));
+                : s.MalamKe == 3 && TujuanMalam.MalamSelesai(s));
 
         // Aktivitas (mandi, makan, dan sebagainya) memajukan jam tetapi tidak melompati jam obat; Malam 1 berhenti 23.00.
         public static void LompatAktivitas(GameState s, float menit)
@@ -74,7 +73,7 @@ namespace TheSending.Core
             Majukan(s, Math.Min(menit, batas - s.MenitGim));
         }
 
-        // Malam 4-5: nonton TV sampai keasikan (min. 21.15), tetapi selalu menyisakan 15 menit gim untuk obat.
+        // Malam 4-5: nonton TV sampai keasikan (min. 21.15); jika obat belum diberikan, jam dijepit 15 menit sebelum akhir jendela obat.
         public static void LompatNontonTv(GameState s)
         {
             float sasaran = Math.Max(s.MenitGim + 15f, Jam21 + 15f);

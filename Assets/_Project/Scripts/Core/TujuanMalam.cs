@@ -137,6 +137,8 @@ namespace TheSending.Core
             var id = BerikutnyaBelumSelesai(s);
             if (id == Tidur && !s.ObatSudahDiberikan && s.MenitGim < JamGim.AkhirJendelaObat(1))
                 return "Beri obat Ibu di kamarnya";
+            // Malam 2: Laras tidak mau ditemui sebelum obat selesai.
+            if (s.MalamKe == 2 && id == TenangkanLaras && !JamGim.ObatSelesai(s)) return "Beri obat Ibu di kamarnya";
             // Malam 4-5: selama jendela obat, obat didahulukan dari aktivitas rumah.
             if ((s.MalamKe == 4 || s.MalamKe == 5) && !s.ObatSudahDiberikan && JamGim.DalamJendelaObat(s))
                 return "Beri obat Ibu di kamarnya";

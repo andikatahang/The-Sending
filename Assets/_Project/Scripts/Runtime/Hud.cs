@@ -33,7 +33,7 @@ namespace TheSending.Runtime
         bool kerekanAktif;
         float kerekanProgres, kerekanKecepatan;
         readonly Queue<string> antrean = new Queue<string>();
-        bool obatSelesaiTerakhir;   // Perubahan.Jam datang tiap frame; baris tujuan hanya dihitung ulang saat status obat berubah
+        bool obatSelesaiTerakhir;   // Perubahan.Jam datang tiap frame hanya di Malam 7 (jam diam di malam lain); baris tujuan hanya dihitung ulang saat status obat berubah
         float sisaNotifikasi;
         string pesanTerakhir;   // pesan terakhir yang masuk antrean; null setelah semua selesai tampil
         PanelDialog panel;       // pikiran Raka tampil di panel dialog (K62); tanpa panel jatuh ke notifikasi

@@ -12,7 +12,6 @@ namespace TheSending.Tests
             Assert.AreEqual(PenentuEnding.TengahMalam, JamGim.TengahMalam);
         }
 
-
         [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)] [TestCase(5)] [TestCase(6)]
         public void JamBerhentiDiMalam0Sampai6(int malam)
         {
@@ -27,13 +26,6 @@ namespace TheSending.Tests
             var s = new GameState { MalamKe = 7, MenitGim = JamGim.MulaiMalam };
             JamGim.Maju(s, 250f);
             Assert.AreEqual(JamGim.MulaiMalam + 60f, s.MenitGim, 0.001f);
-        }
-
-        [Test]
-        public void LajuJamMalam6SetengahMalamLain()
-        {
-            Assert.AreEqual(250f, JamGim.DetikPerJamGim(6));
-            Assert.AreEqual(125f, JamGim.DetikPerJamGim(5));
         }
 
         // Semua tujuan Malam 1 sampai BukaLemari selesai: berikutnya Tidur.
@@ -78,18 +70,18 @@ namespace TheSending.Tests
             return s;
         }
 
-        [TestCase(3)] [TestCase(4)] [TestCase(5)]
-        public void SaatnyaObatMalam3Sampai5SetelahSemuaTujuan(int malam)
+        [Test]
+        public void SaatnyaObatMalam3SetelahSemuaTujuan()
         {
-            Assert.IsTrue(JamGim.SaatnyaObat(TujuanSelesai(malam, 19 * 60f)));
-            var s = new GameState { MalamKe = malam, MenitGim = 19 * 60f };
-            var daftar = new System.Collections.Generic.List<string>(TujuanMalam.DaftarWajib(malam));
+            Assert.IsTrue(JamGim.SaatnyaObat(TujuanSelesai(3, 19 * 60f)));
+            var s = new GameState { MalamKe = 3, MenitGim = 19 * 60f };
+            var daftar = new System.Collections.Generic.List<string>(TujuanMalam.DaftarWajib(3));
             for (int i = 0; i < daftar.Count - 1; i++) TujuanMalam.Selesaikan(s, daftar[i]);
             Assert.IsFalse(JamGim.SaatnyaObat(s));
         }
 
-        [TestCase(0)] [TestCase(2)] [TestCase(6)] [TestCase(7)]
-        public void SaatnyaObatTidakDiMalam0_2_6_7(int malam)
+        [TestCase(0)] [TestCase(2)] [TestCase(4)] [TestCase(5)] [TestCase(6)] [TestCase(7)]
+        public void SaatnyaObatTidakDiMalam0_2_4_5_6_7(int malam)
         {
             Assert.IsFalse(JamGim.SaatnyaObat(TujuanSelesai(malam, 19 * 60f)));
         }
@@ -192,7 +184,6 @@ namespace TheSending.Tests
             return s;
         }
 
-
         [Test]
         public void JamMalam1BerhentiDi23SebelumTidur()
         {
@@ -237,7 +228,6 @@ namespace TheSending.Tests
             JamGim.LompatNontonTv(s);
             Assert.AreEqual(akhir, s.MenitGim);
         }
-
 
         [Test]
         public void WiryoDatangLangsungSetelahAksara()

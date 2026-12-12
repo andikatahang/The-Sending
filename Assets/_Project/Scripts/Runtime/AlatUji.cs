@@ -33,7 +33,7 @@ namespace TheSending.Runtime
             var gm = GameManager.Instance;
             var kb = Keyboard.current;
             if (gm == null || kb == null) return;
-            info.text = $"UJI  Malam {gm.State.MalamKe}  Kondisi Ibu {gm.State.KondisiIbu}  [F5] simpan  [F6] jam +30 menit  [F9] tertangkap";
+            info.text = $"UJI  Malam {gm.State.MalamKe}  Kondisi Ibu {gm.State.KondisiIbu}  Jam {JamGim.Format(gm.State.MenitGim)}  [F5] simpan  [F6] jam +30 menit  [F9] tertangkap";
             if (gm.Dijeda) return;
 
             if (kb.f5Key.wasPressedThisFrame)
