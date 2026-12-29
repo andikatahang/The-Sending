@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# bash cek.sh A3 A4 ...  -> bangun + cek + render paralel (4 proses), lalu lembar "$KEL/lembar.png" (9 per lembar)
+D="$(cygpath -m "$(cd "$(dirname "$0")" && pwd)")"; KEL="${KEL:-$(cygpath -m "$TEMP")/aud/petak}"; mkdir -p "$KEL"; P=4; a=("$@"); BL="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+for ((p=0;p<P;p++)); do b=(); for ((i=p;i<${#a[@]};i+=P)); do b+=("${a[i]}"); done; [ ${#b[@]} -gt 0 ] && "$BL" -b --factory-startup -P "$D/cek.py" -- "$KEL" "${b[@]}" 2>&1 | grep -E "^CEK|^GAGAL|Error" & done; wait
+n=0; for ((i=0;i<${#a[@]};i+=9)); do n=$((n+1)); s="${a[*]:i:9}"; k=$(( (${#a[@]}-i>9?9:${#a[@]}-i) )); T=$(mktemp -d); "/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --user-data-dir="$(cygpath -m "$T")" --allow-file-access-from-files --hide-scrollbars --no-first-run --window-size=1740,$(( (k+2)/3*445+10 )) --screenshot="$KEL/lembar$n.png" "file:///${D// /%20}/petak.html?$KEL|${s// /,}|$RANDOM" >/dev/null 2>&1; rm -rf "$T"; done; echo "$n lembar di $KEL"
