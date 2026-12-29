@@ -1,13 +1,15 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using TheSending.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 
 namespace TheSending.Runtime
 {
-    // Scene_MainMenu: peringatan konten dulu, lalu Lanjutkan / Mulai Baru / Daftar Ending / Pengaturan / Keluar.
+    // Scene_MainMenu: intro dan peringatan konten dulu (sekali per sesi), lalu Lanjutkan / Mulai Baru / Daftar Ending / Pengaturan / Keluar.
     public class MenuUtama : MonoBehaviour
     {
         // Topik dari GDD (darah, paku, kekerasan massa, kematian; nama fiksi; ritual bukan panduan). Susunan kalimat oleh pengembang.
@@ -15,11 +17,12 @@ namespace TheSending.Runtime
             "Gim ini memuat darah, paku, kekerasan massa, dan kematian.\n\n" +
             "Seluruh nama desa dan tokoh adalah fiksi.\nRitual dalam gim tidak disajikan sebagai panduan nyata.";
 
+        const string Tagline = "Tujuh malam sebelum hari lahir Ibu";
         static readonly Color TeksRedup = new Color32(0xCD, 0xBF, 0x9F, 255);
 
         [SerializeField] PanelPengaturan pengaturan;
 
-        VisualElement menu, layarPeringatan, layarKonfirmasi, layarEnding, kartuEnding;
+        VisualElement intro, menu, layarPeringatan, layarKonfirmasi, layarEnding, kartuEnding;
         Button tombolMengerti, tombolLanjutkan, tombolMulaiBaru, tombolBatal, tombolKembali;
         Label pesan, jumlahEnding;
         FontAsset syne;
@@ -38,7 +41,7 @@ namespace TheSending.Runtime
             judul.style.fontSize = 120;
             judul.style.letterSpacing = 6;
             judul.style.unityTextOutlineWidth = 3;
-            var tagline = UiTk.Teks(menu, "Tujuh malam sebelum hari lahir Ibu", "tangan");
+            var tagline = UiTk.Teks(menu, Tagline, "tangan");
             tagline.style.position = Position.Absolute;
             tagline.style.left = tagline.style.right = 0;
             tagline.style.top = Length.Percent(33);
@@ -256,7 +259,7 @@ namespace TheSending.Runtime
                 enabled = false;
                 return;
             }
-            PutarLatar("MenuSuasanaMalam", "Ambience", 1f);
+            PutarLatar("MenuSuasanaMalam", "Ambience", 0.15f);   // jauh di bawah musik (kedua file sama kerasnya)
             PutarLatar("LobbyMusic", "Music", 0.35f);
             tombolLanjutkan.style.display = gm.AdaSave ? DisplayStyle.Flex : DisplayStyle.None;
             if (gm.PeringatanSudahTampil)
@@ -264,6 +267,63 @@ namespace TheSending.Runtime
                 FokusMenu();
                 return;
             }
+            StartCoroutine(Intro());
+        }
+
+        // Layar hitam di atas menu: judul, tagline, lalu nama studio; sesudahnya peringatan konten. Spasi melewatinya (Update).
+        IEnumerator Intro()
+        {
+            menu.SetEnabled(false);
+            intro = Penuh(menu.parent, PickingMode.Position);
+            intro.style.backgroundColor = Color.black;
+            var pembuka = Tengah(intro);
+            var judul = UiTk.Teks(pembuka, "The Sending", "judul-besar");
+            judul.style.fontSize = 120;
+            judul.style.letterSpacing = 6;
+            judul.style.unityTextOutlineWidth = 3;
+            var tagline = UiTk.Teks(pembuka, Tagline, "tangan");
+            tagline.style.marginTop = 24;
+            tagline.style.fontSize = 36;
+            tagline.style.color = TeksRedup;
+            var studio = UiTk.Teks(Tengah(intro), "GameLog Studio", "judul-besar");
+            judul.style.opacity = tagline.style.opacity = studio.style.opacity = 0f;
+
+            yield return null;   // frame pemuatan scene tidak ikut dihitung
+            yield return new WaitForSecondsRealtime(3f);
+            yield return Pudar(judul, 0f, 1f);
+            yield return new WaitForSecondsRealtime(2f);
+            yield return Pudar(tagline, 0f, 1f);
+            yield return new WaitForSecondsRealtime(3f);
+            pembuka.style.display = DisplayStyle.None;
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Pudar(studio, 0f, 1f);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return Pudar(studio, 1f, 0f);
+            SelesaiIntro();
+        }
+
+        VisualElement Tengah(VisualElement induk)
+        {
+            var v = Penuh(induk, PickingMode.Ignore);
+            v.style.alignItems = Align.Center;
+            v.style.justifyContent = Justify.Center;
+            return v;
+        }
+
+        static IEnumerator Pudar(VisualElement v, float dari, float ke)
+        {
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime)
+            {
+                v.style.opacity = Mathf.Lerp(dari, ke, t);
+                yield return null;
+            }
+            v.style.opacity = ke;
+        }
+
+        void SelesaiIntro()
+        {
+            intro.RemoveFromHierarchy();
+            intro = null;
             Tampilkan(layarPeringatan, tombolMengerti);
         }
 
@@ -285,6 +345,13 @@ namespace TheSending.Runtime
 
         void Update()
         {
+            if (intro != null)
+            {
+                if (Keyboard.current == null || !Keyboard.current.spaceKey.wasPressedThisFrame) return;
+                StopAllCoroutines();
+                SelesaiIntro();
+                return;
+            }
             var gm = GameManager.Instance;
             if (gm == null || !gm.Kontrol.JedaMenu.WasPressedThisFrame()) return;
             if (pengaturan != null && pengaturan.Terbuka) pengaturan.Tutup();

@@ -283,6 +283,14 @@ namespace TheSending.Runtime
             antreanPikir.Enqueue(baris);
         }
 
+        // Membuang pikiran yang diantre dan menutup yang sedang tampil (koroutin yang menunggunya lanjut), supaya pikiran berikutnya langsung tampil.
+        public void BuangPikiran()
+        {
+            antreanPikir.Clear();
+            pikirTerakhir = null;
+            if (panel != null) panel.TutupTanpaJeda();
+        }
+
         // Untuk koroutin sutradara: tampil segera setelah panel bebas, juga selama adegan sutradara itu sendiri.
         public IEnumerator PikirDanTunggu(params string[] baris)
         {

@@ -9,7 +9,7 @@ namespace TheSending.Runtime
     // tutorial jalan/lari/senter, azan dan kabut turun, Bu Sumi di jendela, sampai pintu rumah.
     public class AlurProlog : MonoBehaviour
     {
-        public const float KabutSebelumMagrib = 0.02f, DetikKabutTurun = 20f, DetikAzan = 5f, DetikPudarAzan = 0.5f;
+        public const float KabutSebelumMagrib = 0.02f, KabutJendela = 0.06f, DetikKabutTurun = 6f, DetikAzan = 5f, DetikPudarAzan = 0.5f;
         // Nama SignalAsset di Timeline Prolog (PembuatDesa memakai konstanta yang sama).
         public const string SinyalMotorPergi = "MotorPergi", SinyalTiraiDitutup = "TiraiDitutup";
 
@@ -48,6 +48,7 @@ namespace TheSending.Runtime
                 pemicuMonolog[n] = () => { if (!sudahMonolog[n]) { sudahMonolog[n] = true; hud.Pikir(teksMonolog[n]); } };
                 zonaMonolog[n].Masuk += pemicuMonolog[n];
             }
+            if (zonaMonolog.Length > 0) zonaMonolog[^1].Masuk += MulaiKabut;   // zona terakhir = jembatan (z 50), tepat sesudah kebun bambu
             pintuRumah.Ditekan += SaatPintu;
             timelineOjek.Sinyal += SaatSinyal;
             timelineBuSumi.Sinyal += SaatSinyal;
@@ -59,6 +60,7 @@ namespace TheSending.Runtime
             zonaAzan.Masuk -= SaatZonaAzan;
             zonaBuSumi.Masuk -= SaatZonaBuSumi;
             for (int i = 0; i < zonaMonolog.Length; i++) zonaMonolog[i].Masuk -= pemicuMonolog[i];
+            if (zonaMonolog.Length > 0) zonaMonolog[^1].Masuk -= MulaiKabut;
             pintuRumah.Ditekan -= SaatPintu;
             timelineOjek.Sinyal -= SaatSinyal;
             timelineBuSumi.Sinyal -= SaatSinyal;
@@ -100,19 +102,15 @@ namespace TheSending.Runtime
 
         IEnumerator Pembuka()
         {
-            // Telepon: layar hitam (dari Start) 2 detik, dering dua kali, percakapan teks putih, hitam 2 detik; Spasi melewati jeda.
+            // Telepon: layar hitam (dari Start) 2 detik, dering sekali, percakapan teks putih, hitam 2 detik; Spasi melewati jeda.
             adegan.Mulai(bidikGapura);
             try
             {
                 yield return Tahan(2f);
                 if (suaraDering != null)
                 {
-                    for (int i = 0; i < 2; i++)
-                    {
-                        suaraDering.Putar();
-                        yield return Tahan(suaraDering.Durasi);
-                        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) break;   // satu Spasi melewati kedua dering
-                    }
+                    suaraDering.Putar();
+                    yield return Tahan(suaraDering.Durasi);
                     suaraDering.Hentikan();   // dering yang dilewati Spasi tidak menumpuk dengan dialog
                 }
                 yield return dialog.MulaiDanTunggu(dialogTelepon, telepon: true);
@@ -149,8 +147,15 @@ namespace TheSending.Runtime
             sudahAzan = true;
             suaraAzan.Putar();
             StartCoroutine(AzanSingkat());
-            kabutTurun = StartCoroutine(KabutTurun());
-            hud.Pikir("Azan magrib. Sudah magrib rupanya.", "Kabutnya cepat sekali turun. Semoga Ibu baik-baik saja. Aku harus bergegas.");
+            MulaiKabut();   // biasanya sudah mulai di jembatan
+            hud.BuangPikiran();   // pikiran zona sebelumnya tidak menunda pikiran soal kabut
+            hud.Pikir("Kabutnya makin tebal, jalannya hampir tidak kelihatan. Senter harus tetap menyala.",
+                "Sudah magrib rupanya. Semoga Ibu baik-baik saja. Aku harus bergegas.");
+        }
+
+        void MulaiKabut()
+        {
+            if (kabutTurun == null) kabutTurun = StartCoroutine(KabutTurun());
         }
 
         // Hanya awal azan yang terdengar (keputusan tim), lalu memudar.
@@ -180,13 +185,20 @@ namespace TheSending.Runtime
         // Game Story: sosok perempuan tua di balik jendela menatap Raka, lalu menutup tirai.
         IEnumerator BuSumiDiJendela()
         {
+            hud.BuangPikiran();   // pikiran zona sebelumnya tidak menunda pikiran sesudah adegan
+            if (kabutTurun != null) StopCoroutine(kabutTurun);   // tanpa ini kabut terus ditulis tiap frame selama adegan
+            RenderSettings.fogDensity = KabutJendela;            // siluet di jendela tetap terbaca
             adegan.Mulai(bidikJendela);
             try
             {
                 yield return timelineBuSumi.PutarDanTunggu();   // kamera mendekat; sinyal TiraiDitutup pada 2,5 detik
                 TutupTirai();                                   // cadangan jika sinyal tidak terpicu
             }
-            finally { adegan.Selesai(); }
+            finally
+            {
+                adegan.Selesai();
+                RenderSettings.fogDensity = kabutAkhir;
+            }
             yield return hud.PikirDanTunggu("Rumah itu... rumah Bu Sumi. Tadi dia menatapku?",
                 "Kenapa langsung ditutup tirainya? Ah, sudahlah. Ibu menunggu, aku harus cepat pulang.");
         }
