@@ -92,6 +92,7 @@ Gim horor puzzle 3D first person tentang santet di desa Jawa. Unity 6000.6.4f1 (
 - **Teks dialog dan jurnal** ada di skrip pembuat data (`PembuatDataFase1`–`7`), bukan disunting di Inspector; setelah mengubahnya jalankan The Sending > Perbarui Aset (aset diperbarui di tempat, GUID tetap). Pembuat menolak teks kosong, penanda `[[...]]`, dan kode efek yang salah.
 - **Aset pengganti** di `Art/Materials/Pengganti/`, `Prefabs/Pengganti/`, `Audio/SFX/`, `Audio/Music/`. Skrip tidak menimpa file yang ada. Benda di scene = objek logika (collider + skrip) dengan prefab visual sebagai anak.
 - **Desain ulang objek (29 Des):** visual 60 prefab `Pengganti` dan 17 objek di scene (sanggar, labirin, sawah, atap, bak, meja dapur, tangan dan barang di tangan, dan lainnya) memakai model Blender di `Art/Models/DesainUlang/` (anak `Model`; objek balok lama tinggal collider, jangan dihapus). Daftar dan catatan pemasangan: `docs/aset/redesain/DAFTAR.md`.
+- **Isi rumah keluarga (29 Des):** perabot dan hiasan baru ada di `RumahKeluarga/IsiRumah` per ruangan (hiasan saja, boleh digeser, tidak dirujuk skrip). Dinding, lantai, dan plafon tetap objek dan collider lama dengan mesh `DesainUlang/Rumah/DindingRumah.asset`.
 - **Perbarui Aset** (menu The Sending > Perbarui Aset, batchmode `bash tools/perbarui-aset.sh`) hanya membuat/memperbarui aset buatan skrip: gaya PSX (aset URP/Volume), aset pengganti, prefab props Asli baru, ikon barang, prefab tangan, data dialog/jurnal. Aset yang sudah ada diperbarui di tempat atau dilewati; scene, `Timeline/`, dan `Prefabs/Dekor/` tidak disentuh.
 - Batchmode lewat `tools/run-editmode-tests.sh` dan `tools/perbarui-aset.sh [Metode]` memulihkan `ProjectSettings.asset` sendiri (jika tadinya bersih). Untuk perintah Unity lain: `git diff --quiet ProjectSettings/ProjectSettings.asset || git checkout -- ProjectSettings/ProjectSettings.asset` (batchmode menghapus define `SENTIS_ANALYTICS_ENABLED`; penghapusan itu tidak di-commit).
 - **Prefab dekor:** enam prefab `Prefabs/Dekor/Dekor_<Scene>.prefab` masih ada di scene sebagai wadah dekor. Dekor boleh disunting langsung di scene (override tersimpan di scene) atau di Prefab Mode; Apply tidak wajib lagi.
@@ -955,6 +956,21 @@ Prasyarat: buka editor di cabang `finishing-7`. Catat nomor butir yang gagal.
 
 Hasil cek: belum dicek (menunggu tim).
 
+## Daftar Cek Play Mode Desain Ulang Rumah Keluarga (dikerjakan tim)
+
+Prasyarat: buka editor di cabang `finishing-7`. Catat nomor butir yang gagal.
+
+1. Luar, teras, dan setiap ruangan tampil seperti `docs/aset/preview/rumah-5-di-unity.png`; tidak ada kain hitam, benda melayang, atau dinding berkedip.
+2. Raka bisa berjalan di semua ruangan, teras, dan pekarangan tanpa tersangkut perabot baru.
+3. Panel daun pintu ikut berayun di semua pintu, termasuk pintu Laras Malam 5.
+4. Sosok Malam 2, 3, dan 4 berpatroli dan mengejar tanpa macet di perabot baru.
+5. Semua benda cerita bisa dibidik: mangkuk dan kalender, laci, stop kontak, saka dan paku, benda ritual, sapu, TV.
+6. Cutscene dan bidikan: Ibu terlihat jelas di balik kelambu (Malam 1, 3, 6, 7), tamu di teras (Malam 2, 3, 4), makan di sofa, TV Malam 4 dan 5.
+7. Ukiran 2003 di blandar tetap terbaca dengan senter dari sisi dapur.
+8. FPS di dalam rumah dan di teras, terutama di laptop Windows.
+
+Hasil cek: belum dicek (menunggu tim).
+
 ## Log Progres
 
 - **2026-11-15:** Brainstorming selesai. Dokumen desain ditulis, repo git dibuat. Berikutnya: rencana implementasi Fase 0.
@@ -992,3 +1008,4 @@ Hasil cek: belum dicek (menunggu tim).
 - **2026-12-29:** Finishing 8 selesai di kode (di cabang `finishing-7`, feedback `docs/testing-v3.md` butir 6–11): volume suasana menu, intro gim, dering Prolog 1x, kabut tebal sejak jembatan, pikiran Bu Sumi tepat setelah adegan (`Hud.BuangPikiran`), pamitan ke Ibu di awal Malam 1. 510 EditMode test lulus. Menunggu cek Play Mode Finishing 8; build Windows belum dibuat ulang.
 - **2026-12-29:** Desain ulang objek tahap 1 (di cabang `finishing-7`): 60 prefab `Pengganti` memakai model Blender ringan, api partikel untuk anglo, obor, dan lilin, animasi jalan anjing Pakde, ukuran dan arah obor warga dibetulkan, 15 ikon barang dibuat ulang. Scene tidak diubah. 510 EditMode test lulus. Menunggu cek Play Mode.
 - **2026-12-29:** Desain ulang objek tahap 2 (di cabang `finishing-7`): 17 objek di scene, tangan pemain, dan barang di tangan memakai model baru; 1.240 batang labirin Watuireng digabung menjadi 51 objek; lantai kamar Ibu benar-benar berlubang di bawah papan. Collider lama tetap. 510 EditMode test lulus. Menunggu cek Play Mode; build Windows belum dibuat ulang.
+- **2026-12-29:** Desain ulang rumah keluarga (di cabang `finishing-7`): teras, tujuh ruangan, dan pekarangan `Scene_Desa` diisi perabot dan hiasan rumah Indonesia (sekitar 87 ribu segitiga, model Blender), dinding, lantai, dan plafon berganti cat, ubin, dan triplek. Denah, collider lama, dan benda cerita tetap; jalur NavMesh dan titik bidik dibandingkan sebelum dan sesudah: tidak ada yang putus atau tertutup. 510 EditMode test lulus. Menunggu cek Play Mode; FPS belum diukur dan build Windows belum dibuat ulang.

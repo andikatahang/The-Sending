@@ -151,11 +151,23 @@ Alur status: belum ada preview > menunggu pilihan > disetujui > model jadi > ter
 | E15 | Sanggar Wiryo (`SanggarWiryo`) | Watuireng | kotak beratap datar | rumah gedek tua, tiang kayu, atap genteng miring | 860 x 660 x 280 | 1 | model jadi (`hasil-E2.png`, 2156 segitiga), terpasang di scene, menunggu cek Play Mode |
 | E16 | Sawah dan pematang (`PematangSawah`) | Watuireng | lembar hijau datar | pematang tanah, air, rumpun padi | 3220 x 7000 x 16 | 2 | model jadi (`hasil-E2.png`, 860 segitiga), terpasang di scene, menunggu cek Play Mode |
 
+## Rumah keluarga (`Scene_Desa`)
+
+Rancangan: `docs/aset/preview/rumah-1-luar.png` sampai `rumah-4-malam.png`; hasil di Unity: `rumah-5-di-unity.png`. Terpasang di scene, menunggu cek Play Mode.
+
+- **Isi baru** ada di `RumahKeluarga/IsiRumah`, satu anak per ruangan (`Rumah_luar`, `_tengah`, `_raka`, `_ibu`, `_laras`, `_mandi`, `_dapur`, `_gudang`). Setiap perabot adalah anak sendiri dan boleh digeser. Hiasan dinding (jendela tempel, lubang angin, lis) digabung menjadi `Pasangan__<ruang>`, gorden menjadi `Gorden__<ruang>`. Semuanya hiasan, tidak dirujuk skrip mana pun.
+- **Dinding, lantai, plafon** tetap objek lama dengan collider lama; hanya mesh (`Art/Models/DesainUlang/Rumah/DindingRumah.asset`) dan materialnya yang baru. Jika Scale-nya diubah, cat dan ubinnya ikut melar.
+- **Collider baru** hanya pada 31 perabot besar, bale-bale teras, dan kandang ayam. Denah, pintu, saka, blandar, papan lantai, dan benda cerita tidak berubah.
+- **Panel daun pintu** adalah anak `Panel` pada engsel pintunya, jadi ikut berayun.
+- **Dimatikan, bukan dihapus:** `JamDinding` ruang tengah, `Table_and_Chair` teras, `pd4`, `AtapEmper`, dan gambar lama kelima `Kalender` (objek kliknya tetap hidup).
+- **Material kain** (`DU_Motif*`, `DU_PaletKain`, `DU_DaunLebar`) memakai mesh dua lapis. Jangan memakai Render Face Both: URP tidak membalik normal, sehingga sisi belakang tampil hitam.
+- **Sumber:** `docs/aset/blender/rumah/` (`rancang.py`, `ekspor_rumah.py`, `tekstur_rumah.py`).
+
 ## Tidak masuk daftar
 
 - **Tokoh manusia** (Raka, Laras, Ibu, Bu Sumi, Mbah Wiryo, Pakde, Bidan, warga, dan lainnya): memakai model dasar unduhan `tokoh-dasar`; hanya tekstur dan tambahan kecil (balok) yang dibuat Claude.
 - **Model unduhan** di `Art/ThirdParty` (sofa, kulkas, kompor, sumur, pocong, pintu, mobil, dan lainnya), termasuk rumah Bu Sumi dan rumah Pakde dari luar yang sebagian memakai paket itu.
-- **Bagian bangunan yang memang datar:** dinding, lantai, plafon, kusen, tanah, jalan.
+- **Bagian bangunan yang memang datar** di luar rumah keluarga: dinding, lantai, plafon, kusen, tanah, jalan.
 - **Partikel** api besar dan asap Malam 6: efek Unity, bukan model.
 - **Hanya untuk gambar Daftar Ending:** `Cermin`, `Payung`. **Dimatikan di scene:** `Lontar`.
 - **Prefab pengganti yang sudah tidak dipakai** karena ada model unduhannya (`Sofa`, `Gembok`, `Tang`, `Linggis`, dan lainnya).
