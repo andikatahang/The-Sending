@@ -6,7 +6,7 @@ namespace TheSending.Runtime
 {
     // Sutradara Malam 2 (Game Story, Malam 2): kompas di kamar Ibu, papan kopong, kunci gudang dari laci, Sosok Santet
     // di celah gudang, boneka (M1), puzzle aksara, weton Ibu dan hitung mundur, Mbah Wiryo dan pilihannya, lalu sekuens
-    // bersembunyi pertama sampai kamar Raka. Obat (PemberiObat, JadwalObat), kursi tunggu, linggis (AmbilBarang),
+    // bersembunyi pertama sampai kamar Raka. Obat (PemberiObat, JadwalObat), linggis (AmbilBarang),
     // papan (PapanLantai), boneka di kotak (BonekaDiKotak), dan tempat sembunyi berjalan sendiri.
     public class AlurMalam2 : MonoBehaviour
     {

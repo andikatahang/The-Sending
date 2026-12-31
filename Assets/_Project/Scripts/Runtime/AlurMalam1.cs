@@ -131,8 +131,10 @@ namespace TheSending.Runtime
             yield return kartu.StartCoroutine(kartu.Tampilkan(
                 "Malam 1: Paku Pertama",
                 "Malam Rabu Wage\n\nTujuan: Mengenal rumah, memberi obat, dan mencari tahu apa yang terjadi", 5f));
-            hud.Tampilkan("Obat Ibu harus diberikan pukul 21.00. Lihat jam di kanan atas.");
             sibuk = false;
+            if (!TujuanMalam.Sudah(st, TujuanMalam.TaruhTas))   // Raka masih di samping ranjang Ibu
+                yield return hud.PikirDanTunggu("Ya sudah, aku simpan tas dan bebersih dulu ya, Bu.");
+            hud.Tampilkan("Obat Ibu diberikan malam nanti, sesudah urusan rumah beres.");   // jam tidak tampil di HUD sebelum Malam 7
         }
 
         void Update()
@@ -147,6 +149,11 @@ namespace TheSending.Runtime
             {
                 obatDiumumkan = true;
                 hud.Pikir("Ibu sudah minum obat. Aku istirahat sebentar di kamarku.");
+            }
+            if (JamGim.SaatnyaObat(s))   // semua langkah sebelum tidur selesai
+            {
+                if (!dialog.Terbuka && !hud.PikiranMenunggu) StartCoroutine(MomenObat(s));
+                return;
             }
             if (!TujuanMalam.Sudah(s, TujuanMalam.Cutscene23))
             {
@@ -206,7 +213,8 @@ namespace TheSending.Runtime
             else if (id == TujuanMalam.BereskanMangkuk && SemuaTerisi(mangkukDapur))
             {
                 TujuanMalam.Selesaikan(s, TujuanMalam.BereskanMangkuk);
-                hud.Pikir("Lemari Bapak di kamar Ibu masih digembok. Mungkin ada catatan Bapak di dalamnya. Aku coba buka.");
+                if (!TujuanMalam.Sudah(s, TujuanMalam.BukaLemari))
+                    hud.Pikir("Kata Laras, lemari Bapak di kamar Ibu harus dibuka. Aku lihat sekarang.");
             }
         }
 
@@ -286,10 +294,26 @@ namespace TheSending.Runtime
         {
             var s = GameManager.Instance.State;
             if (!TujuanMalam.Sudah(s, TujuanMalam.BukaLemari))
-                hud.Pikir("Jangan tidur dulu. Lemari Bapak di kamar Ibu belum kubuka. Kodenya tahun rumah ini berdiri.");
+                hud.Pikir("Jangan tidur dulu. Lemari Bapak di kamar Ibu belum kubuka. Kodenya pasti di tempat gelap, aku senter sekeliling rumah.");
             else if (!JamGim.ObatSelesai(s))
-                hud.Pikir("Nanti dulu. Obat Ibu jam sembilan, aku tunggu sampai Ibu minum obat.");
+                hud.Pikir("Nanti dulu. Obat Ibu belum kuberikan.");
             else StartCoroutine(Tidur());
+        }
+
+        // Desain 2026-12-12: jam Malam 0-6 berhenti; cerita memajukannya ke 21.00 (JadwalObat lalu mengingatkan lewat HP).
+        // Sekali per malam: sesudahnya jam 21.00 sehingga SaatnyaObat false.
+        IEnumerator MomenObat(GameState s)
+        {
+            sibuk = true;
+            adegan.Mulai();
+            try
+            {
+                JamGim.Majukan(s, JamGim.Jam21 - s.MenitGim);
+                yield return kartu.StartCoroutine(kartu.Kedip(2f));
+            }
+            finally { adegan.Selesai(); }
+            yield return hud.PikirDanTunggu("Sudah jam sembilan. Waktunya obat Ibu.");
+            sibuk = false;
         }
 
         IEnumerator Tidur()

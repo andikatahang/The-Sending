@@ -136,17 +136,20 @@ namespace TheSending.Core
             }
             var id = BerikutnyaBelumSelesai(s);
             if (id == Tidur && !s.ObatSudahDiberikan && s.MenitGim < JamGim.AkhirJendelaObat(1))
-                return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(1))} di kamarnya";
+                return "Beri obat Ibu di kamarnya";
+            // Malam 2: Laras tidak mau ditemui sebelum obat selesai.
+            if (s.MalamKe == 2 && id == TenangkanLaras && !JamGim.ObatSelesai(s)) return "Beri obat Ibu di kamarnya";
             // Malam 4-5: selama jendela obat, obat didahulukan dari aktivitas rumah.
             if ((s.MalamKe == 4 || s.MalamKe == 5) && !s.ObatSudahDiberikan && JamGim.DalamJendelaObat(s))
-                return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";
+                return "Beri obat Ibu di kamarnya";
+            if (id == BukaLemari && s.LemariDicoba) return "Cari kode gembok: periksa benda di rumah, senter tempat yang gelap";
             if (id == CabutPaku)
                 return s.MediaDitemukan[Kode.M2]
                     ? "Ambil tang di gudang, lalu cabut tujuh paku sesuai urutan hari"
                     : "Ketuk keempat tiang kayu besar di ruang tengah [E], cari yang bunyinya kosong";
             if (id != null) return Teks(id);
             if (s.MalamKe < 1 || s.MalamKe > 6 || JamGim.ObatSelesai(s)) return "";
-            return $"Beri obat Ibu pukul {JamGim.Format(JamGim.MulaiJendelaObat(s.MalamKe))} di kamarnya";
+            return "Beri obat Ibu di kamarnya";
         }
 
         // Baris tujuan HUD di Watuireng (AlurWatuireng): mengikuti langkah sanggar sampai kejaran Wiryo.

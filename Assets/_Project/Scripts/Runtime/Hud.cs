@@ -33,7 +33,7 @@ namespace TheSending.Runtime
         bool kerekanAktif;
         float kerekanProgres, kerekanKecepatan;
         readonly Queue<string> antrean = new Queue<string>();
-        bool obatSelesaiTerakhir;   // Perubahan.Jam datang tiap frame; baris tujuan hanya dihitung ulang saat status obat berubah
+        bool obatSelesaiTerakhir;   // Perubahan.Jam datang tiap frame hanya di Malam 7 (jam diam di malam lain); baris tujuan hanya dihitung ulang saat status obat berubah
         float sisaNotifikasi;
         string pesanTerakhir;   // pesan terakhir yang masuk antrean; null setelah semua selesai tampil
         PanelDialog panel;       // pikiran Raka tampil di panel dialog (K62); tanpa panel jatuh ke notifikasi
@@ -44,6 +44,8 @@ namespace TheSending.Runtime
         readonly HashSet<string> barangLama = new HashSet<string>();
 
         public void TampilkanBarIbu() => barIbuDipanggil = true;
+        // Pikiran diantre yang belum terbuka: sutradara menunggu sebelum memulai momen otomatis (urutan tetap).
+        public bool PikiranMenunggu => antreanPikir.Count > 0;
         // Barang di tangan kanan Raka (kotak hotbar terpilih); null = tangan kosong atau scene tanpa tangan.
         public string Dipegang => tangan != null ? tangan.Genggaman.Dipegang : null;
 
@@ -281,6 +283,14 @@ namespace TheSending.Runtime
             antreanPikir.Enqueue(baris);
         }
 
+        // Membuang pikiran yang diantre dan menutup yang sedang tampil (koroutin yang menunggunya lanjut), supaya pikiran berikutnya langsung tampil.
+        public void BuangPikiran()
+        {
+            antreanPikir.Clear();
+            pikirTerakhir = null;
+            if (panel != null) panel.TutupTanpaJeda();
+        }
+
         // Untuk koroutin sutradara: tampil segera setelah panel bebas, juga selama adegan sutradara itu sendiri.
         public IEnumerator PikirDanTunggu(params string[] baris)
         {
@@ -473,6 +483,7 @@ namespace TheSending.Runtime
             AturPrompt(pemain != null && pemain.Bersembunyi ? "[E] Keluar     [Spasi] Tahan napas"
                 : interaksi != null && interaksi.Sasaran != null ? $"[E] {interaksi.Sasaran.Prompt}" : "");
             jam.text = JamGim.Format(s.MenitGim);
+            jam.style.display = s.MalamKe == 7 ? DisplayStyle.Flex : DisplayStyle.None;   // Malam 0-6: jam mengikuti cerita, tidak tampil
             malam.text = s.MalamKe >= 1 ? KalenderJawa.JudulMalam(s.MalamKe) : "";
             malam.style.display = malam.text.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
 

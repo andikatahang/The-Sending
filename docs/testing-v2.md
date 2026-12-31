@@ -261,6 +261,7 @@ Dari gambar itu hanya karakter laras yang terlihat, sedangkan karakter raka tida
 35. Aku pengen ubah kata kata "Ending Sejati" menjadi "Ending Terbaik"
 36. Aku pengen kabut lebih tebal dan jarak pandang lebih pendek, jadi pemain benar benar harus mengandalkan senter ketika keluar rumah
 37. Aku pengen tantangan di akhir dibuat lebih sulit, jadi saat dikejar mbah wiryo, pemain melewati labirin hutan bambu yang hampir menutupi jalan langsung menuju pintu belakang, jadi pemain harus mencari jalan seperti labirin hutan bambu
+38
 
 ## Suntingan teks
 

@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace TheSending.EditorTools
+{
+    // Sekali jalan: potret ruangan dan ekspor rumah keluarga ke OBJ untuk rancangan di Blender. Scene tidak disimpan.
+    public static class EksporRumah
+    {
+        static string kel; const int W = 640, H = 420;
+        static string N(float f) => f.ToString("0.####", CultureInfo.InvariantCulture);
+
+        public static void Jalankan()
+        {
+            kel = Environment.GetEnvironmentVariable("HASIL_UJI");
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Scene_Desa.unity");
+            RenderSettings.fog = false; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = Color.white * .55f;
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include).Where(t => t.name == "Tangan").ToArray()) t.gameObject.SetActive(false);
+            var o = new Vector3(0f, .02f, 100f);
+            var foto = new (string, Vector3, Vector3)[] {
+                ("luar", new(-7f, 2.2f, -11f), new(1f, 1.8f, 0f)), ("teras", new(4.6f, 1.6f, -3.4f), new(-1.5f, 1.1f, 0f)),
+                ("tengah", new(4f, 1.8f, .6f), new(-1.5f, .9f, 8f)), ("tengah2", new(-2.5f, 1.8f, 9f), new(3f, .9f, 1f)),
+                ("raka", new(-3.4f, 1.8f, 5f), new(-6.3f, .7f, .8f)), ("ibu", new(-3.4f, 1.8f, 5.9f), new(-6.3f, .7f, 9f)), ("laras", new(4.9f, 1.8f, 5.9f), new(7.8f, .7f, 9f)),
+                ("mandi", new(4.9f, 1.8f, 5f), new(7.8f, .7f, .8f)), ("dapur", new(3.9f, 1.8f, 13f), new(-4.5f, .8f, 10.3f)), ("dapur2", new(-6.4f, 1.8f, 9.9f), new(2f, .8f, 13f)),
+                ("gudang", new(4.9f, 1.8f, 9.9f), new(8f, .7f, 13f)), ("belakang", new(5.5f, 2.2f, 21f), new(-2f, 1.4f, 13.5f)) };
+            var lembar = new Texture2D(3 * W, 4 * H, TextureFormat.RGB24, false) { hideFlags = HideFlags.HideAndDontSave };
+            for (int i = 0; i < foto.Length; i++)
+            {
+                var cam = new GameObject("Kam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.45f, .5f, .58f); cam.fieldOfView = 68f; cam.nearClipPlane = .03f; cam.farClipPlane = 150f;
+                cam.transform.position = o + foto[i].Item2; cam.transform.LookAt(o + foto[i].Item3);
+                var l = new GameObject("L").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = .5f; l.transform.rotation = cam.transform.rotation * Quaternion.Euler(25f, 30f, 0f);
+                var rt = new RenderTexture(W, H, 24, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB); cam.targetTexture = rt; cam.Render(); cam.Render(); RenderTexture.active = rt;
+                var t = new Texture2D(W, H, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, W, H), 0, 0); lembar.SetPixels(i % 3 * W, lembar.height - (i / 3 + 1) * H, W, H, t.GetPixels());
+                RenderTexture.active = null; cam.targetTexture = null; Object.DestroyImmediate(cam.gameObject); Object.DestroyImmediate(l.gameObject);
+            }
+            lembar.Apply(); File.WriteAllBytes(kel + "/kini.png", lembar.EncodeToPNG());
+            Ekspor(o);
+        }
+
+        static string Jalur(Transform t) { var s = t.name; while (t.parent != null) { t = t.parent; s = t.name + "/" + s; } return s; }
+
+        static void Ekspor(Vector3 o)
+        {
+            var mat = new Dictionary<Material, string>(); var mtl = new StringBuilder(); var obj = new StringBuilder("mtllib rumah.mtl\n"); var daftar = new StringBuilder(); int dasar = 1, ke = 0;
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude).OrderBy(r => Jalur(r.transform)))
+            {
+                var b = r.bounds; var c = b.center - o; var mf = r.GetComponent<MeshFilter>();
+                if (!r.enabled || mf == null || mf.sharedMesh == null || c.x < -13f || c.x > 14f || c.z < -7f || c.z > 22f || b.size.x > 40f) continue;
+                var m = mf.sharedMesh; var v = m.vertices; var n = m.normals; var u = m.uv; var X = r.transform.localToWorldMatrix; var Nn = X.inverse.transpose; bool balik = X.determinant < 0f;
+                string nama = $"{ke++:D4}_{Jalur(r.transform)}".Replace(' ', '_');
+                daftar.AppendLine($"{nama}\t{N(c.x)} {N(c.y)} {N(c.z)}\t{N(b.size.x)} {N(b.size.y)} {N(b.size.z)}\t{m.triangles.Length / 3}\t{string.Join(",", r.sharedMaterials.Select(x => x ? x.name : "-"))}");
+                obj.Append("o ").Append(nama).Append('\n');
+                foreach (var p in v) { var q = X.MultiplyPoint3x4(p) - o; obj.Append($"v {N(-q.x)} {N(q.y)} {N(q.z)}\n"); }
+                for (int i = 0; i < v.Length; i++) { var w = u.Length > 0 ? u[i] : Vector2.zero; obj.Append($"vt {N(w.x)} {N(w.y)}\n"); }
+                foreach (var p in n) { var q = Nn.MultiplyVector(p).normalized; obj.Append($"vn {N(-q.x)} {N(q.y)} {N(q.z)}\n"); }
+                for (int s = 0; s < m.subMeshCount; s++)
+                {
+                    var sm = r.sharedMaterials[Mathf.Min(s, r.sharedMaterials.Length - 1)]; if (sm == null) continue;
+                    if (!mat.TryGetValue(sm, out var mn)) mat[sm] = mn = Bahan(sm, mat.Count, mtl);
+                    obj.Append("usemtl ").Append(mn).Append('\n'); var T = m.GetTriangles(s);
+                    for (int i = 0; i < T.Length; i += 3) { int a = T[i] + dasar, d = T[i + 1] + dasar, e = T[i + 2] + dasar; if (!balik) (d, e) = (e, d); obj.Append($"f {a}/{a}/{a} {d}/{d}/{d} {e}/{e}/{e}\n"); }
+                }
+                dasar += v.Length;
+            }
+            var K = kel + "/../rumah/"; File.WriteAllText(K + "rumah.obj", obj.ToString()); File.WriteAllText(K + "rumah.mtl", mtl.ToString()); File.WriteAllText(K + "daftar.txt", daftar.ToString());
+            Debug.Log($"[Ekspor] {ke} objek, {mat.Count} material");
+        }
+
+        static string Bahan(Material m, int i, StringBuilder s)
+        {
+            string n = $"M{i}_{m.name}".Replace(' ', '_'); var t = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : m.HasProperty("baseColorTexture") ? m.GetTexture("baseColorTexture") : m.mainTexture;
+            var c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("baseColorFactor") ? m.GetColor("baseColorFactor") : Color.white;
+            var st = m.HasProperty("_BaseMap") ? m.GetTextureScale("_BaseMap") : Vector2.one;
+            s.Append($"newmtl {n}\nKd {N(c.r)} {N(c.g)} {N(c.b)}\nd {N(c.a)}\n");
+            if (t != null)
+            {
+                int w = Mathf.Min(1024, t.width), h = Mathf.Min(1024, t.height); var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                Graphics.Blit(t, rt); RenderTexture.active = rt; var x = new Texture2D(w, h, TextureFormat.RGBA32, false); x.ReadPixels(new Rect(0, 0, w, h), 0, 0); RenderTexture.active = null; RenderTexture.ReleaseTemporary(rt);
+                File.WriteAllBytes($"{kel}/../rumah/tex/{i}.png", x.EncodeToPNG()); s.Append($"map_Kd -s {N(st.x)} {N(st.y)} 1 tex/{i}.png\n");
+            }
+            return n;
+        }
+    }
+}
